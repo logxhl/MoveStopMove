@@ -395,8 +395,8 @@ public class PlayerController : MonoBehaviour, IGiftReceiver
             GetComponentInChildren<WeaponAttack>().SetDead(true);
             Invoke(nameof(SetDeactiveGameObj), 2);
 
-            if (GameController.instance != null)
-                GameController.instance.SetPlayerAlive(false);
+            if (SampleController.instance != null)
+                SampleController.instance.SetPlayerAlive(false);
 
             SpawnEnemy.Instance?.NotifyCharacterDied(true);
             textRank.text = "#" + (SpawnEnemy.Instance?.GetRemainingCount() + 1);
@@ -406,7 +406,7 @@ public class PlayerController : MonoBehaviour, IGiftReceiver
             int coinGet = coin;
 
             //Save coin
-            GameController.instance.SaveCoin(coin);
+            SampleController.instance.SaveCoin(coin);
             coinDeadScene.text = coin.ToString();
             UIManager.instance.isDead = true;
         }

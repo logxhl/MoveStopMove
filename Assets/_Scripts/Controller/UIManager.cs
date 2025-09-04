@@ -29,6 +29,7 @@ public class UIManager : MonoBehaviour
     {
         if (isDead)
         {
+            Debug.Log("Hu");
             Load();
         }
     }

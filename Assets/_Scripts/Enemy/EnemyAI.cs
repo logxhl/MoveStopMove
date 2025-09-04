@@ -4,8 +4,7 @@ using UnityEngine;
 using Random = UnityEngine.Random;
 using UnityEngine.UI;
 
-public class EnemyAI : MonoBehaviour, IGiftReceiver
-{
+public class EnemyAI : MonoBehaviour, IGiftReceiver {
     public static EnemyAI instance;
     [SerializeField] private float moveSpeed = 5f;
     [SerializeField] private float wanderChangeDirTime = 2.5f;
@@ -33,15 +32,12 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver
 
     [Header("Color Info")]
     public Color currentColor = Color.white;
-    private void Awake()
-    {
+    private void Awake() {
         instance = this;
     }
 
-    void Start()
-    {
-        if (weaponAttack != null && weaponAttack.GetThrowOrigin() != null)
-        {
+    void Start() {
+        if (weaponAttack != null && weaponAttack.GetThrowOrigin() != null) {
             defaultThrow = weaponAttack.GetThrowOrigin().position;
         }
 
@@ -51,21 +47,15 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver
             animationController = GetComponentInChildren<AnimationController>();
 
         // Khởi tạo weapon với trạng thái xoay ban đầu
-        if (weaponProjectile != null)
-        {
+        if (weaponProjectile != null) {
             weaponProjectile.checkRotate = originalWeaponRotateState;
         }
     }
 
-    void Update()
-    {
+    void Update() {
         if (state == EnemyState.Dead) return;
 
-        // ✅ BỎ DÒNG NÀY - không cần gọi UpdateWeaponRotation() mỗi frame
-        // UpdateWeaponRotation();
-
-        if (GameController.instance != null && !GameController.instance.IsPlayerAlive)
-        {
+        if (GameController.instance != null && !GameController.instance.IsPlayerAlive) {
             state = EnemyState.Idle;
             weaponAttack.SetCanAttack(false);
             animationController.SetIdleAnimation();
@@ -81,28 +71,24 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver
         Transform closestTarget = null;
         float minDist = float.MaxValue;
 
-        foreach (Collider hit in hits)
-        {
+        foreach (Collider hit in hits) {
             if (hit.gameObject == gameObject) continue;
             if (!hit.gameObject.activeSelf) continue;
 
             float dist = Vector3.Distance(transform.position, hit.transform.position);
-            if (dist < minDist)
-            {
+            if (dist < minDist) {
                 minDist = dist;
                 closestTarget = hit.transform;
             }
         }
 
-        if (closestTarget != null && weaponAttack.GetAttackCooldown() <= 0f)
-        {
+        if (closestTarget != null && weaponAttack.GetAttackCooldown() <= 0f) {
             // Attack
             state = EnemyState.Attack;
             weaponAttack.SetCanAttack(true);
             moveTimer = 0f;
         }
-        else
-        {
+        else {
             if (animationController.IsPlayingUnStopAnimation || animationController.IsPlayingSpecialAnimation)
                 return;
 
@@ -111,32 +97,24 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver
             weaponAttack.SetCanAttack(false);
 
             wanderTimer -= Time.deltaTime;
-            if (wanderTimer <= 0)
-            {
+            if (wanderTimer <= 0) {
                 ChooseRandomDirection();
             }
 
-            if (moveTimer > 0)
-            {
+            if (moveTimer > 0) {
                 state = EnemyState.Run;
                 moveTimer -= Time.deltaTime;
                 transform.Translate(wanderDir * moveSpeed * Time.deltaTime, Space.World);
                 transform.forward = wanderDir;
                 animationController.SetRunAnimation();
             }
-            else
-            {
+            else {
                 moveTimer = 0f;
                 animationController.SetIdleAnimation();
             }
         }
     }
-
-    // ✅ BỎ HÀM NÀY - không cần thiết nữa
-    // private void UpdateWeaponRotation() { ... }
-
-    private void ChooseRandomDirection()
-    {
+    private void ChooseRandomDirection() {
         moveTimer = Random.Range(2f, 4f);
         float angleDeg = Random.Range(0f, 360f);
         float angleRad = angleDeg * Mathf.Deg2Rad;
@@ -144,8 +122,7 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver
         wanderTimer = wanderChangeDirTime + Random.Range(-0.5f, 0.5f);
     }
 
-    public void Die()
-    {
+    public void Die() {
         state = EnemyState.Dead;
         animationController.SetDeadAnimation();
         DisablePhysics();
@@ -157,8 +134,7 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver
 
     void SetDeactiveGameObj() => gameObject.SetActive(false);
 
-    public void ResetAI()
-    {
+    public void ResetAI() {
         state = EnemyState.Run;
         if (animationController != null)
             animationController.Reset();
@@ -166,71 +142,56 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver
         wanderTimer = 0f;
     }
 
-    public bool HasListeners()
-    {
+    public bool HasListeners() {
         return OnDie != null;
     }
 
-    private void OnCollisionStay(Collision other)
-    {
-        if (other.gameObject.CompareTag(Params.WallTag) || other.gameObject.CompareTag(Params.BotTag))
-        {
+    private void OnCollisionStay(Collision other) {
+        if (other.gameObject.CompareTag(Params.WallTag) || other.gameObject.CompareTag(Params.BotTag)) {
             ChooseRandomDirection();
         }
     }
 
-    public void AddCoin(int amount)
-    {
+    public void AddCoin(int amount) {
         coin += amount;
         coinText.text = coin.ToString();
     }
 
-    public int GetCoin()
-    {
+    public int GetCoin() {
         return coin;
     }
 
-    private void OnTriggerEnter(Collider other)
-    {
-        if (other.CompareTag("Hammer"))
-        {
+    private void OnTriggerEnter(Collider other) {
+        if (other.CompareTag("Hammer")) {
             DisablePhysics();
-            if (SpawnEnemy.Instance.GetRemainingCount() == 1)
-            {
+            if (SpawnEnemy.Instance.GetRemainingCount() == 1) {
                 int coinPlayer = PlayerController.instance.GetCoin() + 100;
-                GameController.instance.SaveCoin(coinPlayer);
+                SampleController.instance.SaveCoin(coinPlayer);
             }
         }
     }
 
-    private void OnCollisionEnter(Collision collision)
-    {
-        if (collision.gameObject.CompareTag(Params.GiftTag))
-        {
+    private void OnCollisionEnter(Collision collision) {
+        if (collision.gameObject.CompareTag(Params.GiftTag)) {
             ActivateGift();
         }
     }
 
     // IGiftReceiver interface
-    public bool HasGift()
-    {
+    public bool HasGift() {
         return isGift;
     }
 
-    public Vector3 GetGiftProjectileScale()
-    {
+    public Vector3 GetGiftProjectileScale() {
         return new Vector3(100, 100, 100);
     }
 
-    public Vector3 GetNormalProjectileScale()
-    {
+    public Vector3 GetNormalProjectileScale() {
         return new Vector3(20, 20, 20);
     }
 
-    public void ActivateGift()
-    {
-        if (!isGift)
-        {
+    public void ActivateGift() {
+        if (!isGift) {
             isGift = true;
             Debug.Log($"🎁 Enemy {gameObject.name} Gift activated! Weapon now flies straight.");
 
@@ -239,18 +200,15 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver
             weaponAttack.SetAttackRadius(7f);
 
             // ✅ THAY ĐỔI TRỰC TIẾP - Weapon bay thẳng khi có gift
-            if (weaponProjectile != null)
-            {
+            if (weaponProjectile != null) {
                 weaponProjectile.checkRotate = false; // Gift mode: bay thẳng
                 Debug.Log("🎯 Weapon set to fly straight (checkRotate = false)");
             }
         }
     }
 
-    public void DeactivateGift()
-    {
-        if (isGift)
-        {
+    public void DeactivateGift() {
+        if (isGift) {
             isGift = false;
             Debug.Log($"🔄 Enemy {gameObject.name} Gift ended. Weapon behavior reset to original.");
 
@@ -259,8 +217,7 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver
             weaponAttack.SetAttackRadius(5f);
 
             // ✅ KHÔI PHỤC TRẠNG THÁI BAN ĐẦU - Weapon xoay lại như cũ
-            if (weaponProjectile != null)
-            {
+            if (weaponProjectile != null) {
                 weaponProjectile.checkRotate = originalWeaponRotateState; // Về trạng thái ban đầu (true)
                 Debug.Log($"🔄 Weapon restored to original state (checkRotate = {originalWeaponRotateState})");
             }
@@ -268,58 +225,40 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver
     }
 
     // SetDefault() gọi DeactivateGift()
-    public void SetDefault()
-    {
+    public void SetDefault() {
         DeactivateGift();
     }
 
-    private void DisablePhysics()
-    {
+    private void DisablePhysics() {
         // Tắt tất cả Collider
         Collider[] cols = GetComponentsInChildren<Collider>();
-        foreach (Collider col in cols)
-        {
+        foreach (Collider col in cols) {
             col.enabled = false;
         }
 
         // Tắt tất cả Rigidbody
         Rigidbody[] rbs = GetComponentsInChildren<Rigidbody>();
-        foreach (Rigidbody rb in rbs)
-        {
+        foreach (Rigidbody rb in rbs) {
             rb.isKinematic = true;
             rb.detectCollisions = false;
         }
     }
-    public Color GetCurrentColor()
-    {
+    public Color GetCurrentColor() {
         return currentColor;
     }
-    //public void SetEnemyColor(Material material)
-    //{
-    //    if(material != null)
-    //    {
-    //        currentColor = material.color;
-    //    }
-    //}
-    public void SetEnemyColor(Material material)
-    {
-        if (material != null)
-        {
+    public void SetEnemyColor(Material material) {
+        if (material != null) {
             currentColor = material.color;
 
             // CẬP NHẬT INDICATOR SAU KHI SET MÀU
             UpdateIndicatorColor();
         }
-        else
-        {
+        else {
             Debug.LogError($"SetEnemyColor: Material is NULL for {gameObject.name}");
         }
     }
-    // ✅ HÀM CẬP NHẬT MÀU INDICATOR
-    private void UpdateIndicatorColor()
-    {
-        if (EnemyIndicatorManager.instance != null)
-        {
+    private void UpdateIndicatorColor() {
+        if (EnemyIndicatorManager.instance != null) {
             EnemyIndicatorManager.instance.UpdateEnemyColor(transform, currentColor);
         }
     }

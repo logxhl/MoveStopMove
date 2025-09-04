@@ -173,6 +173,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxLifeTime: 1
   rotateSpeed: 1000
-  checkRotate: 1
+  checkRotate: 0
   ignoreCollisionTime: 0.5
   scaleUpDuration: 0.3

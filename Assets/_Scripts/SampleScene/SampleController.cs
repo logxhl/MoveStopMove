@@ -26,7 +26,7 @@ public class SampleController : MonoBehaviour {
     [SerializeField] private AnimationController animationController;
 
     private int currentLevel;
-
+    public GameObject deadScene;
 
     private void Awake() {
         if (instance == null) {
@@ -38,6 +38,8 @@ public class SampleController : MonoBehaviour {
         instance = this;
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
         //textint_coin.text = coin.ToString();
+        deadScene.SetActive(false);
+        PanelCountDown.instance.isCount = true;
     }
 
     // Update is called once per frame

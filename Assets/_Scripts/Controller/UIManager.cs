@@ -31,17 +31,7 @@ public class UIManager : MonoBehaviour {
     public void UpdateShield(int count) {
         shieldText.text = count + " Time";
     }
-    //public void Load() {
-    //    //if (deadSceneInstance == null) {
-    //    //    if (deadScene != null && parentCanvas != null) {
-    //    //        deadSceneInstance = Instantiate(deadScene, parentCanvas.transform);
-    //    //    }
-    //    //    else {
-    //    //        Debug.LogError("Chua gan DeadScene hoac Canvas");
-    //    //    }
-    //    //}
-    //    deadScene.SetActive(true);
-    //}
+    
 }
 
 

@@ -17,7 +17,7 @@ public class PanelCountDown : MonoBehaviour {
     public static PanelCountDown instance;
     public bool isCount = true;
 
-    private void Start() {
+    private void Awake() {
         instance = this;
         currentTime = 5;
         isCount = true;

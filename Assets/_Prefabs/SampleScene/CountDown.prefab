@@ -587,7 +587,7 @@ MonoBehaviour:
   rotationSpeed: 100
   currentTime: 5
   shieldText: {fileID: 0}
-  isCount: 0
+  isCount: 1
 --- !u!1 &5780287827444755100
 GameObject:
   m_ObjectHideFlags: 0

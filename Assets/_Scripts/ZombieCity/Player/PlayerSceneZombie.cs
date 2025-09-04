@@ -14,7 +14,12 @@ public class PlayerSceneZombie : MonoBehaviour
     [SerializeField] private WeaponAttack weaponAttack;
     [SerializeField] private GameObject fixedJoyStick;
     [SerializeField] private GameObject topUI;
+
+    [Header("--------Panel CountDown Settings--------")]
     [SerializeField] private GameObject panelCountDown;
+    public Canvas parentCanvas;
+    private GameObject panelCountDownInstance;
+
     [SerializeField] private TextMeshProUGUI textRank;
     [SerializeField] private TextMeshProUGUI coinText;
     [SerializeField] private TextMeshProUGUI coinDeadScene;
@@ -297,15 +302,26 @@ public class PlayerSceneZombie : MonoBehaviour
             SpawnZombie.instance?.NotifyCharacterDied(true);
             fixedJoyStick.SetActive(false);
             topUI.SetActive(false);
-            panelCountDown.SetActive(true);
+            HandlePanelCountDown();
 
             //Save coin
             ControllerSceneZombie.instance.SaveCoin(coin);
             coinDeadScene.text = coin.ToString();
-            UIManager.instance.isDead = true;
+            //UIManager.instance.isDead = true;
         }
     }
+    private void HandlePanelCountDown() {
 
+        if (panelCountDownInstance == null) // tránh spawn nhiều lần
+        {
+            if (panelCountDown != null && parentCanvas != null) {
+                panelCountDownInstance = Instantiate(panelCountDown, parentCanvas.transform);
+            }
+            else {
+                Debug.LogError("Chưa gán panelCountDown hoặc Canvas!");
+            }
+        }
+    }
 
 
     private IEnumerator ActivateShield()

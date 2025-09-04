@@ -13,6 +13,7 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
     [SerializeField] private GameObject fixedJoyStick;
     [SerializeField] private GameObject topUI;
 
+    [Header("--------Panel CountDown Settings--------")]
     [SerializeField] private GameObject panelCountDown;
     public Canvas parentCanvas;
     private GameObject panelCountDownInstance;

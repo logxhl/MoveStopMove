@@ -26,6 +26,8 @@ public class ControllerSceneZombie : MonoBehaviour {
         if (SpawnZombie.instance != null) {
             SpawnZombie.instance.ResetState();
         }
+        //deadScene.SetActive(false);
+        PanelCountDown.instance.isCount = true;
     }
 
     // Update is called once per frame

@@ -29,7 +29,7 @@ public class FirebaseController : MonoBehaviour
                 app = FirebaseApp.DefaultInstance;
                 isOk = true;
                 FetchValue();
-                Debug.LogError(  " Init done");
+                //Debug.LogError(  " Init done");
                 
                 //GlobalEventManager.Instance.OnLoadingStart();
             }

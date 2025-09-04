@@ -7,56 +7,47 @@ using System.Collections.Generic;
 
 public class PlayerController : MonoBehaviour, IGiftReceiver {
     public static PlayerController instance;
-    [SerializeField] private AnimationController animationController;
-    [SerializeField] private JoystickController joystick; // Kéo JoystickBG vào đây
-    [SerializeField] private WeaponAttack weaponAttack;
-    [SerializeField] private GameObject fixedJoyStick;
-    [SerializeField] private GameObject topUI;
 
-    [Header("--------Panel CountDown Settings--------")]
-    [SerializeField] private GameObject panelCountDown;
-    public Canvas parentCanvas;
-    private GameObject panelCountDownInstance;
-
-    [SerializeField] private TextMeshProUGUI textRank;
-    [SerializeField] private TextMeshProUGUI coinText;
-    [SerializeField] private TextMeshProUGUI coinDeadScene;
-    [SerializeField] private ParticleSystem particleUpScale;
-    [SerializeField] private WeaponTableObject weaponData;
-
-    [SerializeField] private float moveSpeed = 5f;
-
-    private Rigidbody rigid;
-
-    private PlayerState playerState;
-
-    private Vector2 dir;
-    private Vector3 move;
-    [Header("SetWeapon")]
-    public ListWeapon listWeapon;
-    public GameObject currentWeapon;
-    [Header("SetPant")]
-    public PantTableObject listPant;
-    public GameObject currentPant;
-
+    [Header("References")]
+    public AnimationController animationController;
+    public JoystickController joystick;
+    public WeaponAttack weaponAttack;
     public WeaponProjectile projectile;
 
-    // Biến lưu trạng thái xoay ban đầu của vũ khí
-    private bool originalWeaponRotateState;
+    [Header("UI References")]
+    public GameObject fixedJoyStick;
+    public GameObject topUI;
+    public TextMeshProUGUI textRank;
+    public TextMeshProUGUI coinText;
+    public TextMeshProUGUI coinDeadScene;
+    public ParticleSystem particleUpScale;
 
+    [Header("Data")]
+    public WeaponTableObject weaponData;
+    public ListWeapon listWeapon;
+    public PantTableObject listPant;
+    public GameObject currentWeapon;
+    public GameObject currentPant;
+
+    [Header("Settings")]
+    public float moveSpeed = 5f;
+    public float checkRadius = 2f;
+    public LayerMask checkLayer;
+    public Material transparentMat;
+
+    // Private variables
+    private Rigidbody rigid;
+    private PlayerState playerState;
+    private Vector2 dir;
+    private Vector3 move;
+    private bool originalWeaponRotateState;
     private int coin = 0;
     public int countUpCoin = 0;
     private bool isGift = false;
-
-    //Obstacle
-    public float checkRadius = 2f;
-    public LayerMask checkLayer;   // layer chứa obstacle
-    public Material transparentMat;
     private Dictionary<GameObject, Material> originalMats = new Dictionary<GameObject, Material>();
-
     public bool isDeadPlayer = false;
-    private void Awake() {
 
+    private void Awake() {
         if (instance != null && instance != this) {
             Destroy(gameObject);
             return;
@@ -67,15 +58,19 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
         if (animationController == null)
             animationController = GetComponentInChildren<AnimationController>();
 
-        // Lưu trạng thái xoay ban đầu
         SaveOriginalWeaponRotateState();
     }
 
     void Update() {
-        CheckObstacle();
+        if (isDeadPlayer) return; // Không xử lý gì khi đã chết
 
+        CheckObstacle();
         ChangeWeapon();
-        dir = joystick.inputDir; // Lấy hướng từ joystick
+        HandleMovement();
+    }
+
+    private void HandleMovement() {
+        dir = joystick.inputDir;
         move = new Vector3(dir.x, 0, dir.y);
 
         if (move != Vector3.zero)
@@ -99,287 +94,51 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
         }
     }
 
-    private void CheckObstacle() {
-        Collider[] hitColliders = Physics.OverlapSphere(transform.position, checkRadius, checkLayer);
-
-        foreach (Collider col in hitColliders) {
-            if (col.CompareTag("Obstacle")) {
-                Renderer rend = col.GetComponent<Renderer>();
-                if (rend != null) {
-                    // Lưu material gốc để sau có thể khôi phục
-                    if (!originalMats.ContainsKey(col.gameObject)) {
-                        originalMats[col.gameObject] = rend.material;
-                        rend.material = transparentMat;  // đổi sang transparent
-                    }
-                }
-            }
-        }
-
-        // Khôi phục material cho những object không còn trong vùng Overlap nữa
-        List<GameObject> toRestore = new List<GameObject>();
-        foreach (var kvp in originalMats) {
-            bool stillInside = false;
-            foreach (Collider col in hitColliders) {
-                if (col.gameObject == kvp.Key) {
-                    stillInside = true;
-                    break;
-                }
-            }
-
-            if (!stillInside) {
-                Renderer rend = kvp.Key.GetComponent<Renderer>();
-                if (rend != null) {
-                    rend.material = kvp.Value; // restore lại material gốc
-                }
-                toRestore.Add(kvp.Key);
-            }
-        }
-
-        // Xóa những object đã restore
-        foreach (var obj in toRestore) {
-            originalMats.Remove(obj);
-        }
-    }
-
-    // Lưu trạng thái xoay ban đầu của vũ khí hiện tại
-    private void SaveOriginalWeaponRotateState() {
-        int indexWp = PlayerPrefs.GetInt("LoadWeapon", 0);
-
-        for (int i = 0; i < listWeapon.weaponList.Length; i++) {
-            if (indexWp == listWeapon.weaponList[i].index) {
-                originalWeaponRotateState = listWeapon.weaponList[i].isRotate;
-                break;
-            }
-        }
-    }
-    private void ChangeWeapon() {
-        int indexWp = PlayerPrefs.GetInt("LoadWeapon", 0);
-        int indMaterial = PlayerPrefs.GetInt("MaterialOfWp" + indexWp, 0);
-
-        // Kiểm tra indexWp có hợp lệ không
-        if (indexWp < 0 || indexWp >= weaponData.listMaterials.Length) {
-            Debug.LogError($"indexWp={indexWp} vượt quá giới hạn weaponData.listMaterials.Length={weaponData.listMaterials.Length}");
-            return;
-        }
-
-        if (indMaterial < 0 || indMaterial >= weaponData.listMaterials[indexWp].materialOfHammer.Length) {
-            Debug.LogError($"indMaterial={indMaterial} vượt quá giới hạn materialOfHammer.Length={weaponData.listMaterials[indexWp].materialOfHammer.Length}");
-            return;
-        }
-
-        MeshRenderer meshRenderer = currentWeapon.GetComponent<MeshRenderer>();
-        MeshRenderer meshProjectile = projectile.GetComponent<MeshRenderer>();
-
-        Material[] mats = meshRenderer.materials;
-        Material[] matsOfBullet = meshProjectile.sharedMaterials;
-
-        for (int i = 0; i < listWeapon.weaponList.Length; i++) {
-            if (indexWp == listWeapon.weaponList[i].index) {
-                // Set mesh
-                currentWeapon.GetComponent<MeshFilter>().mesh = listWeapon.weaponList[i].meshWepon;
-                projectile.GetComponent<MeshFilter>().mesh = listWeapon.weaponList[i].meshWepon;
-
-                // KIỂM TRA XEM VŨ KHÍ CÓ PHẢI CUSTOM MODE KHÔNG
-                bool isCustomMode = PlayerPrefs.GetInt("IsCustomMode_" + indexWp, 0) == 1;
-
-                if (isCustomMode) {
-                    // ÁP DỤNG CUSTOM COLOR CHO PLAYER WEAPON
-                    ApplyCustomColorToPlayerWeapon(indexWp, mats, matsOfBullet);
-                }
-                else {
-                    // ÁP DỤNG SKIN THƯỜNG
-                    // Lấy số lượng material hợp lệ
-                    Material[] srcMats = weaponData.listMaterials[indexWp].materialOfHammer[indMaterial].materials;
-
-                    // Số lượng material hợp lệ nhỏ nhất
-                    int matCount = Mathf.Min(mats.Length, matsOfBullet.Length, srcMats.Length);
-
-                    for (int j = 0; j < matCount; j++) {
-                        mats[j] = srcMats[j];
-                        matsOfBullet[j] = srcMats[j];
-                    }
-                }
-
-                meshRenderer.materials = mats;
-                meshProjectile.materials = matsOfBullet;
-
-                // Lưu trạng thái xoay ban đầu
-                originalWeaponRotateState = listWeapon.weaponList[i].isRotate;
-
-                // Set rotate - Nếu đang có Gift thì luôn bay thẳng, nếu không thì theo cấu hình ban đầu
-                if (isGift) {
-                    projectile.checkRotate = false; // Gift mode: luôn bay thẳng
-                }
-                else {
-                    projectile.checkRotate = originalWeaponRotateState; // Normal mode: theo cấu hình vũ khí
-                }
-            }
-        }
-    }
-
-    // THÊM HÀM MỚI ĐỂ ÁP DỤNG CUSTOM COLOR CHO PLAYER WEAPON
-    private void ApplyCustomColorToPlayerWeapon(int weaponIndex, Material[] weaponMats, Material[] projectileMats) {
-        // KIỂM TRA NULL TRƯỚC KHI XỬ LÝ
-        if (weaponMats == null || projectileMats == null) {
-            Debug.LogError("Material arrays bị null!");
-            return;
-        }
-
-        // LẤY MATERIAL MẶC ĐỊNH TRƯỚC ĐỂ FALLBACK
-        Material[] defaultMats = null;
-        if (weaponIndex < weaponData.listMaterials.Length &&
-            weaponData.listMaterials[weaponIndex].materialOfHammer.Length > 0) {
-            defaultMats = weaponData.listMaterials[weaponIndex].materialOfHammer[0].materials;
-        }
-
-        if (defaultMats == null) {
-            Debug.LogError("Không tìm thấy default materials cho weapon " + weaponIndex);
-            return;
-        }
-
-        // ÁP DỤNG DEFAULT MATERIALS TRƯỚC
-        int matCount = Mathf.Min(weaponMats.Length, projectileMats.Length, defaultMats.Length);
-        for (int j = 0; j < matCount; j++) {
-            if (defaultMats[j] != null) {
-                weaponMats[j] = defaultMats[j];
-                projectileMats[j] = defaultMats[j];
-            }
-        }
-
-        bool hasCustomColors = false;
-
-        // SAU ĐÓ ÁP DỤNG CUSTOM COLOR
-        for (int i = 0; i < weaponMats.Length; i++) {
-            string colorKey = "CustomColor_" + weaponIndex + "_" + i;
-            string colorHtml = PlayerPrefs.GetString(colorKey, "");
-
-            if (!string.IsNullOrEmpty(colorHtml)) {
-                Color customColor;
-                if (ColorUtility.TryParseHtmlString("#" + colorHtml, out customColor)) {
-                    // KIỂM TRA NULL TRƯỚC KHI TẠO MATERIAL MỚI
-                    if (weaponMats[i] != null) {
-                        Material newWeaponMat = new Material(weaponMats[i]);
-                        newWeaponMat.color = customColor;
-                        weaponMats[i] = newWeaponMat;
-                        hasCustomColors = true;
-
-                        Debug.Log($"Applied custom color for weapon material {i}: {customColor}");
-                    }
-
-                    // Tạo material mới cho projectile (nếu có đủ material slots)
-                    if (i < projectileMats.Length && projectileMats[i] != null) {
-                        Material newProjectileMat = new Material(projectileMats[i]);
-                        newProjectileMat.color = customColor;
-                        projectileMats[i] = newProjectileMat;
-                    }
-                }
-            }
-        }
-
-        if (hasCustomColors) {
-            Debug.Log("Custom colors applied successfully for weapon " + weaponIndex);
-        }
-        else {
-            Debug.Log("No custom colors found, using default materials for weapon " + weaponIndex);
-        }
-    }
-
-    // THÊM HÀM DEBUG ĐỂ KIỂM TRA MATERIAL INFO
-    private void DebugMaterialInfo(int weaponIndex) {
-        Debug.Log("=== MATERIAL DEBUG INFO ===");
-
-        // Kiểm tra current weapon
-        if (currentWeapon != null) {
-            MeshRenderer weaponRenderer = currentWeapon.GetComponent<MeshRenderer>();
-            if (weaponRenderer != null) {
-                Debug.Log($"Current Weapon Materials: {weaponRenderer.materials.Length}");
-                for (int i = 0; i < weaponRenderer.materials.Length; i++) {
-                    var mat = weaponRenderer.materials[i];
-                    Debug.Log($"Slot {i}: {(mat != null ? mat.name : "NULL")}");
-                }
-            }
-        }
-
-        // Kiểm tra projectile
-        if (projectile != null) {
-            MeshRenderer projRenderer = projectile.GetComponent<MeshRenderer>();
-            if (projRenderer != null) {
-                Debug.Log($"Projectile Materials: {projRenderer.materials.Length}");
-                for (int i = 0; i < projRenderer.materials.Length; i++) {
-                    var mat = projRenderer.materials[i];
-                    Debug.Log($"Slot {i}: {(mat != null ? mat.name : "NULL")}");
-                }
-            }
-        }
-
-        // Kiểm tra weapon data
-        if (weaponIndex < weaponData.listMaterials.Length) {
-            var materialData = weaponData.listMaterials[weaponIndex];
-            Debug.Log($"WeaponData Materials Count: {materialData.materialOfHammer.Length}");
-
-            if (materialData.materialOfHammer.Length > 0) {
-                var firstSkin = materialData.materialOfHammer[0];
-                Debug.Log($"First Skin Materials: {firstSkin.materials.Length}");
-                for (int i = 0; i < firstSkin.materials.Length; i++) {
-                    var mat = firstSkin.materials[i];
-                    Debug.Log($"Material {i}: {(mat != null ? mat.name : "NULL")}");
-                }
-            }
-        }
-
-        Debug.Log("=== END DEBUG INFO ===");
-    }
+    #region Trigger Events - Chỉ thông báo cho Controller
     private void OnTriggerEnter(Collider other) {
         if (other.CompareTag("Hammer")) {
-            isDeadPlayer = true;
-            projectile.transform.localScale = new Vector3(20, 20, 20);
-            EnemyAI.instance.weaponProjectile.transform.localScale = new Vector3(20, 20, 20);
-
-            //SFX
-            SFXManager.Instance.DeadSFX();
-            SFXManager.Instance.LoseSFX();
-
-            playerState = PlayerState.Die;
-            animationController.SetDeadAnimation();
-            GetComponentInChildren<WeaponAttack>().SetDead(true);
-            Invoke(nameof(SetDeactiveGameObj), 2);
-
-            if (SampleController.instance != null)
-                SampleController.instance.SetPlayerAlive(false);
-
-            SpawnEnemy.Instance?.NotifyCharacterDied(true);
-            textRank.text = "#" + (SpawnEnemy.Instance?.GetRemainingCount() + 1);
-            fixedJoyStick.SetActive(false);
-            topUI.SetActive(false);
-            HandlePanelCountDown();
-            int coinGet = coin;
-
-            //Save coin
-            SampleController.instance.SaveCoin(coin);
-            coinDeadScene.text = coin.ToString();
-        }
-    }
-    private void HandlePanelCountDown() {
-
-        if (panelCountDownInstance == null) // tránh spawn nhiều lần
-        {
-            if (panelCountDown != null && parentCanvas != null) {
-                panelCountDownInstance = Instantiate(panelCountDown, parentCanvas.transform);
-            }
-            else {
-                Debug.LogError("Chưa gán panelCountDown hoặc Canvas!");
+            // Gọi trực tiếp đến SampleController
+            if (SampleController.instance != null) {
+                SampleController.instance.HandlePlayerDeath();
             }
         }
     }
 
     private void OnCollisionEnter(Collision collision) {
         if (collision.gameObject.CompareTag("Gift")) {
-            ActivateGift();
+            // Gọi trực tiếp đến SampleController
+            if (SampleController.instance != null) {
+                SampleController.instance.HandleGiftActivated();
+            }
         }
     }
+    #endregion
 
-    public void SetDefault() {
-        DeactivateGift();
+    #region Public Methods for Controller
+    public void ExecuteDeath() {
+        if (isDeadPlayer) return;
+
+        isDeadPlayer = true;
+        projectile.transform.localScale = new Vector3(20, 20, 20);
+
+        playerState = PlayerState.Die;
+        animationController.SetDeadAnimation();
+        GetComponentInChildren<WeaponAttack>().SetDead(true);
+
+        Invoke(nameof(SetDeactiveGameObj), 2);
+    }
+
+    public void SetUIElements(bool active) {
+        fixedJoyStick.SetActive(active);
+        topUI.SetActive(active);
+    }
+
+    public void UpdateRankText(string rank) {
+        textRank.text = rank;
+    }
+
+    public void UpdateDeadSceneCoin(string coinAmount) {
+        coinDeadScene.text = coinAmount;
     }
 
     public void AddCoin(int amount) {
@@ -387,6 +146,11 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
         coinText.text = coin.ToString();
         countUpCoin++;
         UpScale();
+
+        // Thông báo cho controller về việc coin thay đổi
+        if (SampleController.instance != null) {
+            SampleController.instance.HandleCoinChanged(coin);
+        }
     }
 
     public int GetCoin() {
@@ -397,39 +161,16 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
         this.coin = coinSet;
     }
 
-    public void UpScale() {
-        if (countUpCoin % 2 == 0 && countUpCoin != 0) {
-            particleUpScale.gameObject.SetActive(true);
-            particleUpScale.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            particleUpScale.Play();
-            transform.localScale += new Vector3(0.2f, 0.2f, 0.2f);
-            CircleAroundPlayer circle = GetComponentInChildren<CircleAroundPlayer>();
-            if (circle != null) {
-                circle.transform.localScale -= new Vector3(0.2f, 0.2f, 0.2f);
-                circle.DrawCircle();
-            }
-            Invoke(nameof(DisUpScale), 2f);
-        }
+    public PlayerState GetPlayerState() {
+        return playerState;
     }
 
-    public void DisUpScale() {
-        particleUpScale.gameObject.SetActive(false);
+    public bool IsPlayerDead() {
+        return isDeadPlayer;
     }
+    #endregion
 
-    void SetDeactiveGameObj() => gameObject.SetActive(false);
-    public bool HasGift() {
-        return isGift;
-    }
-
-    // Cũng có thể thêm method để get gift scale values
-    public Vector3 GetGiftProjectileScale() {
-        return new Vector3(50, 50, 50);
-    }
-
-    public Vector3 GetNormalProjectileScale() {
-        return new Vector3(20, 20, 20);
-    }
-
+    #region Gift System
     public void ActivateGift() {
         if (!isGift) {
             isGift = true;
@@ -465,6 +206,211 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
             }
 
             CameraFollow.instance.ResetOffset();
+
+            // Thông báo cho controller
+            if (SampleController.instance != null) {
+                SampleController.instance.HandleGiftDeactivated();
+            }
         }
     }
+
+    public void SetDefault() {
+        DeactivateGift();
+    }
+
+    public bool HasGift() {
+        return isGift;
+    }
+    #endregion
+
+    #region Scaling Effects
+    public void UpScale() {
+        if (countUpCoin % 2 == 0 && countUpCoin != 0) {
+            particleUpScale.gameObject.SetActive(true);
+            particleUpScale.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            particleUpScale.Play();
+            transform.localScale += new Vector3(0.2f, 0.2f, 0.2f);
+            CircleAroundPlayer circle = GetComponentInChildren<CircleAroundPlayer>();
+            if (circle != null) {
+                circle.transform.localScale -= new Vector3(0.2f, 0.2f, 0.2f);
+                circle.DrawCircle();
+            }
+            Invoke(nameof(DisUpScale), 2f);
+        }
+    }
+
+    public void DisUpScale() {
+        particleUpScale.gameObject.SetActive(false);
+    }
+    #endregion
+
+    #region Helper Methods
+    void SetDeactiveGameObj() => gameObject.SetActive(false);
+
+    public Vector3 GetGiftProjectileScale() {
+        return new Vector3(50, 50, 50);
+    }
+
+    public Vector3 GetNormalProjectileScale() {
+        return new Vector3(20, 20, 20);
+    }
+    #endregion
+
+    #region Existing Methods (kept as they are)
+    private void CheckObstacle() {
+        Collider[] hitColliders = Physics.OverlapSphere(transform.position, checkRadius, checkLayer);
+
+        foreach (Collider col in hitColliders) {
+            if (col.CompareTag("Obstacle")) {
+                Renderer rend = col.GetComponent<Renderer>();
+                if (rend != null) {
+                    if (!originalMats.ContainsKey(col.gameObject)) {
+                        originalMats[col.gameObject] = rend.material;
+                        rend.material = transparentMat;
+                    }
+                }
+            }
+        }
+
+        List<GameObject> toRestore = new List<GameObject>();
+        foreach (var kvp in originalMats) {
+            bool stillInside = false;
+            foreach (Collider col in hitColliders) {
+                if (col.gameObject == kvp.Key) {
+                    stillInside = true;
+                    break;
+                }
+            }
+
+            if (!stillInside) {
+                Renderer rend = kvp.Key.GetComponent<Renderer>();
+                if (rend != null) {
+                    rend.material = kvp.Value;
+                }
+                toRestore.Add(kvp.Key);
+            }
+        }
+
+        foreach (var obj in toRestore) {
+            originalMats.Remove(obj);
+        }
+    }
+
+    private void SaveOriginalWeaponRotateState() {
+        int indexWp = PlayerPrefs.GetInt("LoadWeapon", 0);
+
+        for (int i = 0; i < listWeapon.weaponList.Length; i++) {
+            if (indexWp == listWeapon.weaponList[i].index) {
+                originalWeaponRotateState = listWeapon.weaponList[i].isRotate;
+                break;
+            }
+        }
+    }
+
+    private void ChangeWeapon() {
+        int indexWp = PlayerPrefs.GetInt("LoadWeapon", 0);
+        int indMaterial = PlayerPrefs.GetInt("MaterialOfWp" + indexWp, 0);
+
+        if (indexWp < 0 || indexWp >= weaponData.listMaterials.Length) {
+            Debug.LogError($"indexWp={indexWp} vượt quá giới hạn weaponData.listMaterials.Length={weaponData.listMaterials.Length}");
+            return;
+        }
+
+        if (indMaterial < 0 || indMaterial >= weaponData.listMaterials[indexWp].materialOfHammer.Length) {
+            Debug.LogError($"indMaterial={indMaterial} vượt quá giới hạn materialOfHammer.Length={weaponData.listMaterials[indexWp].materialOfHammer.Length}");
+            return;
+        }
+
+        MeshRenderer meshRenderer = currentWeapon.GetComponent<MeshRenderer>();
+        MeshRenderer meshProjectile = projectile.GetComponent<MeshRenderer>();
+
+        Material[] mats = meshRenderer.materials;
+        Material[] matsOfBullet = meshProjectile.sharedMaterials;
+
+        for (int i = 0; i < listWeapon.weaponList.Length; i++) {
+            if (indexWp == listWeapon.weaponList[i].index) {
+                currentWeapon.GetComponent<MeshFilter>().mesh = listWeapon.weaponList[i].meshWepon;
+                projectile.GetComponent<MeshFilter>().mesh = listWeapon.weaponList[i].meshWepon;
+
+                bool isCustomMode = PlayerPrefs.GetInt("IsCustomMode_" + indexWp, 0) == 1;
+
+                if (isCustomMode) {
+                    ApplyCustomColorToPlayerWeapon(indexWp, mats, matsOfBullet);
+                }
+                else {
+                    Material[] srcMats = weaponData.listMaterials[indexWp].materialOfHammer[indMaterial].materials;
+                    int matCount = Mathf.Min(mats.Length, matsOfBullet.Length, srcMats.Length);
+
+                    for (int j = 0; j < matCount; j++) {
+                        mats[j] = srcMats[j];
+                        matsOfBullet[j] = srcMats[j];
+                    }
+                }
+
+                meshRenderer.materials = mats;
+                meshProjectile.materials = matsOfBullet;
+
+                originalWeaponRotateState = listWeapon.weaponList[i].isRotate;
+
+                if (isGift) {
+                    projectile.checkRotate = false;
+                }
+                else {
+                    projectile.checkRotate = originalWeaponRotateState;
+                }
+            }
+        }
+    }
+
+    private void ApplyCustomColorToPlayerWeapon(int weaponIndex, Material[] weaponMats, Material[] projectileMats) {
+        if (weaponMats == null || projectileMats == null) {
+            Debug.LogError("Material arrays bị null!");
+            return;
+        }
+
+        Material[] defaultMats = null;
+        if (weaponIndex < weaponData.listMaterials.Length &&
+            weaponData.listMaterials[weaponIndex].materialOfHammer.Length > 0) {
+            defaultMats = weaponData.listMaterials[weaponIndex].materialOfHammer[0].materials;
+        }
+
+        if (defaultMats == null) {
+            Debug.LogError("Không tìm thấy default materials cho weapon " + weaponIndex);
+            return;
+        }
+
+        int matCount = Mathf.Min(weaponMats.Length, projectileMats.Length, defaultMats.Length);
+        for (int j = 0; j < matCount; j++) {
+            if (defaultMats[j] != null) {
+                weaponMats[j] = defaultMats[j];
+                projectileMats[j] = defaultMats[j];
+            }
+        }
+
+        bool hasCustomColors = false;
+
+        for (int i = 0; i < weaponMats.Length; i++) {
+            string colorKey = "CustomColor_" + weaponIndex + "_" + i;
+            string colorHtml = PlayerPrefs.GetString(colorKey, "");
+
+            if (!string.IsNullOrEmpty(colorHtml)) {
+                Color customColor;
+                if (ColorUtility.TryParseHtmlString("#" + colorHtml, out customColor)) {
+                    if (weaponMats[i] != null) {
+                        Material newWeaponMat = new Material(weaponMats[i]);
+                        newWeaponMat.color = customColor;
+                        weaponMats[i] = newWeaponMat;
+                        hasCustomColors = true;
+                    }
+
+                    if (i < projectileMats.Length && projectileMats[i] != null) {
+                        Material newProjectileMat = new Material(projectileMats[i]);
+                        newProjectileMat.color = customColor;
+                        projectileMats[i] = newProjectileMat;
+                    }
+                }
+            }
+        }
+    }
+    #endregion
 }

@@ -16,7 +16,6 @@ public class IndicatorData
         indicatorUI = ui;
         enemyAI = enemy;
 
-        // ✅ CÁCH TÌM IMAGE AN TOÀN HƠN
         FindImageComponents();
     }
 

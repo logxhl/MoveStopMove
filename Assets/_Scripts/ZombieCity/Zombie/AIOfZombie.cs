@@ -140,43 +140,42 @@ public class AIOfZombie : MonoBehaviour
         }
     }
 
-    private void OnTriggerEnter(Collider other)
-    {
-        if (state == ZombieState.Run && other.CompareTag("Player"))
-        {
-            if (PlayerSceneZombie.instance != null)
-            {
-                PlayerSceneZombie.instance.OnHitByZombie(this);
+    private void OnTriggerEnter(Collider other) {
+        if (state == ZombieState.Run && other.CompareTag("Player")) {
+            if (PlayerSceneZombie.instance != null) {
+                // Gọi trực tiếp tới controller để xử lý logic player bị hit
+                if (ControllerSceneZombie.instance != null) {
+                    ControllerSceneZombie.instance.HandlePlayerHitByZombie(this);
+                }
+                else {
+                    // fallback: giết player ngay nếu chưa có controller
+                    PlayerSceneZombie.instance.ExecuteDeath();
+                }
             }
         }
-        if (other.CompareTag("Hammer"))
-        {
-            if (isBoss)
-            {
+
+        if (other.CompareTag("Hammer")) {
+            if (isBoss) {
                 countAttackIsBoss -= 1;
-                if (countAttackIsBoss <= 0)
-                {
+                if (countAttackIsBoss <= 0) {
                     DieZombie();
                 }
-                else
-                {
-                    //Hit zombie
+                else {
+                    // TODO: Hit zombie effect
                 }
             }
-            else if (isBossEnd)
-            {
+            else if (isBossEnd) {
                 countAttackIsBossEnd -= 1;
-                if (countAttackIsBossEnd <= 0)
-                {
+                if (countAttackIsBossEnd <= 0) {
                     DieZombie();
                 }
             }
-            else
-            {
+            else {
                 DieZombie();
             }
         }
     }
+
     private void DieZombie()
     {
         DisablePhysics();

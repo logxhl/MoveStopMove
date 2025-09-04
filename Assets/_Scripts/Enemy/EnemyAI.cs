@@ -6,11 +6,11 @@ using UnityEngine.UI;
 
 public class EnemyAI : MonoBehaviour, IGiftReceiver {
     public static EnemyAI instance;
-    [SerializeField] private float moveSpeed = 5f;
-    [SerializeField] private float wanderChangeDirTime = 2.5f;
+    public float moveSpeed = 5f;
+    public float wanderChangeDirTime = 2.5f;
 
-    [SerializeField] private WeaponAttack weaponAttack;
-    [SerializeField] private AnimationController animationController;
+    public WeaponAttack weaponAttack;
+    public AnimationController animationController;
 
     private Vector3 wanderDir;
     private float moveTimer = 0f;

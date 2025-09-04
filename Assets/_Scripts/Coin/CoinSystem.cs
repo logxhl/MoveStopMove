@@ -3,7 +3,7 @@ using TMPro;
 
 public class CoinSystem : MonoBehaviour
 {
-    [SerializeField] private TextMeshProUGUI coinText;
+    public TextMeshProUGUI coinText;
     private int coin = 0;
 
     private void Start()

@@ -23,11 +23,11 @@ public class GameController : MonoBehaviour {
     public GameObject setting;
 
     [Header("FreeItemSetting")]
-    [SerializeField] private Image iconSprite;
-    [SerializeField] private TextMeshProUGUI text_itemDes;
-    [SerializeField] private ItemDatabase freeItem;
+    public Image iconSprite;
+    public TextMeshProUGUI text_itemDes;
+    public ItemDatabase freeItem;
 
-    [SerializeField] private AnimationController animationController;
+    public AnimationController animationController;
 
     private int currentLevel;
 

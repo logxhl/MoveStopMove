@@ -10033,12 +10033,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   obj_winScene: {fileID: 1661286544371542574, guid: 0afde0e4ddfd190498e0be6d77e4e5e5, type: 3}
   parentCanvas: {fileID: 1866039928}
+  panelCountDown: {fileID: 3349492077109571224, guid: c954aae0e47d78741a0e91fcf229642c, type: 3}
   obj_joyStick: {fileID: 812913333}
+  deadScene: {fileID: 5817176145092565361}
   iconSprite: {fileID: 1174333630}
   text_itemDes: {fileID: 644836911}
   freeItem: {fileID: 11400000, guid: f57a15091b8a1464397f421404cc9c4c, type: 2}
   animationController: {fileID: 7637971235265159795}
-  deadScene: {fileID: 5817176145092565361}
+  player: {fileID: 1234438188974888715}
 --- !u!1 &1354521043
 GameObject:
   m_ObjectHideFlags: 0
@@ -12662,27 +12664,25 @@ MonoBehaviour:
   animationController: {fileID: 7637971235265159795}
   joystick: {fileID: 812913336}
   weaponAttack: {fileID: 1053873883463912942}
+  projectile: {fileID: -5962739989046815547, guid: eaac1b510d9c20940ac729deb704dc59, type: 3}
   fixedJoyStick: {fileID: 812913333}
   topUI: {fileID: 626262643}
-  panelCountDown: {fileID: 3349492077109571224, guid: c954aae0e47d78741a0e91fcf229642c, type: 3}
-  parentCanvas: {fileID: 1866039928}
   textRank: {fileID: 383669514}
   coinText: {fileID: 893028358}
   coinDeadScene: {fileID: 6841512791839120303}
   particleUpScale: {fileID: 1074730662}
   weaponData: {fileID: 11400000, guid: 8dc3f182f5357c8478988eeee1045894, type: 2}
-  moveSpeed: 5
   listWeapon: {fileID: 11400000, guid: 773a2a5daf8ef38459a05016d31397a5, type: 2}
-  currentWeapon: {fileID: 2152978042789054121}
   listPant: {fileID: 11400000, guid: 99d9e9ad3379f4c48a998ce8adce53a6, type: 2}
+  currentWeapon: {fileID: 2152978042789054121}
   currentPant: {fileID: 5590275490446732965}
-  projectile: {fileID: -5962739989046815547, guid: eaac1b510d9c20940ac729deb704dc59, type: 3}
-  countUpCoin: 0
+  moveSpeed: 5
   checkRadius: 2
   checkLayer:
     serializedVersion: 2
     m_Bits: 512
   transparentMat: {fileID: 2100000, guid: 242e6e5dc078e394ea46cb6d437afab9, type: 2}
+  countUpCoin: 0
   isDeadPlayer: 0
 --- !u!4 &1243732448588974643
 Transform:

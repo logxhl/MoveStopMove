@@ -5,7 +5,7 @@ public class AnimationController : MonoBehaviour
 {
     Animator animator;
 
-    [SerializeField] private ParticleSystem hittedEffect;           
+    public ParticleSystem hittedEffect;           
 
     public event Action OnAttack;
 

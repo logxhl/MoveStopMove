@@ -5,12 +5,12 @@ using UnityEngine;
 using UnityEngine.UI;
 
 public class PanelCountDown : MonoBehaviour {
-    [SerializeField] private GameObject panelCountDown;
-    [SerializeField] private TextMeshProUGUI countdownText;
-    [SerializeField] private Image circleImg;
-    //[SerializeField] private float countdownTime;
-    [SerializeField] private float rotationSpeed = 100f;
-    [SerializeField] private float currentTime;
+    public GameObject panelCountDown;
+    public TextMeshProUGUI countdownText;
+    public Image circleImg;
+    //public float countdownTime;
+    public float rotationSpeed = 100f;
+    public float currentTime;
 
     public TextMeshProUGUI shieldText;
 

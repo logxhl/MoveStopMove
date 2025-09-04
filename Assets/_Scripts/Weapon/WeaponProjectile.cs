@@ -8,10 +8,10 @@ public class WeaponProjectile : MonoBehaviour
     private WeaponData weaponData;
     private LayerMask targetLayer;
 
-    [SerializeField] private float maxLifeTime = 0.6f;
+    public float maxLifeTime = 0.6f;
     private Vector3 direction;
     private float timer;
-    [SerializeField] private float rotateSpeed;
+    public float rotateSpeed;
 
     private Rigidbody _rigidbody;
     private GameObject owner;
@@ -20,10 +20,10 @@ public class WeaponProjectile : MonoBehaviour
     // Thêm các biến để xử lý ignore collision
     private Collider shooterCollider;
     private Collider projectileCollider;
-    [SerializeField] private float ignoreCollisionTime = 0.5f; // Thời gian ignore collision
+    public float ignoreCollisionTime = 0.5f; // Thời gian ignore collision
 
     [Header("Gift Scaling Settings")]
-    [SerializeField] private float scaleUpDuration = 0.3f;
+    public float scaleUpDuration = 0.3f;
     private Vector3 originalScale;
     private Vector3 normalScale = new Vector3(20, 20, 20);      // Scale bình thường
     private Vector3 giftScale = new Vector3(100, 100, 100);        // Scale khi có gift

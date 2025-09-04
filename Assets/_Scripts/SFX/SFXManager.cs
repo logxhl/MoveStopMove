@@ -5,11 +5,11 @@ public class SFXManager : MonoBehaviour
     public static SFXManager Instance { get; private set; }
 
     [Header("Audio Clips")]
-    [SerializeField] private AudioClip attackSFX;
-    [SerializeField] private AudioClip deadSFX;
-    [SerializeField] private AudioClip deadZombieSFX;
-    [SerializeField] private AudioClip clickSFX;
-    [SerializeField] private AudioClip loseSFX;
+    public AudioClip attackSFX;
+    public AudioClip deadSFX;
+    public AudioClip deadZombieSFX;
+    public AudioClip clickSFX;
+    public AudioClip loseSFX;
 
     private AudioSource audioSource;
 

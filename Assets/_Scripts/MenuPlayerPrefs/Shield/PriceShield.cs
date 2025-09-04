@@ -7,14 +7,14 @@ using UnityEngine.UI;
 
 public class PriceShield : MonoBehaviour
 {
-    [SerializeField] private List<Button> shieldBtns;
-    [SerializeField] private int[] prices;
-    [SerializeField] private TextMeshProUGUI textBuy;
+    public List<Button> shieldBtns;
+    public int[] prices;
+    public TextMeshProUGUI textBuy;
     private int currentPrice = 0;
     private int playerCoin;
-    [SerializeField] private GameObject btnSelect;
-    [SerializeField] private GameObject btnBuy;
-    [SerializeField] private GameObject btnAds;
+    public GameObject btnSelect;
+    public GameObject btnBuy;
+    public GameObject btnAds;
     private int layerBtn;
     private TextMeshProUGUI txtSelect;
 

@@ -5,21 +5,21 @@ using UnityEngine;
 
 public class WeaponAttack : MonoBehaviour
 {
-    [SerializeField] private WeaponData currentWeapon;
-    [SerializeField] private GameObject weaponHandVisual;
-    [SerializeField] private Transform handHoldWeaponTransform;
+    public WeaponData currentWeapon;
+    public GameObject weaponHandVisual;
+    public Transform handHoldWeaponTransform;
 
-    [SerializeField] private float maxAttackCooldown = 5f;
+    public float maxAttackCooldown = 5f;
     private float attackCooldown = 0f;
-    [SerializeField] private float attackRadius = 7f;
+    public float attackRadius = 7f;
 
 
-    [SerializeField] private LayerMask targetLayer;
-    [SerializeField] private AnimationController animationController;
+    public LayerMask targetLayer;
+    public AnimationController animationController;
 
-    [SerializeField] private Transform weaponInstantiateTransform;
-    [SerializeField] private Transform playerTransform;
-    [SerializeField] private Transform throwOrigin;
+    public Transform weaponInstantiateTransform;
+    public Transform playerTransform;
+    public Transform throwOrigin;
     private Vector3 defaultLocalPos;
     private EnemyHighLight lastTargetHighLight;
 

@@ -6,14 +6,14 @@ using UnityEngine.UI;
 
 public class PricePant : MonoBehaviour
 {
-    [SerializeField] private List<Button> shopButtons;   // kéo thả tất cả button vào đây
-    [SerializeField] private int[] prices;               // mảng giá cho từng button
-    [SerializeField] private TextMeshProUGUI textBuy;
+    public List<Button> shopButtons;   // kéo thả tất cả button vào đây
+    public int[] prices;               // mảng giá cho từng button
+    public TextMeshProUGUI textBuy;
     private int currentPrice = 0;
     private int playerCoin;
-    [SerializeField] private GameObject btnSelect;
-    [SerializeField] private GameObject btnBuy;
-    [SerializeField] private GameObject btnAds;
+    public GameObject btnSelect;
+    public GameObject btnBuy;
+    public GameObject btnAds;
     private int layerBtn;
     private TextMeshProUGUI txtSelect;
     private void Awake()

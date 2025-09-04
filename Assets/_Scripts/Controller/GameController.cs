@@ -6,72 +6,84 @@ using UnityEngine.UI;
 using TMPro;
 using UnityEditor;
 
-public class GameController : MonoBehaviour
-{
+public class GameController : MonoBehaviour {
     public static GameController instance;
     public bool IsPlayerAlive { get; private set; } = true;
-    public GameObject winScene;
-    public GameObject joyStick;
+
+    [Header("----------Win Scene Settings-----------")]
+    public GameObject obj_winScene;
+    public Canvas parentCanvas;
+    private GameObject winSceneInstance;
+
+    [Header("---------UI References-----------")]
+    public GameObject obj_joyStick;
     public TextMeshProUGUI textCoin;
-    private int coin = 0;
+    private int int_coin = 0;
 
     public GameObject setting;
 
     [Header("FreeItemSetting")]
     [SerializeField] private Image iconSprite;
-    [SerializeField] private TextMeshProUGUI itemDes;
+    [SerializeField] private TextMeshProUGUI text_itemDes;
     [SerializeField] private ItemDatabase freeItem;
 
     [SerializeField] private AnimationController animationController;
 
     private int currentLevel;
 
-    
-    
+
+    private void Awake() {
+        if (instance == null) {
+            instance = this;
+        }
+    }
     // Start is called before the first frame update
-    void Start()
-    {
+    void Start() {
         instance = this;
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
-        //textCoin.text = coin.ToString();
+        //textint_coin.text = coin.ToString();
     }
 
     // Update is called once per frame
-    void Update()
-    {
-        if (textCoin != null)
-        {
-            coin = PlayerPrefs.GetInt("PlayerCoin");
-            textCoin.text = coin.ToString();
+    void Update() {
+        if (textCoin != null) {
+            int_coin = PlayerPrefs.GetInt("PlayerCoin");
+            textCoin.text = int_coin.ToString();
         }
-        if (IsPlayerAlive && winScene != null)
-        {
-            if (SpawnEnemy.Instance.GetRemainingCount() == 1)
-            {
-                CameraFollow.instance.WinCam();
-                animationController.SetDanceWinAnimation();
-                winScene.SetActive(true);
-                joyStick.SetActive(false);
+        if (IsPlayerAlive && obj_winScene != null) {
+            if (SpawnEnemy.Instance.GetRemainingCount() == 1) {
+                HandleWin();
             }
         }
     }
-    public void LoadScene()
-    {
+    private void HandleWin() {
+        CameraFollow.instance.WinCam();
+        animationController.SetDanceWinAnimation();
+        obj_joyStick.SetActive(false);
+
+        if (winSceneInstance == null) // tránh spawn nhiều lần
+        {
+            if (obj_winScene != null && parentCanvas != null) {
+                winSceneInstance = Instantiate(obj_winScene, parentCanvas.transform);
+            }
+            else {
+                Debug.LogError("Chưa gán WinScenePrefab hoặc Canvas trong GameController!");
+            }
+        }
+    }
+    public void LoadScene() {
         Time.timeScale = 1f;
         SceneManager.LoadScene(1);
     }
-    public void LoadSceneMenu()
-    {
+    public void LoadSceneMenu() {
         Time.timeScale = 1f;
         SceneManager.LoadScene(0);
     }
-    public void LoadSceneZombieCity()
-    {
+    public void LoadSceneZombieCity() {
         Time.timeScale = 1f;
         SceneManager.LoadScene(2);
     }
-    public void ExitGame()
-    {
+    public void ExitGame() {
 #if UNITY_EDITOR
         EditorApplication.isPlaying = false;
 #else
@@ -79,22 +91,18 @@ public class GameController : MonoBehaviour
 #endif
     }
 
-    public void PauseGame()
-    {
+    public void PauseGame() {
         Time.timeScale = 0f;
     }
-    public void UnPause()
-    {
+    public void UnPause() {
         Time.timeScale = 1f;
     }
 
 
-    public void SetPlayerAlive(bool alive)
-    {
+    public void SetPlayerAlive(bool alive) {
         IsPlayerAlive = alive;
     }
-    public void SaveCoin(int coinEarned)
-    {
+    public void SaveCoin(int coinEarned) {
         // Lấy coin cũ từ PlayerPrefs (nếu chưa có thì mặc định = 0)
         int oldCoin = PlayerPrefs.GetInt("PlayerCoin", 0);
 
@@ -105,18 +113,15 @@ public class GameController : MonoBehaviour
         PlayerPrefs.SetInt("PlayerCoin", totalCoin);
         PlayerPrefs.Save();
     }
-    public void SaveWeapon()
-    {
+    public void SaveWeapon() {
         //PlayerPrefs.SetInt("WeaponData", ChooseWepon.instance.count);
     }
 
-    public void RandomItemGift()
-    {
-        if (freeItem.itemGift.Length != 0)
-        {
+    public void RandomItemGift() {
+        if (freeItem.itemGift.Length != 0) {
             int ind = Random.Range(0, freeItem.itemGift.Length);
             iconSprite.sprite = freeItem.itemGift[ind].itemIcon;
-            itemDes.text = freeItem.itemGift[ind].itemDescription;
+            text_itemDes.text = freeItem.itemGift[ind].itemDescription;
         }
     }
 }

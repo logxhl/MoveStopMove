@@ -19314,7 +19314,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -87.12537}
+  m_AnchoredPosition: {x: 0, y: -87.125244}
   m_SizeDelta: {x: 0, y: -325.5493}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1172108558
@@ -20591,7 +20591,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -12.73822, y: 110.944305}
+  m_AnchoredPosition: {x: -12.738281, y: 110.944336}
   m_SizeDelta: {x: -551.9883, y: -259.2322}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1277313389
@@ -21240,7 +21240,7 @@ GameObject:
   - component: {fileID: 1320330320}
   - component: {fileID: 1320330322}
   m_Layer: 0
-  m_Name: GamePlayController
+  m_Name: MenuController
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21258,12 +21258,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6c8ecce804ae54e49a44004c7cbdd9d0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  winScene: {fileID: 0}
-  joyStick: {fileID: 0}
+  obj_winScene: {fileID: 0}
+  obj_joyStick: {fileID: 0}
   textCoin: {fileID: 1592499694}
   setting: {fileID: 0}
   iconSprite: {fileID: 0}
-  itemDes: {fileID: 0}
+  text_itemDes: {fileID: 0}
   freeItem: {fileID: 0}
   animationController: {fileID: 0}
 --- !u!4 &1320330321
@@ -59771,7 +59771,6 @@ SceneRoots:
   - {fileID: 988984939}
   - {fileID: 1629253453}
   - {fileID: 1792550526575419013}
-  - {fileID: 1320330321}
   - {fileID: 92689450}
   - {fileID: 894994592}
   - {fileID: 480886950}
@@ -59783,3 +59782,4 @@ SceneRoots:
   - {fileID: 1647608292}
   - {fileID: 20944247}
   - {fileID: 2098231092}
+  - {fileID: 1320330321}

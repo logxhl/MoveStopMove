@@ -43,8 +43,8 @@ public class ControllerSceneZombie : MonoBehaviour {
         if (SpawnZombie.instance != null) {
             SpawnZombie.instance.ResetState();
         }
-
-        PanelCountDown.instance.isCount = true;
+        if(PanelCountDown.instance != null)
+            PanelCountDown.instance.isCount = true;
     }
 
     void Update() {
@@ -53,11 +53,31 @@ public class ControllerSceneZombie : MonoBehaviour {
 
     private void CheckWinCondition() {
         if (IsPlayerAlive && winScene != null) {
-            if (SpawnZombie.instance.HasSpawned() && SpawnZombie.instance.GetRemainingCount() == 0) {
+            if (SpawnZombie.instance != null &&
+                SpawnZombie.instance.HasSpawned() &&
+                SpawnZombie.instance.GetRemainingCount() == 0) {
                 HandleWin();
             }
         }
     }
+
+    //private void CheckWinCondition() {
+    //    if (IsPlayerAlive && winScene != null) {
+    //        if (SpawnZombie.instance == null) {
+    //            Debug.LogError("SpawnZombie.instance = null");
+    //            return;
+    //        }
+
+    //        if (SpawnZombie.instance.HasSpawned() && SpawnZombie.instance.GetRemainingCount() == 0) {
+    //            HandleWin();
+    //        }
+    //    }
+    //    else {
+    //        if (winScene == null) Debug.LogError("winScene chưa gán!");
+    //        if (!IsPlayerAlive) Debug.Log("Player đã chết hoặc chưa spawn.");
+    //    }
+    //}
+
 
     #region Player Event Handlers - Called directly by PlayerSceneZombie
     public void HandlePlayerHitByZombie(AIOfZombie zombie) {

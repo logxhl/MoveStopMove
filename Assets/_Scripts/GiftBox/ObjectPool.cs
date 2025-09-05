@@ -45,4 +45,5 @@ public class ObjectPool : MonoBehaviour {
         obj.transform.SetParent(SampleController.instance.poolManager.giftHolder, false); // trả về holder
         pool.Enqueue(obj);
     }
+
 }

@@ -39,8 +39,8 @@ public class WeaponAttack : MonoBehaviour {
 
         attackCooldown = 0f;
         canAttack = false;
-        if (SampleController.instance.poolManager != null && SampleController.instance.poolManager.weaponHolder != null) {
-            weaponInstantiateTransform = SampleController.instance.poolManager.weaponHolder;
+        if (PoolManager.instance != null && PoolManager.instance.weaponHolder != null) {
+            weaponInstantiateTransform = PoolManager.instance.weaponHolder;
         }
         else {
             Debug.LogWarning("PoolManager chưa gán weaponHolder!");

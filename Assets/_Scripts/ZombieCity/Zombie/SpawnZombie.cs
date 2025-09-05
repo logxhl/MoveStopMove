@@ -64,6 +64,10 @@ public class SpawnZombie : MonoBehaviour
         zombiesAlive = totalZombiesToSpawn;
 
         UpDateAliveUI();
+        StartCoroutine(DelayedSpawn());
+    }
+    private IEnumerator DelayedSpawn() {
+        yield return null; // đợi 1 frame để PoolManager kịp Awake
         StartCoroutine(SpawnZombies());
     }
 
@@ -93,7 +97,16 @@ public class SpawnZombie : MonoBehaviour
 
     private Transform SpawnZombieAt(Vector3 pos, Quaternion rot, GameObject prefabZombie)
     {
-        GameObject zombie = Instantiate(prefabZombie, pos, rot);
+        //if (PoolManager.instance == null) {
+        //    Debug.LogError("PoolManager.instance = null !");
+        //    return null;
+        //}
+        //if (PoolManager.instance.enemyHolder == null) {
+        //    Debug.LogError("enemyHolder chưa được gán trong PoolManager!");
+        //    return null;
+        //} 
+        //var zombie = PoolManager.instance.GetObj(zombiePrefab, PoolManager.instance.enemyHolder, pos, Quaternion.identity);
+        var zombie = PoolManager.instance.GetObj(prefabZombie, PoolManager.instance.enemyHolder, pos, rot);
 
         ApplyRandomColor(zombie, prefabZombie);
 
@@ -206,7 +219,7 @@ public class SpawnZombie : MonoBehaviour
 
         UpDateAliveUI();
 
-        //Debug.Log($"🎯 Zombies killed: {zombiesKilled}, Remaining: {GetRemainingCount()}");
+        //Debug.Log($"Zombies killed: {zombiesKilled}, Remaining: {GetRemainingCount()}");
     }
     private IEnumerator SpawnBossLevel1()
     {

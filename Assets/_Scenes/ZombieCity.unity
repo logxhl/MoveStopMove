@@ -801,6 +801,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0c620ae4808e82b4b87d1b897f217837, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  weaponHolder: {fileID: 1354521044}
+  enemyHolder: {fileID: 1273720205}
+  giftHolder: {fileID: 0}
 --- !u!4 &110621239
 Transform:
   m_ObjectHideFlags: 0
@@ -9614,7 +9617,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1273720205}
   m_Layer: 0
-  m_Name: Enemies
+  m_Name: Zombies
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

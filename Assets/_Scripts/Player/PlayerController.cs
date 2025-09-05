@@ -6,13 +6,13 @@ using System.Collections;
 using System.Collections.Generic;
 
 public class PlayerController : MonoBehaviour, IGiftReceiver {
-    [Header("References")]
+    [Header("------------References------------")]
     public AnimationController animationController;
     public JoystickController joystick;
     public WeaponAttack weaponAttack;
     public WeaponProjectile projectile;
 
-    [Header("UI References")]
+    [Header("------------UI References------------")]
     public GameObject fixedJoyStick;
     public GameObject topUI;
     public TextMeshProUGUI textRank;
@@ -20,14 +20,14 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
     public TextMeshProUGUI coinDeadScene;
     public ParticleSystem particleUpScale;
 
-    [Header("Data")]
+    [Header("------------Data------------")]
     public WeaponTableObject weaponData;
     public ListWeapon listWeapon;
     public PantTableObject listPant;
     public GameObject currentWeapon;
     public GameObject currentPant;
 
-    [Header("Settings")]
+    [Header("------------Settings------------")]
     public float moveSpeed = 5f;
     public float checkRadius = 2f;
     public LayerMask checkLayer;
@@ -44,12 +44,10 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
     private bool isGift = false;
     private Dictionary<GameObject, Material> originalMats = new Dictionary<GameObject, Material>();
     public bool isDeadPlayer = false;
+    public CircleAroundPlayer circle;
 
     public void Init() {
         rigid = GetComponent<Rigidbody>();
-        if (animationController == null)
-            animationController = GetComponentInChildren<AnimationController>();
-
         SaveOriginalWeaponRotateState();
     }
 
@@ -115,7 +113,8 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
 
         playerState = PlayerState.Die;
         animationController.SetDeadAnimation();
-        GetComponentInChildren<WeaponAttack>().SetDead(true);
+        //GetComponentInChildren<WeaponAttack>().SetDead(true);
+        weaponAttack.SetDead(true);
 
         Invoke(nameof(SetDeactiveGameObj), 2);
     }
@@ -145,21 +144,10 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
         }
     }
 
-    public int GetCoin() {
-        return coin;
-    }
-
-    public void SetCoin(int coinSet) {
-        this.coin = coinSet;
-    }
-
-    public PlayerState GetPlayerState() {
-        return playerState;
-    }
-
-    public bool IsPlayerDead() {
-        return isDeadPlayer;
-    }
+    public int GetCoin() => coin;
+    public void SetCoin(int coinSet) => this.coin = coinSet;
+    public PlayerState GetPlayerState() => playerState;
+    public bool IsPlayerDead() => isDeadPlayer;
     #endregion
 
     #region Gift System
@@ -172,7 +160,6 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
             weaponAttack.PushThrowOrigin(1f);
             weaponAttack.SetAttackRadius(7f);
 
-            CircleAroundPlayer circle = GetComponentInChildren<CircleAroundPlayer>();
             if (circle != null) {
                 circle.radius = 10f;
                 circle.DrawCircle();
@@ -191,7 +178,6 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
             weaponAttack.ResetThrowOrigin();
             weaponAttack.SetAttackRadius(5);
 
-            CircleAroundPlayer circle = GetComponentInChildren<CircleAroundPlayer>();
             if (circle != null) {
                 circle.radius = 7f;
                 circle.DrawCircle();
@@ -206,13 +192,8 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
         }
     }
 
-    public void SetDefault() {
-        DeactivateGift();
-    }
-
-    public bool HasGift() {
-        return isGift;
-    }
+    public void SetDefault() => DeactivateGift();
+    public bool HasGift() => isGift;
     #endregion
 
     #region Scaling Effects
@@ -222,7 +203,6 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
             particleUpScale.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             particleUpScale.Play();
             transform.localScale += new Vector3(0.2f, 0.2f, 0.2f);
-            CircleAroundPlayer circle = GetComponentInChildren<CircleAroundPlayer>();
             if (circle != null) {
                 circle.transform.localScale -= new Vector3(0.2f, 0.2f, 0.2f);
                 circle.DrawCircle();

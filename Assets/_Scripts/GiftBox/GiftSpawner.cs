@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using UnityEngine;
 
 public class GiftSpawner : MonoBehaviour {
-    [SerializeField] private ObjectPool giftPool;
-    [SerializeField] private float spawnInterval = 20f; //thoi gian giua cac lan spawn
-    [SerializeField] private Vector2 spawnRangeX = new Vector2(-10, 10);
-    [SerializeField] private float spawnHeight = 10f;
+    public ObjectPool giftPool;
+    public float spawnInterval = 20f; //thoi gian giua cac lan spawn
+    public Vector2 spawnRangeX = new Vector2(-10, 10);
+    public float spawnHeight = 10f;
 
     private float timer;
 

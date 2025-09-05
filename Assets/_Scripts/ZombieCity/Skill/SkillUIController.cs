@@ -6,10 +6,10 @@ using UnityEngine.UI;
 
 public class SkillUIController : MonoBehaviour
 {
-    [Header("SkillData")]
+    [Header("------------SkillData------------")]
     public SkillData skillData;
 
-    [Header("UI")]
+    [Header("------------UI------------")]
     public Image skillImg;
     public TextMeshProUGUI skillNameText;
     public Button selectBtn;

@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 public class ObjectPool : MonoBehaviour {
-    [SerializeField] private GameObject giftPrefab;
-    [SerializeField] private int poolSize = 10;
+    public GameObject giftPrefab;
+    public int poolSize = 10;
 
     private Queue<GameObject> pool = new Queue<GameObject>();
 

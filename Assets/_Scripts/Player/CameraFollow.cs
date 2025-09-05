@@ -5,12 +5,12 @@ public class CameraFollow : MonoBehaviour
 {
     public static CameraFollow instance;
 
-    [Header("Follow Settings")]
+    [Header("------------Follow Settings------------")]
     public Transform target;
     public Vector3 offset = new Vector3(0, 10, -10);
     public float smoothTime = 0.2f;
 
-    [Header("Obstacle Fade Settings")]
+    [Header("------------Obstacle Fade Settings------------")]
     public LayerMask obstacleMask;
     public float sphereRadius = 0.3f;
     public float checkInterval = 0.1f;

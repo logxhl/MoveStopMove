@@ -5,24 +5,24 @@ using UnityEngine;
 
 public class PlayerVisualManagerPlayerPrefs : MonoBehaviour
 {
-    [SerializeField] private List<GameObject> hairs;
-    [SerializeField] private List<GameObject> shields;
+    public List<GameObject> hairs;
+    public List<GameObject> shields;
 
-    [Header("Pant Settings")]
-    [SerializeField] private Renderer pantRenderer;
-    [SerializeField] private List<Material> pantMaterials;
+    [Header("------------Pant Settings------------")]
+    public Renderer pantRenderer;
+    public List<Material> pantMaterials;
 
-    [Header("Full Set Settings")]
-    [SerializeField] private List<FullSetInfo> fullSets;
-    [SerializeField] private Renderer[] setFullRenderers;
+    [Header("------------Full Set Settings------------")]
+    public List<FullSetInfo> fullSets;
+    public Renderer[] setFullRenderers;
 
     //Luu trang thai ban dau
     [HideInInspector] public int savedHair = -1;
     [HideInInspector] public int savedShield = -1;
     [HideInInspector] public int savedPant = -1;
 
-    [Header("Default Initial Material")]
-    [SerializeField] private Material defaultInitialMaterial;
+    [Header("------------Default Initial Material------------")]
+    public Material defaultInitialMaterial;
 
 
     public static PlayerVisualManagerPlayerPrefs instance;

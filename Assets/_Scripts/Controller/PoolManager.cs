@@ -14,26 +14,10 @@ public class PoolManager : MonoBehaviour {
     private void Awake() {
         if (instance != null && instance != this) {
             Destroy(gameObject);
-            return; 
+            return;
         }
         instance = this;
     }
-    //public GameObject GetObj(GameObject prefab, Transform parent = null) {
-    //    if (!pool.ContainsKey(prefab)) {
-    //        pool[prefab] = new List<GameObject>();
-    //    }
-
-    //    foreach (GameObject obj in pool[prefab]) {
-    //        if (!obj.activeSelf) {
-    //            obj.SetActive(true);
-    //            return obj;
-    //        }
-    //    }
-
-    //    GameObject newObj = Instantiate(prefab, parent != null ? parent : transform);
-    //    pool[prefab].Add(newObj);
-    //    return newObj;
-    //}
     public GameObject GetObj(GameObject prefab, Transform parent = null, Vector3? pos = null, Quaternion? rot = null) {
         if (!pool.ContainsKey(prefab)) {
             pool[prefab] = new List<GameObject>();

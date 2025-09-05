@@ -5,9 +5,9 @@ using UnityEngine.UI;
 
 public class ShopHairManagerPlayerPrefs : MonoBehaviour
 {
-    [SerializeField] private List<Button> hairBtns;
-    [SerializeField] private List<GameObject> hairs;
-    [SerializeField] private Button buyButton;
+    public List<Button> hairBtns;
+    public List<GameObject> hairs;
+    public Button buyButton;
 
     private int previewIndex = -1;
 

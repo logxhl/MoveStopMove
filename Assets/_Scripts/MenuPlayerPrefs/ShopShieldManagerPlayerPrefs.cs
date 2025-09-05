@@ -5,9 +5,9 @@ using UnityEngine.UI;
 
 public class ShopShieldManagerPlayerPrefs : MonoBehaviour
 {
-    [SerializeField] private List<Button> shieldBtns;
-    [SerializeField] private List<GameObject> shields;
-    [SerializeField] private Button buyButton;
+    public List<Button> shieldBtns;
+    public List<GameObject> shields;
+    public Button buyButton;
 
     private int previewIndex = -1;
 

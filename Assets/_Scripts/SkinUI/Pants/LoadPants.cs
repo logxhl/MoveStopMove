@@ -4,8 +4,8 @@ using UnityEngine;
 
 public class LoadPants : MonoBehaviour
 {
-    [SerializeField] private Renderer pantRenderer;
-    [SerializeField] private Material[] pantMaterials;
+    public Renderer pantRenderer;
+    public Material[] pantMaterials;
     private const string savePantKeys = "SelectPant";
 
     private void Start()

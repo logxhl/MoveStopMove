@@ -6,11 +6,11 @@ using UnityEngine.UI;
 
 public class CountDownAttack : MonoBehaviour
 {
-    [SerializeField] private GameObject panelCountDown;
-    [SerializeField] private TextMeshProUGUI countdownText;
-    [SerializeField] private float currentTime;
-    [SerializeField] private GameObject joyStick;
-    [SerializeField] private GameObject spawnZombie;
+    public GameObject panelCountDown;
+    public TextMeshProUGUI countdownText;
+    public float currentTime;
+    public GameObject joyStick;
+    public GameObject spawnZombie;
     public static CountDownAttack instance;
 
     private void Start()

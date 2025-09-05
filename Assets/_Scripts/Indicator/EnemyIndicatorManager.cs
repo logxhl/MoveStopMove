@@ -5,12 +5,12 @@ using UnityEngine;
 using UnityEngine.UI;
 
 public class EnemyIndicatorManager : MonoBehaviour {
-    [Header("Setup")]
+    [Header("------------Setup------------")]
     public Camera mainCam;
     public RectTransform indicatorsParent;
     public GameObject indicatorPrefab;
 
-    [Header("Settings")]
+    [Header("------------Settings------------")]
     public float edgeOffset = 50f;
 
     private Dictionary<Transform, IndicatorData> enemyIndi = new Dictionary<Transform, IndicatorData>();

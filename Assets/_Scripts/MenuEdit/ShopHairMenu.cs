@@ -6,9 +6,9 @@ using UnityEngine.UI;
 
 public class ShopHairMenu : MonoBehaviour
 {
-    [SerializeField] private List<Button> hairBtns;    // nút chọn tóc
-    [SerializeField] private List<GameObject> hairs;   // các prefab tóc
-    [SerializeField] private Button buyButton;         // nút mua
+    public List<Button> hairBtns;    // nút chọn tóc
+    public List<GameObject> hairs;   // các prefab tóc
+    public Button buyButton;         // nút mua
 
     private int previewIndex = -1;
 

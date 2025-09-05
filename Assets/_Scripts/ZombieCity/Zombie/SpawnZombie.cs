@@ -6,7 +6,7 @@ using UnityEngine.AI;
 
 public class SpawnZombie : MonoBehaviour
 {
-    [Header("Prefab & Số lượng")]
+    [Header("------------Prefab & Số lượng------------")]
     public GameObject zombiePrefab;
     public GameObject zombieDog;
     public GameObject bossLv1;
@@ -15,25 +15,25 @@ public class SpawnZombie : MonoBehaviour
     public int fixedSpawnCount = 5;
     public int randomSpawnCount = 25;
 
-    [Header("Zombie color")]
+    [Header("------------Zombie color------------")]
     public Material[] zombieMaterials;
     public Material[] dogMaterials;
 
-    [Header("Spawn random")]
+    [Header("------------Spawn random------------")]
     public float randomSpawnRadius = 50f;
     public Vector3 randomCenter = Vector3.zero;
 
-    [Header("Điểm spawn cố định")]
+    [Header("------------Điểm spawn cố định------------")]
     public Transform[] fixedSpawnPoints;
 
-    [Header("NavMesh")]
+    [Header("------------NavMesh------------")]
     public float navMeshCheckDistance = 2f;
 
-    [Header("Spawn Timing")]
+    [Header("------------Spawn Timing------------")]
     public float spawnDelay = 2f;
     public float bossSpawnDelay = 3f;
 
-    [Header("UI")]
+    [Header("------------UI------------")]
     public TextMeshProUGUI aliveCountText;
 
     private int zombiesKilled = 0;

@@ -6,12 +6,12 @@ using UnityEngine.UI;
 
 public class ShopSetFullManager : MonoBehaviour
 {
-    [SerializeField] private List<Button> setFullBtns;
-    [SerializeField] private List<FullSetInfo> fullSets;
-    [SerializeField] private Renderer[] setFullRenderer;
-    [SerializeField] private Button buyButton;
+    public List<Button> setFullBtns;
+    public List<FullSetInfo> fullSets;
+    public Renderer[] setFullRenderer;
+    public Button buyButton;
     private int previewInd = -1;
-    [SerializeField] private Button selectButton;
+    public Button selectButton;
     //private int equippedPreviewSetFull = -1;
     private void OnEnable()
     {

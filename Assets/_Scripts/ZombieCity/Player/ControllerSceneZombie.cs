@@ -47,7 +47,7 @@ public class ControllerSceneZombie : MonoBehaviour {
         if (spawnZombie != null) {
             spawnZombie.ResetState();
         }
-        if(PanelCountDown.instance != null)
+        if (PanelCountDown.instance != null)
             PanelCountDown.instance.isCount = true;
     }
 

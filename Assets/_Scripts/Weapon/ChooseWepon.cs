@@ -10,7 +10,7 @@ public class ChooseWepon : MonoBehaviour
 {
     public static ChooseWepon instance;
     public WeaponTableObject weaponData;
-    [SerializeField] private GameObject[] wps;
+    public GameObject[] wps;
     //public Image imgWeapon;
     public int count;
     public TextMeshProUGUI nameWeapon;
@@ -18,11 +18,11 @@ public class ChooseWepon : MonoBehaviour
     public TextMeshProUGUI damage;
     public TextMeshProUGUI coin;
 
-    [Header("Weapon Holder(Right Hand)")]
+    [Header("------------Weapon Holder(Right Hand)------------")]
     public Transform weaponHolder;
     private GameObject currentWeapon;
 
-    [Header("UI Buy Button")]
+    [Header("------------UI Buy Button------------")]
     public Button btnBuyCoin;
     public Image btnBuyCoinImg;
     public TextMeshProUGUI textBuyCoin;
@@ -39,13 +39,13 @@ public class ChooseWepon : MonoBehaviour
     //Danh sach da mua
     private HashSet<int> ownedSet = new HashSet<int>();
 
-    [SerializeField] private GameObject panelItemSelect;
-    [SerializeField] private GameObject[] btnSelect;
+    public GameObject panelItemSelect;
+    public GameObject[] btnSelect;
     private bool isBought = false;
     public int indexWp;
     private int tempSelectedSkin = 0; // skin vừa chọn nhưng chưa equip
 
-    [Header("Custom Color System")]
+    [Header("------------Custom Color System------------")]
     public GameObject customColorPanel;
     public Transform colorButtonContainer;
     public GameObject colorButtonPrefab;
@@ -61,7 +61,7 @@ public class ChooseWepon : MonoBehaviour
         new Color(0.7f, 1f, 0.3f), Color.white
     };
 
-    [Header("Material Selection")]
+    [Header("------------Material Selection------------")]
     public Transform materialSelectionContainer;
     public GameObject materialSelectionButtonPrefab;
 
@@ -71,7 +71,7 @@ public class ChooseWepon : MonoBehaviour
     private Color selectedCustomColor = Color.white;
     private bool isCustomMode = false;
 
-    [Header("UI References")]
+    [Header("------------UI References------------")]
     public Button btnWeapon;
 
     private void Awake()

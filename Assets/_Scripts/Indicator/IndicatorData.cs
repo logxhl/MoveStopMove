@@ -35,7 +35,7 @@ public class IndicatorData
         }
 
         // Cảnh báo nếu không tìm thấy
-        if (indica == null) Debug.LogWarning("⚠️ Indica Image not found!");
-        if (oval == null) Debug.LogWarning("⚠️ Oval Image not found!");
+        if (indica == null) Debug.LogWarning("Indica Image not found!");
+        if (oval == null) Debug.LogWarning("Oval Image not found!");
     }
 }

@@ -7,17 +7,17 @@ using UnityEngine.AI;
 public class AIOfZombie : MonoBehaviour
 {
     public static AIOfZombie instance;
-    [Header("References")]
+    [Header("------------References------------")]
     public NavMeshAgent agent;
     public Animator anim;
     public Transform player;
 
-    [Header("Patrol Settings")]
+    [Header("------------Patrol Settings------------")]
     public Transform[] patrolPoints;
     public float patrolTolerance = 0.5f;
     public int patrolIndex = 0;
 
-    [Header("Detection Settings")]
+    [Header("------------Detection Settings------------")]
     public float sightRange = 10f;
     public LayerMask detectionLayers;
     public GameObject effectDeadZombie;

@@ -5,7 +5,6 @@ using Random = UnityEngine.Random;
 using UnityEngine.UI;
 
 public class EnemyAI : MonoBehaviour, IGiftReceiver {
-    //public static EnemyAI instance;
     public float moveSpeed = 5f;
     public float wanderChangeDirTime = 2.5f;
 

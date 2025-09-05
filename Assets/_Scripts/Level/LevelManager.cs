@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 public class LevelManager : MonoBehaviour
 {
     public static LevelManager instance;
-    [SerializeField] private GameObject[] levels;
+    public GameObject[] levels;
     private int currentLevel;
     private void Awake()
     {

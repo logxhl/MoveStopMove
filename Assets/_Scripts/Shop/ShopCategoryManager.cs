@@ -6,15 +6,15 @@ using UnityEngine.UI;
 
 public class ShopCategoryManager : MonoBehaviour
 {
-    [Header("Config")]
-    [SerializeField] private string categoryKey = "Hat"; // "Hat", "Pant", "Shirt"...
+    [Header("------------Config------------")]
+    public string categoryKey = "Hat"; // "Hat", "Pant", "Shirt"...
 
-    [Header("Items")]
-    [SerializeField] private List<ShopEntry> entries = new();
+    [Header("------------Items------------")]
+    public List<ShopEntry> entries = new();
 
-    [Header("UI")]
-    [SerializeField] private Button actionButton;         // nút xanh
-    [SerializeField] private TextMeshProUGUI actionLabel; // text trên nút xanh
+    [Header("------------UI------------")]
+    public Button actionButton;         // nút xanh
+    public TextMeshProUGUI actionLabel; // text trên nút xanh
 
     // Keys lưu
     private string OwnedKey => $"{categoryKey}_OwnedIds";

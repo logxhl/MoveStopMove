@@ -4,9 +4,9 @@ using UnityEngine;
 using UnityEngine.UI;
 public class ShopPantsManager : MonoBehaviour
 {
-    [SerializeField] private List<Button> pantBtns;
-    [SerializeField] private List<Renderer> pantRenderers;
-    [SerializeField] private List<Material> pantMaterials;
+    public List<Button> pantBtns;
+    public List<Renderer> pantRenderers;
+    public List<Material> pantMaterials;
     private const string savePantKey = "SelectPant";
 
     private void Start()

@@ -6,8 +6,8 @@ using UnityEngine.UI;
 
 public class ShopShieldManager : MonoBehaviour
 {
-    [SerializeField] private List<Button> shieldBtns;
-    [SerializeField] private List<GameObject> shields;
+    public List<Button> shieldBtns;
+    public List<GameObject> shields;
     private const string saveShieldKey = "SelectShield";
 
     private void Start()

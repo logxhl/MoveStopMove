@@ -22,7 +22,7 @@ public class WeaponProjectile : MonoBehaviour
     private Collider projectileCollider;
     public float ignoreCollisionTime = 0.5f; // Thời gian ignore collision
 
-    [Header("Gift Scaling Settings")]
+    [Header("------------Gift Scaling Settings------------")]
     public float scaleUpDuration = 0.3f;
     private Vector3 originalScale;
     private Vector3 normalScale = new Vector3(20, 20, 20);      // Scale bình thường

@@ -6,10 +6,10 @@ using UnityEngine.UI;
 
 public class ShopPantManagerPlayerPrefs : MonoBehaviour
 {
-    [SerializeField] private List<Button> pantBtns;
-    [SerializeField] private List<Material> pantMaterials;
-    [SerializeField] private Renderer pantRenderer;
-    [SerializeField] private Button buyButton;
+    public List<Button> pantBtns;
+    public List<Material> pantMaterials;
+    public Renderer pantRenderer;
+    public Button buyButton;
     private int previewInd = -1;
 
     private void OnEnable()

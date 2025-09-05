@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class GiftItem : MonoBehaviour
 {
-    [SerializeField] private ObjectPool pool;
+    public ObjectPool pool;
     public void SetPool(ObjectPool objectPool)
     {
         pool = objectPool;

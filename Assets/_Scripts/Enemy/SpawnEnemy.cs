@@ -7,7 +7,7 @@ using UnityEngine;
 using Random = UnityEngine.Random;
 
 public class SpawnEnemy : MonoBehaviour {
-    [Header("Spawn Config")]
+    [Header("------------Spawn Config------------")]
     public GameObject enemyPrefab;
     public float spawnInterval = 3f;
     public Vector2 spawnAreaMin;
@@ -16,21 +16,21 @@ public class SpawnEnemy : MonoBehaviour {
     public bool canSpawn = true;
 
 
-    [Header("Spawn Limit")]
+    [Header("------------Spawn Limit------------")]
     public int totalEnemiesToSpawn = 5;
     private int spawnCount = 0;
 
-    [Header("Count behavior")]
+    [Header("------------Count behavior------------")]
     public bool includePlayerInCount = false;
     private bool playerAlive = true;
     private int diedCount = 0;
 
-    [Header("UI")]
+    [Header("------------UI------------")]
     public TextMeshProUGUI aliveCountText;
 
     private int totalAliveCharacters = 0;
 
-    [SerializeField] private Material[] colorMaterials;
+    public Material[] colorMaterials;
 
     // Start is called before the first frame update
     void Start() {

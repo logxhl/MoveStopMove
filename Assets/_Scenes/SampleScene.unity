@@ -637,7 +637,8 @@ Transform:
   m_LocalPosition: {x: 540, y: 960, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1392654284}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &185167943
@@ -10385,12 +10386,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1392654281}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -540, y: -960, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 171231522}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1406645271
 PrefabInstance:
@@ -12723,6 +12724,7 @@ MonoBehaviour:
   transparentMat: {fileID: 2100000, guid: 242e6e5dc078e394ea46cb6d437afab9, type: 2}
   countUpCoin: 0
   isDeadPlayer: 0
+  circle: {fileID: 6461699759798764060}
 --- !u!4 &1243732448588974643
 Transform:
   m_ObjectHideFlags: 0
@@ -21984,7 +21986,6 @@ SceneRoots:
   - {fileID: 7908885545400710005}
   - {fileID: 3025225576072762915}
   - {fileID: 817427762}
-  - {fileID: 1392654284}
   - {fileID: 171231522}
   - {fileID: 1894987809}
   - {fileID: 796465444}

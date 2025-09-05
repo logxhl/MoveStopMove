@@ -6,8 +6,8 @@ using UnityEngine.UI;
 
 public class ShopHairManager : MonoBehaviour
 {
-    [SerializeField] private List<Button> hairBtns;
-    [SerializeField] private List<GameObject> hairs;
+    public List<Button> hairBtns;
+    public List<GameObject> hairs;
     private const string saveHairKey = "SelectHair";
     private void Start()
     {

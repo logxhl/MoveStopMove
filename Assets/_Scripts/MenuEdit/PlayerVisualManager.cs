@@ -3,9 +3,9 @@ using System.Collections.Generic;
 
 public class PlayerVisualManager : MonoBehaviour
 {
-    [SerializeField] private List<GameObject> hairs;
-    //[SerializeField] private List<GameObject> pants;
-    [SerializeField] private List<GameObject> shields;
+    public List<GameObject> hairs;
+    //public List<GameObject> pants;
+    public List<GameObject> shields;
 
     public static PlayerVisualManager instance;
 

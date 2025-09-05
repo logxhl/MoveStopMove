@@ -7,13 +7,13 @@ using System;
 using System.Collections;
 
 public class PlayerSceneZombie : MonoBehaviour {
-    [Header("References")]
+    [Header("------------References------------")]
     public AnimationController animationController;
     public JoystickController joystick;
     public WeaponAttack weaponAttack;
     public WeaponProjectile projectile;
 
-    [Header("UI References")]
+    [Header("------------UI References------------")]
     public GameObject fixedJoyStick;
     public GameObject topUI;
     public TextMeshProUGUI textRank;
@@ -22,20 +22,20 @@ public class PlayerSceneZombie : MonoBehaviour {
     public TextMeshProUGUI levelUp;
     public ParticleSystem particleUpScale;
 
-    [Header("Data")]
+    [Header("------------Data------------")]
     public WeaponTableObject weaponData;
     public ListWeapon listWeapon;
     public PantTableObject listPant;
     public GameObject currentWeapon;
     public GameObject currentPant;
 
-    [Header("Shield Settings")]
+    [Header("------------Shield Settings------------")]
     public GameObject shieldShpere;
     public float shieldDuration = 3f;
     public int shieldCount = 0;
     public bool isShieldActive = false;
 
-    [Header("Settings")]
+    [Header("------------Settings------------")]
     public float moveSpeed = 5f;
     public float currentSpeed;
 
@@ -49,7 +49,7 @@ public class PlayerSceneZombie : MonoBehaviour {
     private Skill activeSkill;
     private bool isDeadPlayer = false;
 
-    public void Init() {        
+    public void Init() {
         rigid = GetComponent<Rigidbody>();
         if (animationController == null)
             animationController = GetComponentInChildren<AnimationController>();

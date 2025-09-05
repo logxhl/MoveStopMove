@@ -6,8 +6,6 @@ using System.Collections;
 using System.Collections.Generic;
 
 public class PlayerController : MonoBehaviour, IGiftReceiver {
-    public static PlayerController instance;
-
     [Header("References")]
     public AnimationController animationController;
     public JoystickController joystick;
@@ -47,13 +45,7 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
     private Dictionary<GameObject, Material> originalMats = new Dictionary<GameObject, Material>();
     public bool isDeadPlayer = false;
 
-    private void Awake() {
-        if (instance != null && instance != this) {
-            Destroy(gameObject);
-            return;
-        }
-        instance = this;
-
+    public void Init() {
         rigid = GetComponent<Rigidbody>();
         if (animationController == null)
             animationController = GetComponentInChildren<AnimationController>();

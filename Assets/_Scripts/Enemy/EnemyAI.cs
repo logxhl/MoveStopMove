@@ -5,7 +5,7 @@ using Random = UnityEngine.Random;
 using UnityEngine.UI;
 
 public class EnemyAI : MonoBehaviour, IGiftReceiver {
-    public static EnemyAI instance;
+    //public static EnemyAI instance;
     public float moveSpeed = 5f;
     public float wanderChangeDirTime = 2.5f;
 
@@ -32,10 +32,7 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver {
 
     [Header("Color Info")]
     public Color currentColor = Color.white;
-    private void Awake() {
-        instance = this;
-    }
-
+    
     void Start() {
         if (weaponAttack != null && weaponAttack.GetThrowOrigin() != null) {
             defaultThrow = weaponAttack.GetThrowOrigin().position;
@@ -165,7 +162,7 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver {
         if (other.CompareTag("Hammer")) {
             DisablePhysics();
             if (SpawnEnemy.Instance.GetRemainingCount() == 1) {
-                int coinPlayer = PlayerController.instance.GetCoin() + 100;
+                int coinPlayer = SampleController.instance.player.GetCoin() + 100;
                 SampleController.instance.SaveCoin(coinPlayer);
             }
         }
@@ -193,7 +190,7 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver {
     public void ActivateGift() {
         if (!isGift) {
             isGift = true;
-            Debug.Log($"🎁 Enemy {gameObject.name} Gift activated! Weapon now flies straight.");
+            Debug.Log($"Enemy {gameObject.name} Gift activated! Weapon now flies straight.");
 
             // Tăng sức mạnh tấn công
             weaponAttack.PushThrowOrigin(1f);
@@ -202,7 +199,7 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver {
             // ✅ THAY ĐỔI TRỰC TIẾP - Weapon bay thẳng khi có gift
             if (weaponProjectile != null) {
                 weaponProjectile.checkRotate = false; // Gift mode: bay thẳng
-                Debug.Log("🎯 Weapon set to fly straight (checkRotate = false)");
+                Debug.Log("Weapon set to fly straight (checkRotate = false)");
             }
         }
     }
@@ -210,7 +207,7 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver {
     public void DeactivateGift() {
         if (isGift) {
             isGift = false;
-            Debug.Log($"🔄 Enemy {gameObject.name} Gift ended. Weapon behavior reset to original.");
+            Debug.Log($"Enemy {gameObject.name} Gift ended. Weapon behavior reset to original.");
 
             // Reset lại sức mạnh tấn công
             weaponAttack.ResetThrowOrigin();
@@ -219,7 +216,7 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver {
             // ✅ KHÔI PHỤC TRẠNG THÁI BAN ĐẦU - Weapon xoay lại như cũ
             if (weaponProjectile != null) {
                 weaponProjectile.checkRotate = originalWeaponRotateState; // Về trạng thái ban đầu (true)
-                Debug.Log($"🔄 Weapon restored to original state (checkRotate = {originalWeaponRotateState})");
+                Debug.Log($"Weapon restored to original state (checkRotate = {originalWeaponRotateState})");
             }
         }
     }

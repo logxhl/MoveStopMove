@@ -33,6 +33,7 @@ public class SampleController : MonoBehaviour {
     [Header("References")]
     public AnimationController animationController;
     public PlayerController player;
+    public EnemyAI enemyAI;
 
     private int currentLevel;
 
@@ -40,6 +41,7 @@ public class SampleController : MonoBehaviour {
         if (instance == null) {
             instance = this;
         }
+        player.Init();
     }
 
     void Start() {
@@ -101,8 +103,8 @@ public class SampleController : MonoBehaviour {
         }
 
         // Handle enemy AI weapon scale
-        if (EnemyAI.instance != null && EnemyAI.instance.weaponProjectile != null) {
-            EnemyAI.instance.weaponProjectile.transform.localScale = new Vector3(20, 20, 20);
+        if (enemyAI != null && enemyAI.weaponProjectile != null) {
+            enemyAI.weaponProjectile.transform.localScale = new Vector3(20, 20, 20);
         }
     }
 

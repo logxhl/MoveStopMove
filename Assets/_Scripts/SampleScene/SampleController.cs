@@ -34,6 +34,7 @@ public class SampleController : MonoBehaviour {
     public AnimationController animationController;
     public PlayerController player;
     public EnemyAI enemyAI;
+    public SpawnEnemy spawnEnemy;
 
     private int currentLevel;
 
@@ -57,11 +58,12 @@ public class SampleController : MonoBehaviour {
 
     void Update() {
         CheckWinCondition();
+        player.HandleUpdatePlayer();
     }
 
     private void CheckWinCondition() {
         if (IsPlayerAlive && obj_winScene != null) {
-            if (SpawnEnemy.Instance.GetRemainingCount() == 1) {
+            if (spawnEnemy.GetRemainingCount() == 1) {
                 HandleWin();
             }
         }
@@ -86,13 +88,13 @@ public class SampleController : MonoBehaviour {
             player.SetUIElements(false); // Ẩn joystick và top UI
 
             // Update rank and coin display
-            int remainingCount = SpawnEnemy.Instance?.GetRemainingCount() ?? 0;
+            int remainingCount = SampleController.instance.spawnEnemy?.GetRemainingCount() ?? 0;
             player.UpdateRankText("#" + (remainingCount + 1));
             player.UpdateDeadSceneCoin(player.GetCoin().ToString());
         }
 
         // Handle spawn enemy notification
-        SpawnEnemy.Instance?.NotifyCharacterDied(true);
+        SampleController.instance.spawnEnemy?.NotifyCharacterDied(true);
 
         // Handle countdown panel
         HandlePanelCountDown();

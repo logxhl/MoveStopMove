@@ -51,9 +51,9 @@ public class GameController : MonoBehaviour {
             textCoin.text = int_coin.ToString();
         }
         if (IsPlayerAlive && obj_winScene != null) {
-            if (SpawnEnemy.Instance.GetRemainingCount() == 1) {
-                HandleWin();
-            }
+            //if (SpawnEnemy.Instance.GetRemainingCount() == 1) {
+            //    HandleWin();
+            //}
         }
     }
     private void HandleWin() {

@@ -6,10 +6,7 @@ using TMPro;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-public class SpawnEnemy : MonoBehaviour
-{
-    public static SpawnEnemy Instance { get; private set; }
-
+public class SpawnEnemy : MonoBehaviour {
     [Header("Spawn Config")]
     public GameObject enemyPrefab;
     public float spawnInterval = 3f;
@@ -35,36 +32,22 @@ public class SpawnEnemy : MonoBehaviour
 
     [SerializeField] private Material[] colorMaterials;
 
-    private void Awake()
-    {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
-    }
     // Start is called before the first frame update
-    void Start()
-    {
+    void Start() {
         UpDateAliveUI();
         InvokeRepeating(nameof(SpawnEnemyPrefab), 3f, spawnInterval);
     }
 
-    private void Update()
-    {
-        if (aliveCountText != null)
-        {
+    private void Update() {
+        if (aliveCountText != null) {
             aliveCountText.text = $"Alive: {GetRemainingCount()}";
         }
     }
-    
-    void SpawnEnemyPrefab()
-    {
+
+    void SpawnEnemyPrefab() {
         if (!canSpawn) { return; }
 
-        if (spawnCount >= totalEnemiesToSpawn)
-        {
+        if (spawnCount >= totalEnemiesToSpawn) {
             canSpawn = false;
             CancelInvoke(nameof(SpawnEnemyPrefab));
             return;
@@ -75,8 +58,7 @@ public class SpawnEnemy : MonoBehaviour
 
         //  LẤY ENEMYAI TRƯỚC
         EnemyAI enemyAI = enemyObj.GetComponent<EnemyAI>();
-        if (enemyAI == null)
-        {
+        if (enemyAI == null) {
             Debug.LogError("Enemy prefab thiếu component EnemyAI!");
             return;
         }
@@ -91,44 +73,36 @@ public class SpawnEnemy : MonoBehaviour
         spawnCount++;
         UpDateAliveUI();
     }
-       
-    private Material ApplyRandomColor(GameObject enemy)
-    {
-        if (colorMaterials == null || colorMaterials.Length == 0)
-        {
+
+    private Material ApplyRandomColor(GameObject enemy) {
+        if (colorMaterials == null || colorMaterials.Length == 0) {
             Debug.Log("Khong co ds material");
             return null;
         }
 
         SkinnedMeshRenderer skinnedRenderer = enemy.GetComponentInChildren<SkinnedMeshRenderer>();
-        if (skinnedRenderer != null)
-        {
+        if (skinnedRenderer != null) {
             Material randomMaterial = colorMaterials[Random.Range(0, colorMaterials.Length)];
 
             skinnedRenderer.material = randomMaterial;
             return randomMaterial;
         }
-        else
-        {
+        else {
             Debug.Log("Khong tim thay skinnedmeshrenderer trong enemy");
             return null;
         }
     }
 
 
-    Vector3 GetRandomPosition()
-    {
+    Vector3 GetRandomPosition() {
         float x = Random.Range(spawnAreaMin.x, spawnAreaMax.x);
         float z = Random.Range(spawnAreaMin.y, spawnAreaMax.y);
         return new Vector3(x, spawnY, z);
     }
 
-    public void NotifyCharacterDied(bool isPlayer = false)
-    {
-        if (isPlayer)
-        {
-            if (playerAlive)
-            {
+    public void NotifyCharacterDied(bool isPlayer = false) {
+        if (isPlayer) {
+            if (playerAlive) {
                 playerAlive = false;
             }
         }
@@ -138,17 +112,14 @@ public class SpawnEnemy : MonoBehaviour
         UpDateAliveUI();
     }
 
-    public int GetRemainingCount()
-    {
+    public int GetRemainingCount() {
         int remainingEnemies = Mathf.Max(0, totalEnemiesToSpawn - diedCount);
         int playerPart = (includePlayerInCount && playerAlive) ? 1 : 0;
         return remainingEnemies + playerPart;
     }
 
-    private void UpDateAliveUI()
-    {
-        if (aliveCountText != null)
-        {
+    private void UpDateAliveUI() {
+        if (aliveCountText != null) {
             //Debug.Log($"UI: {GetRemainingCount()}");
             aliveCountText.text = $"Alive: {GetRemainingCount()}";
         }

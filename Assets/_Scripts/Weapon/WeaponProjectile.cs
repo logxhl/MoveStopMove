@@ -187,7 +187,7 @@ public class WeaponProjectile : MonoBehaviour
             if (other.CompareTag(Params.PlayerTag))
             {
                 EnemyAI actor = owner.GetComponent<EnemyAI>();
-                SpawnEnemy.Instance.canSpawn = false;
+                SampleController.instance.spawnEnemy.canSpawn = false;
                 actor.AddCoin(5);
                 SFXManager.Instance.DeadSFX();
             }

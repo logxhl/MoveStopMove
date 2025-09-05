@@ -53,7 +53,7 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
         SaveOriginalWeaponRotateState();
     }
 
-    void Update() {
+    public void HandleUpdatePlayer() {
         if (isDeadPlayer) return; // Không xử lý gì khi đã chết
 
         CheckObstacle();

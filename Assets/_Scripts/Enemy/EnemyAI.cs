@@ -124,7 +124,7 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver {
         animationController.SetDeadAnimation();
         DisablePhysics();
         OnDie?.Invoke();
-        SpawnEnemy.Instance?.NotifyCharacterDied(false);
+        SampleController.instance.spawnEnemy?.NotifyCharacterDied(false);
         EnemyIndicatorManager.instance.UnregisterEnemy(transform);
         Invoke(nameof(SetDeactiveGameObj), 2f);
     }
@@ -161,7 +161,7 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver {
     private void OnTriggerEnter(Collider other) {
         if (other.CompareTag("Hammer")) {
             DisablePhysics();
-            if (SpawnEnemy.Instance.GetRemainingCount() == 1) {
+            if (SampleController.instance.spawnEnemy.GetRemainingCount() == 1) {
                 int coinPlayer = SampleController.instance.player.GetCoin() + 100;
                 SampleController.instance.SaveCoin(coinPlayer);
             }

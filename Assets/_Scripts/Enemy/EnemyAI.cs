@@ -212,7 +212,7 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver {
             weaponAttack.ResetThrowOrigin();
             weaponAttack.SetAttackRadius(5f);
 
-            // ✅ KHÔI PHỤC TRẠNG THÁI BAN ĐẦU - Weapon xoay lại như cũ
+            // KHÔI PHỤC TRẠNG THÁI BAN ĐẦU - Weapon xoay lại như cũ
             if (weaponProjectile != null) {
                 weaponProjectile.checkRotate = originalWeaponRotateState; // Về trạng thái ban đầu (true)
                 Debug.Log($"Weapon restored to original state (checkRotate = {originalWeaponRotateState})");

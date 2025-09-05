@@ -54,7 +54,14 @@ public class SpawnEnemy : MonoBehaviour {
         }
 
         Vector3 randomPos = GetRandomPosition();
-        GameObject enemyObj = Instantiate(enemyPrefab, randomPos, Quaternion.identity);
+        //GameObject enemyObj = Instantiate(enemyPrefab, randomPos, Quaternion.identity);
+        GameObject enemyObj = Instantiate(
+    enemyPrefab,
+    randomPos,
+    Quaternion.identity,
+    SampleController.instance.poolManager.enemyHolder   // <-- parent
+);
+
 
         //  LẤY ENEMYAI TRƯỚC
         EnemyAI enemyAI = enemyObj.GetComponent<EnemyAI>();

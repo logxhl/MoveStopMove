@@ -3,8 +3,7 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 
-public class WeaponAttack : MonoBehaviour
-{
+public class WeaponAttack : MonoBehaviour {
     public WeaponData currentWeapon;
     public GameObject weaponHandVisual;
     public Transform handHoldWeaponTransform;
@@ -30,66 +29,53 @@ public class WeaponAttack : MonoBehaviour
     //Bat tat skill
     private bool specialDoubleThrow = false;
     private bool specialTripleSpread = false;
-    private void Awake()
-    {
+    private void Awake() {
         specialDoubleThrow = false;
         specialTripleSpread = false;
-        if (throwOrigin != null)
-        {
+        if (throwOrigin != null) {
             // Lưu lại vị trí local ban đầu của throwOrigin (trước mặt Player)
             defaultLocalPos = throwOrigin.localPosition;
         }
 
         attackCooldown = 0f;
         canAttack = false;
-        //weaponInstantiateTransform = GameObject.Find("PoolManager").transform.GetChild(0).transform;
-        GameObject poolManagerObj = GameObject.Find("PoolManager");
-        if (poolManagerObj != null && poolManagerObj.transform.childCount > 0)
-        {
-            weaponInstantiateTransform = poolManagerObj.transform.GetChild(0);
+        if (SampleController.instance.poolManager != null && SampleController.instance.poolManager.weaponHolder != null) {
+            weaponInstantiateTransform = SampleController.instance.poolManager.weaponHolder;
         }
-        else
-        {
-            Debug.LogWarning("PoolManager không có child!");
+        else {
+            Debug.LogWarning("PoolManager chưa gán weaponHolder!");
         }
+
     }
-    void Update()
-    {
-        if (!isDead && canAttack && attackCooldown <= 0f)
-        {
+    void Update() {
+        if (!isDead && canAttack && attackCooldown <= 0f) {
             Collider[] hits = Physics.OverlapSphere(transform.position, attackRadius, targetLayer);
-            if (hits.Length > 0)
-            {
+            if (hits.Length > 0) {
                 //Tim enemy gan nhat
                 Collider neasrest = null;
                 float minDist = Mathf.Infinity;
-                foreach (Collider hit in hits)
-                {
+                foreach (Collider hit in hits) {
                     if (hit.gameObject == playerTransform.gameObject) continue;
                     if (!hit.gameObject.activeSelf) continue;
                     if (!hit.CompareTag(Params.BotTag) && !hit.CompareTag(Params.PlayerTag)) continue;
 
                     float dist = Vector3.Distance(transform.position, hit.transform.position);
-                    if (dist < minDist)
-                    {
+                    if (dist < minDist) {
                         minDist = dist;
                         neasrest = hit;
                     }
                 }
 
-                if (neasrest != null)
-                {
+                if (neasrest != null) {
                     bool isPlayerAttacking = playerTransform.CompareTag(Params.PlayerTag) && neasrest.CompareTag(Params.BotTag);
 
                     //Tat vong muc tieu cu neu co
-                    if (lastTargetHighLight != null && lastTargetHighLight.gameObject != neasrest.gameObject)
-                    {
+                    if (lastTargetHighLight != null && lastTargetHighLight.gameObject != neasrest.gameObject) {
                         lastTargetHighLight.ShowCircle(false);
                     }
                     //Bat vong muc tieu moi
                     EnemyHighLight targetHighLight = neasrest.GetComponent<EnemyHighLight>();
-                    if (targetHighLight != null)
-                    {
+                    if (targetHighLight != null) {
                         targetHighLight.ShowCircle(isPlayerAttacking);
                         lastTargetHighLight = targetHighLight;
                     }
@@ -101,13 +87,10 @@ public class WeaponAttack : MonoBehaviour
                     //    animationController.OnAttack += () => FireProjectile(neasrest);
                     //    animationController.SetAttackAnimation();
                     //}
-                    if (animationController != null)
-                    {
+                    if (animationController != null) {
                         // chỉ đăng ký nếu target vẫn tồn tại
-                        if (neasrest != null)
-                        {
-                            animationController.OnAttack += () =>
-                            {
+                        if (neasrest != null) {
+                            animationController.OnAttack += () => {
                                 if (neasrest != null) // check lại lần nữa khi animation gọi
                                     FireProjectile(neasrest);
                             };
@@ -119,55 +102,44 @@ public class WeaponAttack : MonoBehaviour
                     attackCooldown = maxAttackCooldown;
                 }
             }
-            else
-            {
+            else {
                 //Khong co enemy nao -> tat highlight
-                if (lastTargetHighLight != null)
-                {
+                if (lastTargetHighLight != null) {
                     lastTargetHighLight.ShowCircle(false);
                     lastTargetHighLight = null;
                 }
             }
         }
-        else
-        {
+        else {
             attackCooldown -= Time.deltaTime;
-            if (attackCooldown <= 0f)
-            {
+            if (attackCooldown <= 0f) {
                 //weaponHandVisual.SetActive(true);
                 attackCooldown = 0f;
             }
         }
     }
-    public void EnableDoubleThrow(bool active)
-    {
+    public void EnableDoubleThrow(bool active) {
         specialDoubleThrow = active;
     }
-    public void EnableTripleSpread(bool active)
-    {
+    public void EnableTripleSpread(bool active) {
         specialTripleSpread = active;
     }
-    public void SetDead(bool dead)
-    {
+    public void SetDead(bool dead) {
         isDead = dead;
-        if (dead)
-        {
+        if (dead) {
             canAttack = false;
-            if (lastTargetHighLight != null)
-            {
+            if (lastTargetHighLight != null) {
                 lastTargetHighLight.ShowCircle(false);
                 lastTargetHighLight = null;
             }
         }
     }
 
-    public void SetCanAttack(bool can)
-    {
+    public void SetCanAttack(bool can) {
         canAttack = can;
     }
 
-    public void FireProjectile(Collider collider)
-    {
+    public void FireProjectile(Collider collider) {
         if (collider == null) return;  // tránh null
 
         Transform target = collider.transform;
@@ -179,33 +151,27 @@ public class WeaponAttack : MonoBehaviour
 
         Vector3 direction = new Vector3(collider.transform.position.x, 0, collider.transform.position.z) - new Vector3(throwOrigin.position.x, 0, throwOrigin.position.z);
         Vector3 dir = direction.normalized;
-        if (specialTripleSpread)
-        {
+        if (specialTripleSpread) {
             FireTripleSpread(dir);
         }
-        else
-        {
+        else {
             //Nem vu khi thu nhat
             ThrowOneProjectile(collider, dir, Vector3.zero);
             SFXManager.Instance.PlayAttack();
-            if (specialDoubleThrow)
-            {
+            if (specialDoubleThrow) {
                 StartCoroutine(ThrowSecondProjectileAfterDelay(collider, dir, 0.1f));
             }
         }
         StartCoroutine(ShowWeaponInHandAfterDelay(1f));
     }
-    private IEnumerator ShowWeaponInHandAfterDelay(float delay)
-    {
+    private IEnumerator ShowWeaponInHandAfterDelay(float delay) {
         yield return new WaitForSeconds(delay);
-        if(weaponHandVisual != null)
-        {
+        if (weaponHandVisual != null) {
             weaponHandVisual.SetActive(true);
         }
     }
 
-    private void ThrowOneProjectile(Collider collider, Vector3 dir, Vector3 offset)
-    {
+    private void ThrowOneProjectile(Collider collider, Vector3 dir, Vector3 offset) {
         var projectile = Instantiate(
             currentWeapon.modelPrefab.GetComponent<WeaponProjectile>(),
             throwOrigin.position + offset,
@@ -214,8 +180,7 @@ public class WeaponAttack : MonoBehaviour
         );
         projectile.Launch(dir, targetLayer, currentWeapon, playerTransform.gameObject);
     }
-    private void FireTripleSpread(Vector3 dir)
-    {
+    private void FireTripleSpread(Vector3 dir) {
         float spreadAngle = 15f; //Goc lech moi vien;
         //Vien thang giua
         ThrowOneProjectile(null, dir, Vector3.zero);
@@ -227,8 +192,7 @@ public class WeaponAttack : MonoBehaviour
         ThrowOneProjectile(null, rightDir, Vector3.zero);
         SFXManager.Instance.PlayAttack();
     }
-    private IEnumerator ThrowSecondProjectileAfterDelay(Collider collider, Vector3 dir, float delay)
-    {
+    private IEnumerator ThrowSecondProjectileAfterDelay(Collider collider, Vector3 dir, float delay) {
         yield return new WaitForSeconds(delay);
         Vector3 offset = new Vector3(0.3f, 0, 0);
         ThrowOneProjectile(collider, dir, offset);
@@ -236,51 +200,41 @@ public class WeaponAttack : MonoBehaviour
     }
 
 
-    private void OnDrawGizmosSelected()
-    {
+    private void OnDrawGizmosSelected() {
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(transform.position, attackRadius);
     }
 
-    public float GetAttackCooldown()
-    {
+    public float GetAttackCooldown() {
         return attackCooldown;
     }
 
-    public float GetAttackRadius()
-    {
+    public float GetAttackRadius() {
         return attackRadius;
     }
-    public void SetAttackRadius(float radius)
-    {
+    public void SetAttackRadius(float radius) {
         attackRadius = radius;
     }
-    public LayerMask GetTargetLayer()
-    {
+    public LayerMask GetTargetLayer() {
         return targetLayer;
     }
-    public void SetThrowOrigin(Vector3 throwOr)
-    {
+    public void SetThrowOrigin(Vector3 throwOr) {
         throwOrigin.transform.position = throwOr;
     }
-    public Transform GetThrowOrigin()
-    {
+    public Transform GetThrowOrigin() {
         return throwOrigin;
     }
 
     // Đẩy throwOrigin ra xa hơn
-    public void PushThrowOrigin(float distance)
-    {
+    public void PushThrowOrigin(float distance) {
         throwOrigin.localPosition = defaultLocalPos + new Vector3(0, 0, distance);
     }
 
     // Reset về mặc định (ngay trước mặt Player)
-    public void ResetThrowOrigin()
-    {
+    public void ResetThrowOrigin() {
         throwOrigin.localPosition = defaultLocalPos;
     }
-    public void SetSpecialDoubleThrow(bool active)
-    {
+    public void SetSpecialDoubleThrow(bool active) {
         specialDoubleThrow = active;
     }
 

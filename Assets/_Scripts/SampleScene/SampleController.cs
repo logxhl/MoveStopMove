@@ -12,30 +12,33 @@ public class SampleController : MonoBehaviour {
     //[Header("Game State")]
     public bool IsPlayerAlive { get; private set; } = true;
 
-    [Header("Win Scene Settings")]
+    [Header("---------Win Scene Settings---------")]
     public GameObject obj_winScene;
     public Canvas parentCanvas;
     private GameObject winSceneInstance;
 
-    [Header("Panel CountDown Settings")]
+    [Header("---------Panel CountDown Settings---------")]
     public GameObject panelCountDown;
     private GameObject panelCountDownInstance;
 
-    [Header("UI References")]
+    [Header("---------UI References---------")]
     public GameObject obj_joyStick;
     public GameObject deadScene;
 
-    [Header("Free Item Settings")]
+    [Header("---------Free Item Settings---------")]
     public Image iconSprite;
     public TextMeshProUGUI text_itemDes;
     public ItemDatabase freeItem;
 
-    [Header("References")]
+    [Header("---------References---------")]
     public AnimationController animationController;
+
+    [Header("----------ObjectInstance---------")]
     public PlayerController player;
     public EnemyAI enemyAI;
     public SpawnEnemy spawnEnemy;
     public EnemyIndicatorManager enemyIndi;
+    public PoolManager poolManager;
 
     private int currentLevel;
 

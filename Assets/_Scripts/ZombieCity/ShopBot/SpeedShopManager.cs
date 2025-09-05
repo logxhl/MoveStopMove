@@ -18,7 +18,7 @@ public class SpeedShopManager : MonoBehaviour
 
     private void BuySpeed()
     {
-        PlayerSceneZombie player = PlayerSceneZombie.instance;
+        PlayerSceneZombie player = ControllerSceneZombie.instance.player;
         player.IncreaseSpeed(0.1f);
         speedLevel++;
         UpdateSpeedText();

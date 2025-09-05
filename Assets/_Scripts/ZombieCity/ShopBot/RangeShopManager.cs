@@ -22,7 +22,7 @@ public class RangeShopManager : MonoBehaviour
 
     private void BuyRange()
     {
-        PlayerSceneZombie player = PlayerSceneZombie.instance;
+        PlayerSceneZombie player = ControllerSceneZombie.instance.player;
         player.IncreaseRange(0.1f);
         rangeLevel++;
         UpdateRangeText();

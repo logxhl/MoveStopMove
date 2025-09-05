@@ -142,14 +142,14 @@ public class AIOfZombie : MonoBehaviour
 
     private void OnTriggerEnter(Collider other) {
         if (state == ZombieState.Run && other.CompareTag("Player")) {
-            if (PlayerSceneZombie.instance != null) {
+            if (ControllerSceneZombie.instance.player != null) {
                 // Gọi trực tiếp tới controller để xử lý logic player bị hit
                 if (ControllerSceneZombie.instance != null) {
                     ControllerSceneZombie.instance.HandlePlayerHitByZombie(this);
                 }
                 else {
                     // fallback: giết player ngay nếu chưa có controller
-                    PlayerSceneZombie.instance.ExecuteDeath();
+                    ControllerSceneZombie.instance.player.ExecuteDeath();
                 }
             }
         }
@@ -186,25 +186,25 @@ public class AIOfZombie : MonoBehaviour
         effect.transform.position = new Vector3(transform.position.x, 6f, transform.position.z);
         effect.GetComponent<ParticleSystem>().Play();
 
-        SpawnZombie.instance?.NotifyCharacterDied(false);
+        ControllerSceneZombie.instance.spawnZombie?.NotifyCharacterDied(false);
         //EnemyIndicatorManager.instance.UnregisterEnemy(transform);
 
         Destroy(gameObject);
-        PlayerSceneZombie.instance.AddCoin(5);
+        ControllerSceneZombie.instance.player.AddCoin(5);
 
-        int coin = PlayerSceneZombie.instance.GetCoin();
+        int coin = ControllerSceneZombie.instance.player.GetCoin();
         if (coin == 10)
         {
-            PlayerSceneZombie.instance.levelUp.gameObject.SetActive(true);
-            PlayerSceneZombie.instance.ShowLevelUp();
+            ControllerSceneZombie.instance.player.levelUp.gameObject.SetActive(true);
+            ControllerSceneZombie.instance.player.ShowLevelUp();
         }
-        if (SpawnZombie.instance.GetRemainingCount() == 0)
+        if (ControllerSceneZombie.instance.spawnZombie.GetRemainingCount() == 0)
         {
-            int coinPlayer = PlayerSceneZombie.instance.GetCoin() + 100;
+            int coinPlayer = ControllerSceneZombie.instance.player.GetCoin() + 100;
             ControllerSceneZombie.instance.SaveCoin(coinPlayer);
         }
 
-        Debug.Log("Coin player: " + PlayerSceneZombie.instance.GetCoin());
+        Debug.Log("Coin player: " + ControllerSceneZombie.instance.player.GetCoin());
     }
     private void OnDrawGizmosSelected()
     {

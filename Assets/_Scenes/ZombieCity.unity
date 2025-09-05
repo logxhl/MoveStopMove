@@ -10318,6 +10318,7 @@ MonoBehaviour:
   parentCanvas: {fileID: 1866039928}
   anim: {fileID: 7637971235265159795}
   player: {fileID: 7637971235265159796}
+  spawnZombie: {fileID: 685680005}
 --- !u!114 &1349353078
 MonoBehaviour:
   m_ObjectHideFlags: 0

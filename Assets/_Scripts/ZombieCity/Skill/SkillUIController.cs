@@ -40,7 +40,7 @@ public class SkillUIController : MonoBehaviour
     public void OnSelectSkill()
     {
         Debug.Log("Select skill: " + currentSkill.skillName);
-        PlayerSceneZombie.instance.SetSkill(currentSkill);
+        ControllerSceneZombie.instance.player.SetSkill(currentSkill);
         skillPanel.SetActive(false);
         joyStick.SetActive(true);
         Time.timeScale = 1.0f;

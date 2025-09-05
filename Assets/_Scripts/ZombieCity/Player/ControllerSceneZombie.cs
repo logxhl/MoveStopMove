@@ -11,24 +11,28 @@ public class ControllerSceneZombie : MonoBehaviour {
     //[Header("Game State")]
     public bool IsPlayerAlive { get; private set; } = true;
 
-    [Header("UI References")]
+    [Header("-----------UI References-----------")]
     public GameObject winScene;
     public GameObject joyStick;
     public GameObject panelLoad;
 
-    [Header("Panel CountDown Settings")]
+    [Header("-----------Panel CountDown Settings-----------")]
     public GameObject panelCountDown;
     public Canvas parentCanvas;
     private GameObject panelCountDownInstance;
 
-    [Header("References")]
+    [Header("-----------References-----------")]
     public AnimationController anim;
+
+    [Header("------------ObjectInstance-----------")]
     public PlayerSceneZombie player;
+    public SpawnZombie spawnZombie;
 
     private void Awake() {
         if (instance == null) {
             instance = this;
         }
+        player.Init();
     }
 
     void Start() {
@@ -40,8 +44,8 @@ public class ControllerSceneZombie : MonoBehaviour {
         instance = this;
         winScene.SetActive(false);
 
-        if (SpawnZombie.instance != null) {
-            SpawnZombie.instance.ResetState();
+        if (spawnZombie != null) {
+            spawnZombie.ResetState();
         }
         if(PanelCountDown.instance != null)
             PanelCountDown.instance.isCount = true;
@@ -53,31 +57,13 @@ public class ControllerSceneZombie : MonoBehaviour {
 
     private void CheckWinCondition() {
         if (IsPlayerAlive && winScene != null) {
-            if (SpawnZombie.instance != null &&
-                SpawnZombie.instance.HasSpawned() &&
-                SpawnZombie.instance.GetRemainingCount() == 0) {
+            if (spawnZombie != null &&
+                spawnZombie.HasSpawned() &&
+                spawnZombie.GetRemainingCount() == 0) {
                 HandleWin();
             }
         }
     }
-
-    //private void CheckWinCondition() {
-    //    if (IsPlayerAlive && winScene != null) {
-    //        if (SpawnZombie.instance == null) {
-    //            Debug.LogError("SpawnZombie.instance = null");
-    //            return;
-    //        }
-
-    //        if (SpawnZombie.instance.HasSpawned() && SpawnZombie.instance.GetRemainingCount() == 0) {
-    //            HandleWin();
-    //        }
-    //    }
-    //    else {
-    //        if (winScene == null) Debug.LogError("winScene chưa gán!");
-    //        if (!IsPlayerAlive) Debug.Log("Player đã chết hoặc chưa spawn.");
-    //    }
-    //}
-
 
     #region Player Event Handlers - Called directly by PlayerSceneZombie
     public void HandlePlayerHitByZombie(AIOfZombie zombie) {
@@ -121,7 +107,7 @@ public class ControllerSceneZombie : MonoBehaviour {
         player.SetUIElements(false);
 
         // Handle spawn zombie notification
-        SpawnZombie.instance?.NotifyCharacterDied(true);
+        spawnZombie?.NotifyCharacterDied(true);
 
         // Handle countdown panel
         HandlePanelCountDown();
@@ -188,8 +174,8 @@ public class ControllerSceneZombie : MonoBehaviour {
     }
 
     public void LoadSceneZombieCity() {
-        if (SpawnZombie.instance != null) {
-            SpawnZombie.instance.ResetState();
+        if (spawnZombie != null) {
+            spawnZombie.ResetState();
         }
         winScene.SetActive(false);
         Time.timeScale = 1f;

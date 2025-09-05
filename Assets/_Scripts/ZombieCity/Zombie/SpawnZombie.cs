@@ -96,18 +96,8 @@ public class SpawnZombie : MonoBehaviour
     }
 
     private Transform SpawnZombieAt(Vector3 pos, Quaternion rot, GameObject prefabZombie)
-    {
-        //if (PoolManager.instance == null) {
-        //    Debug.LogError("PoolManager.instance = null !");
-        //    return null;
-        //}
-        //if (PoolManager.instance.enemyHolder == null) {
-        //    Debug.LogError("enemyHolder chưa được gán trong PoolManager!");
-        //    return null;
-        //} 
-        //var zombie = PoolManager.instance.GetObj(zombiePrefab, PoolManager.instance.enemyHolder, pos, Quaternion.identity);
+    {       
         var zombie = PoolManager.instance.GetObj(prefabZombie, PoolManager.instance.enemyHolder, pos, rot);
-
         ApplyRandomColor(zombie, prefabZombie);
 
         //Luon quay ve huong player

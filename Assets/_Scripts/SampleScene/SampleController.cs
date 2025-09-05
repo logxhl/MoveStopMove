@@ -35,6 +35,7 @@ public class SampleController : MonoBehaviour {
     public PlayerController player;
     public EnemyAI enemyAI;
     public SpawnEnemy spawnEnemy;
+    public EnemyIndicatorManager enemyIndi;
 
     private int currentLevel;
 

@@ -10043,6 +10043,7 @@ MonoBehaviour:
   player: {fileID: 1234438188974888715}
   enemyAI: {fileID: 8341549549860802140, guid: 7491305a99843be4496519b14c97183a, type: 3}
   spawnEnemy: {fileID: 302175405}
+  enemyIndi: {fileID: 440677450}
 --- !u!1 &1354521043
 GameObject:
   m_ObjectHideFlags: 0

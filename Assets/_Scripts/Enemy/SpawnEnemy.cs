@@ -64,7 +64,7 @@ public class SpawnEnemy : MonoBehaviour {
         }
 
         //  ĐĂNG KÝ INDICATOR TRƯỚC (với màu mặc định)
-        EnemyIndicatorManager.instance.RegisterEnemy(enemyAI);
+        SampleController.instance.enemyIndi.RegisterEnemy(enemyAI);
 
         //  ÁP DỤNG MÀU SAU (sẽ tự động cập nhật indicator)
         Material usedMaterial = ApplyRandomColor(enemyObj);

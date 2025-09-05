@@ -187,7 +187,7 @@ public class AIOfZombie : MonoBehaviour
         effect.GetComponent<ParticleSystem>().Play();
 
         SpawnZombie.instance?.NotifyCharacterDied(false);
-        EnemyIndicatorManager.instance.UnregisterEnemy(transform);
+        //EnemyIndicatorManager.instance.UnregisterEnemy(transform);
 
         Destroy(gameObject);
         PlayerSceneZombie.instance.AddCoin(5);

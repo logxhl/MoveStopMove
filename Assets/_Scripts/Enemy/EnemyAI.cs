@@ -125,7 +125,7 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver {
         DisablePhysics();
         OnDie?.Invoke();
         SampleController.instance.spawnEnemy?.NotifyCharacterDied(false);
-        EnemyIndicatorManager.instance.UnregisterEnemy(transform);
+        SampleController.instance.enemyIndi.UnregisterEnemy(transform);
         Invoke(nameof(SetDeactiveGameObj), 2f);
     }
 
@@ -255,8 +255,8 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver {
         }
     }
     private void UpdateIndicatorColor() {
-        if (EnemyIndicatorManager.instance != null) {
-            EnemyIndicatorManager.instance.UpdateEnemyColor(transform, currentColor);
+        if (SampleController.instance.enemyIndi != null) {
+            SampleController.instance.enemyIndi.UpdateEnemyColor(transform, currentColor);
         }
     }
 

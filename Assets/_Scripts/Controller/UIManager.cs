@@ -23,10 +23,11 @@ public class UIManager : MonoBehaviour {
 
 
     private void Update() {
-        if(!PanelCountDown.instance.isCount) {
+        if (PanelCountDown.instance != null && !PanelCountDown.instance.isCount) {
             deadScene.SetActive(true);
         }
     }
+
 
     public void UpdateShield(int count) {
         shieldText.text = count + " Time";

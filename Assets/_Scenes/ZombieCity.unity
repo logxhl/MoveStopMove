@@ -2714,7 +2714,6 @@ GameObject:
   m_Component:
   - component: {fileID: 440677449}
   - component: {fileID: 440677448}
-  - component: {fileID: 440677450}
   - component: {fileID: 440677451}
   m_Layer: 0
   m_Name: UIManagerSystem
@@ -2753,27 +2752,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &440677450
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 440677447}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9ec1caaf38821a54291874b9e4af1812, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  mainCam: {fileID: 459182321}
-  indicatorsParent: {fileID: 738148850}
-  indicatorPrefab: {fileID: 6147108099723620731, guid: 343b5f355b2dc3a4fb36d877e858fc9b, type: 3}
-  edgeOffset: 50
-  enemy: {fileID: 0}
-  textCoinEnemy: {fileID: 0}
-  indica: {fileID: 0}
-  oval: {fileID: 0}
-  player: {fileID: 0}
 --- !u!114 &440677451
 MonoBehaviour:
   m_ObjectHideFlags: 0

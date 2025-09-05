@@ -6,7 +6,6 @@ using UnityEngine.AI;
 
 public class SpawnZombie : MonoBehaviour
 {
-    public static SpawnZombie instance;
     [Header("Prefab & Số lượng")]
     public GameObject zombiePrefab;
     public GameObject zombieDog;
@@ -48,15 +47,7 @@ public class SpawnZombie : MonoBehaviour
     private bool playerAlive = true;
     private int diedCount = 0;
     private bool hasSpawned = false;
-    private void Awake()
-    {
-        if (instance != null && instance != this)
-        {
-            Destroy(gameObject);
-        }
-        instance = this;
-    }
-
+   
     private void Start()
     {
 

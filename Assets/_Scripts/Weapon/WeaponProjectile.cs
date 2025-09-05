@@ -122,14 +122,13 @@ public class WeaponProjectile : MonoBehaviour
             {
                 // Bỏ qua va chạm với người bắn
                 Physics.IgnoreCollision(projectileCollider, shooterCollider, true);
-                //Debug.Log($"Projectile ignoring collision with shooter: {owner.name}");
-
+                
                 // Sau một khoảng thời gian thì cho phép va chạm trở lại
                 StartCoroutine(EnableCollisionAfterDelay());
             }
             else
             {
-                Debug.LogWarning($"⚠️ Shooter {owner.name} không có Collider!");
+                Debug.LogWarning($"Shooter {owner.name} không có Collider!");
             }
         }
     }
@@ -178,11 +177,6 @@ public class WeaponProjectile : MonoBehaviour
             //Neu da trung target nay roi thi bo qua
             if (hitTargets.Contains(other.gameObject)) return;
             hitTargets.Add(other.gameObject);
-
-            // Debug log để theo dõi va chạm
-            //Debug.Log($"💥 Projectile hit: {other.name}, Owner: {owner?.name}");
-            
-            //Deactivate();
 
             if (other.CompareTag(Params.PlayerTag))
             {

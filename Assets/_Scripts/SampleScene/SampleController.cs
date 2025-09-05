@@ -43,9 +43,7 @@ public class SampleController : MonoBehaviour {
     private int currentLevel;
 
     private void Awake() {
-        if (instance == null) {
-            instance = this;
-        }
+        instance = this;
         player.Init();
     }
 
@@ -57,7 +55,8 @@ public class SampleController : MonoBehaviour {
     private void InitializeGame() {
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
         deadScene.SetActive(false);
-        PanelCountDown.instance.isCount = true;
+        if(PanelCountDown.instance != null) 
+            PanelCountDown.instance.isCount = true;
     }
 
     void Update() {

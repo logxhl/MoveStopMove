@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class EnemyHighLight : MonoBehaviour
 {
-    [SerializeField] private GameObject selectionCircle;
+    public GameObject selectionCircle;
     private void Awake()
     {
         if(selectionCircle != null)

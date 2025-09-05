@@ -39,9 +39,6 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver {
 
         ChooseRandomDirection();
 
-        if (animationController == null)
-            animationController = GetComponentInChildren<AnimationController>();
-
         // Khởi tạo weapon với trạng thái xoay ban đầu
         if (weaponProjectile != null) {
             weaponProjectile.checkRotate = originalWeaponRotateState;

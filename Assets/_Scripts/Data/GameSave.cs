@@ -1,6 +1,7 @@
 ﻿using System;
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
-
 [Serializable]
 public class GameSave {
     public bool isNew;
@@ -13,17 +14,23 @@ public class GameSave {
     public int levelStart;
     public int levelEnd;
     [Space]
+    public string idPant;       // tên quần đang mặc
+    public string idHat;
+    public string idShield;
+    public List<string> objectsBought;  // danh sách tên các đồ vật đã mua
     public float soundVolume;
     public float musicVolume;
     public float vibrateAmount;
     public int daysPlayed;
     public int sessionStart;
     public bool isNoAds;
-    //public FirstTimeAction isFirstReward = new FirstTimeAction();
-    //public FirstTimeAction isFirstIAP = new FirstTimeAction();
     public string heartTime;
 
     public GameSave() {
+        idPant = "";
+        idHat = "";
+        idShield = "";
+        objectsBought = new List<string>();
         isNew = true;
         level = 0;
         levelStart = -1;
@@ -35,8 +42,6 @@ public class GameSave {
         isNoAds = false;
         sessionStart = 0;
         daysPlayed = 0;
-        //isFirstReward.timeStart = DateTime.Now.ToString();
-        //isFirstIAP.timeStart = DateTime.Now.ToString();
         amountBoosterAddSlotTemp = amountBoosterEmptySlotTemp = amountBoosterHammerBreak = amountBoosterMagnet = 1;
     }
 }

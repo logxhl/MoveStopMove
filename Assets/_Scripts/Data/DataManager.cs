@@ -93,10 +93,10 @@ public class DataManager : MonoBehaviour {
         SaveGame();
     }
 
-    //public int GetLevelId() {
-    //    int levelCur = GetLevel();
-    //    if (levelCur >= allLevelDataConfig.list_levelDataConfig.Count)
-    //        levelCur = 40 + (levelCur - allLevelDataConfig.list_levelDataConfig.Count) % (allLevelDataConfig.list_levelDataConfig.Count - 40);
-    //    return levelCur;
-    //}
+    public int GetLevelId() {
+        int levelCur = GetLevel();
+        //if (levelCur >= allLevelDataConfig.list_levelDataConfig.Count)
+        //    levelCur = 40 + (levelCur - allLevelDataConfig.list_levelDataConfig.Count) % (allLevelDataConfig.list_levelDataConfig.Count - 40);
+        return levelCur;
+    }
 }

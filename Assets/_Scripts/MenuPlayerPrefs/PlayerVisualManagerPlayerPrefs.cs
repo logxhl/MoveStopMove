@@ -35,8 +35,8 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
         instance = this;
     }
 
+    // Gọi khi mở shop hoặc load game
     public void ApplyEquippedItems() {
-        // lấy index đã trang bị trong PlayerPrefs
         int equippedHair = PlayerPrefs.GetInt("EquippedHair", -1);
         int equippedShield = PlayerPrefs.GetInt("EquippedShield", -1);
         int equippedPant = PlayerPrefs.GetInt("EquippedPant", -1);
@@ -48,13 +48,13 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
             HideAllSingleItems();
             ShowFullSet(equippedSetFull);
         }
-        else {  
-            ShowFullSet(-1);
-
+        else {
+            ShowFullSet(-1); // tắt fullset
             ShowHair(equippedHair);
             ShowShield(equippedShield);
             ShowPant(equippedPant);
 
+            // reset lại initial material
             if (setFullRenderers.Length > 1 && setFullRenderers[1] != null && defaultInitialMaterial != null)
                 setFullRenderers[1].material = defaultInitialMaterial;
         }
@@ -76,27 +76,24 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
 
         // tắt toàn bộ fullset
         for (int i = 0; i < fullSets.Count; i++) {
-            fullSets[i].hairFull.SetActive(false);
-            fullSets[i].shieldFull.SetActive(false);
-            fullSets[i].tailFull.SetActive(false);
-            fullSets[i].wingFull.SetActive(false);
+            if (fullSets[i].hairFull != null) fullSets[i].hairFull.SetActive(false);
+            if (fullSets[i].shieldFull != null) fullSets[i].shieldFull.SetActive(false);
+            if (fullSets[i].tailFull != null) fullSets[i].tailFull.SetActive(false);
+            if (fullSets[i].wingFull != null) fullSets[i].wingFull.SetActive(false);
         }
     }
 
     public void ShowFullSet(int equippedSetFull) {
+        // Bật/tắt toàn bộ fullset
         for (int i = 0; i < fullSets.Count; i++) {
             bool active = (i == equippedSetFull);
-
-            if (fullSets[i].hairFull != null)
-                fullSets[i].hairFull.SetActive(active);
-            if (fullSets[i].shieldFull != null)
-                fullSets[i].shieldFull.SetActive(active);
-            if (fullSets[i].tailFull != null)
-                fullSets[i].tailFull.SetActive(active);
-            if (fullSets[i].wingFull != null)
-                fullSets[i].wingFull.SetActive(active);
+            if (fullSets[i].hairFull != null) fullSets[i].hairFull.SetActive(active);
+            if (fullSets[i].shieldFull != null) fullSets[i].shieldFull.SetActive(active);
+            if (fullSets[i].tailFull != null) fullSets[i].tailFull.SetActive(active);
+            if (fullSets[i].wingFull != null) fullSets[i].wingFull.SetActive(active);
         }
 
+        // Gán material pant & initial
         if (equippedSetFull >= 0 && equippedSetFull < fullSets.Count) {
             if (setFullRenderers.Length > 0 && setFullRenderers[0] != null)
                 setFullRenderers[0].material = fullSets[equippedSetFull].pantFull;
@@ -104,7 +101,7 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
             if (setFullRenderers.Length > 1 && setFullRenderers[1] != null)
                 setFullRenderers[1].material = fullSets[equippedSetFull].initialFull;
         }
-        else if (equippedSetFull == -1) {
+        else { // không chọn fullset
             if (setFullRenderers.Length > 1 && setFullRenderers[1] != null)
                 setFullRenderers[1].material = defaultInitialMaterial;
         }
@@ -117,8 +114,8 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
     }
 
     private void ShowHair(int index) {
-        // xoá hair cũ
-        if (currentHair != null) Destroy(currentHair);
+        // Xoá hair cũ
+        if (currentHair != null) { Destroy(currentHair); currentHair = null; }
 
         if (index >= 0 && index < hairPrefabs.Count && hairParent != null) {
             currentHair = Instantiate(hairPrefabs[index], hairParent);
@@ -126,17 +123,28 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
     }
 
     private void ShowShield(int index) {
-        // xoá shield cũ
-        if (currentShield != null) Destroy(currentShield);
+        // Xoá shield cũ
+        if (currentShield != null) { Destroy(currentShield); currentShield = null; }
 
         if (index >= 0 && index < shieldPrefabs.Count && shieldParent != null) {
             currentShield = Instantiate(shieldPrefabs[index], shieldParent);
         }
     }
 
-    public void HideAllSingleItems() {
+    // Hàm này shop gọi trước khi Preview
+    public void ClearEquippedItems() {
         if (currentHair != null) { Destroy(currentHair); currentHair = null; }
         if (currentShield != null) { Destroy(currentShield); currentShield = null; }
-        ShowPant(-1);
     }
+
+    public void HideAllSingleItems() {
+        ClearEquippedItems();
+        ShowPant(-1); // reset pant
+
+        // Reset lại initial material về mặc định
+        if (setFullRenderers.Length > 1 && setFullRenderers[1] != null && defaultInitialMaterial != null) {
+            setFullRenderers[1].material = defaultInitialMaterial;
+        }
+    }
+
 }

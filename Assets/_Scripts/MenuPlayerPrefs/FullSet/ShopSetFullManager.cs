@@ -1,54 +1,111 @@
-﻿using System;
-using System.Collections;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class ShopSetFullManager : MonoBehaviour
-{
+public class ShopSetFullManager : MonoBehaviour {
+    [Header("UI Setup")]
     public List<Button> setFullBtns;
-    public List<FullSetInfo> fullSets;
-    public Renderer[] setFullRenderer;
     public Button buyButton;
+
+    [Header("Full Set Data")]
+    public List<FullSetInfo> fullSets;
+
+    [Header("Spawn Parents")]
+    public Transform hairParent;
+    public Transform shieldParent;
+    public Transform tailWingParent;
+
+    [Header("Renderer Targets")]
+    public Renderer pantRenderer;   // quần
+    public Renderer bodyRenderer;   // body/initial
+
     private int previewInd = -1;
-    public Button selectButton;
-    //private int equippedPreviewSetFull = -1;
-    private void OnEnable()
-    {
+
+    private GameObject currentHair;
+    private GameObject currentShield;
+    private GameObject currentTail;
+    private GameObject currentWing;
+
+    private void OnEnable() {
         PlayerVisualManagerPlayerPrefs.instance.SaveCurrentState();
         PlayerVisualManagerPlayerPrefs.instance.HideAllSingleItems();
-        //PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
+        PlayerVisualManagerPlayerPrefs.instance.ShowFullSet(-1);
+
         previewInd = -1;
-        if (setFullBtns.Count > 0)
-        {
+        if (setFullBtns.Count > 0) {
             PreviewSetFull(0);
         }
     }
 
-    private void Start()
-    {
-        for (int i = 0; i < setFullBtns.Count; i++)
-        {
-            int ind = i;
-            setFullBtns[i].onClick.AddListener(() => PreviewSetFull(ind));
-        }
-        buyButton.onClick.AddListener(BuySetFull);
+    private void OnDisable() {
+        // Khi tắt shop fullset → xoá toàn bộ prefab preview
+        ClearPreview();
     }
 
 
-    private void BuySetFull()
-    {
+    private void Start() {
+        for (int i = 0; i < setFullBtns.Count; i++) {
+            int ind = i;
+            setFullBtns[i].onClick.AddListener(() => PreviewSetFull(ind));
+        }
+
+        buyButton.onClick.AddListener(BuySetFull);
+    }
+
+    private void PreviewSetFull(int ind) {
+        previewInd = ind;
+
+        ClearPreview();
+
+        if (ind >= 0 && ind < fullSets.Count) {
+            FullSetInfo data = fullSets[ind];
+
+            // Spawn hair
+            if (data.hairFull && hairParent)
+                currentHair = Instantiate(data.hairFull, hairParent);
+
+            // Spawn shield
+            if (data.shieldFull && shieldParent)
+                currentShield = Instantiate(data.shieldFull, shieldParent);
+
+            // Spawn tail
+            if (data.tailFull && tailWingParent)
+                currentTail = Instantiate(data.tailFull, tailWingParent);
+
+            // Spawn wing
+            if (data.wingFull && tailWingParent)
+                currentWing = Instantiate(data.wingFull, tailWingParent);
+
+            // Đổi material pant & body
+            if (pantRenderer && data.pantFull)
+                pantRenderer.material = data.pantFull;
+            if (bodyRenderer && data.initialFull)
+                bodyRenderer.material = data.initialFull;
+        }
+
+        HighlightSetFull(ind);
+        Debug.Log("Preview setfull: " + ind);
+    }
+
+    private void ClearPreview() {
+        if (currentHair) Destroy(currentHair);
+        if (currentShield) Destroy(currentShield);
+        if (currentTail) Destroy(currentTail);
+        if (currentWing) Destroy(currentWing);
+
+        currentHair = currentShield = currentTail = currentWing = null;
+    }
+
+    private void BuySetFull() {
         if (previewInd < 0) return;
 
         string key = "PurchasedSetFull_" + previewInd;
-        if (PlayerPrefs.GetInt(key, 0) == 0)
-        {
+        if (PlayerPrefs.GetInt(key, 0) == 0) {
             PlayerPrefs.SetInt(key, 1);
             Debug.Log("Đã mua setfull: " + previewInd);
         }
 
         PlayerPrefs.SetInt("EquippedSetFull", previewInd);
-        //PlayerPrefs.SetInt("EquippedSetFull", -1);
 
         // gỡ các item lẻ khi đã chọn fullset
         PlayerPrefs.SetInt("EquippedHair", -1);
@@ -56,62 +113,22 @@ public class ShopSetFullManager : MonoBehaviour
         PlayerPrefs.SetInt("EquippedShield", -1);
 
         PlayerPrefs.Save();
+
+        //ClearPreview();
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
     }
 
-    private void PreviewSetFull(int ind)
-    {
-        //previewInd = ind;
-        //ShowSetFull(ind);
-        //Debug.Log("Preview setfull: " + previewInd);
-        PlayerVisualManagerPlayerPrefs.instance.ShowFullSet(-1);
-        previewInd = ind;
-        ShowSetFull(ind);
-
-        HighlightSetFull(ind); // <-- bật/tắt viền vàng đúng button
-        Debug.Log("Preview setfull: " + ind);
-    }
-    private void HighlightSetFull(int ind)
-    {
-        for (int i = 0; i < setFullBtns.Count; i++)
-        {
+    private void HighlightSetFull(int ind) {
+        for (int i = 0; i < setFullBtns.Count; i++) {
             Outline outline = setFullBtns[i].GetComponent<Outline>();
 
-            if (outline == null)
-            {
-                // nếu button chưa có Outline thì tự thêm
+            if (outline == null) {
                 outline = setFullBtns[i].gameObject.AddComponent<Outline>();
-                outline.effectColor = Color.yellow; // màu vàng
-                outline.effectDistance = new Vector2(5f, 5f); // độ dày
+                outline.effectColor = Color.yellow;
+                outline.effectDistance = new Vector2(5f, 5f);
             }
 
-            // chỉ bật Outline cho item đang chọn
             outline.enabled = (i == ind);
-        }
-    }
-    private void ShowSetFull(int ind)
-    {
-        // Ẩn toàn bộ đồ lẻ khi preview
-        PlayerVisualManagerPlayerPrefs.instance.HideAllSingleItems();
-
-        // Bật đúng fullset đang preview
-        for (int i = 0; i < fullSets.Count; i++)
-        {
-            bool active = (i == ind);
-            fullSets[i].hairFull.SetActive(active);
-            fullSets[i].shieldFull.SetActive(active);
-            fullSets[i].tailFull.SetActive(active);
-            fullSets[i].wingFull.SetActive(active);
-        }
-
-        // Đổi material pant & body
-        if (ind >= 0 && ind < fullSets.Count)
-        {
-            if (setFullRenderer.Length > 0 && setFullRenderer[0] != null)
-                setFullRenderer[0].material = fullSets[ind].pantFull;   // pant
-
-            if (setFullRenderer.Length > 1 && setFullRenderer[1] != null)
-                setFullRenderer[1].material = fullSets[ind].initialFull; // body
         }
     }
 }

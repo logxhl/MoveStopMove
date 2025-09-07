@@ -1,34 +1,29 @@
-﻿using System.Collections.Generic;
+﻿using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class ShopShieldManagerPlayerPrefs : MonoBehaviour {
-    [Header("UI Buttons")]
     public List<Button> shieldBtns;
+    public List<GameObject> shieldPrefabs;
     public Button buyButton;
-
-    [Header("Shield Prefabs")]
-    public List<GameObject> shieldPrefabs; // prefab các loại shield
-
-    [Header("Attach Point")]
-    public Transform shieldParent; // vị trí gắn khi preview (ví dụ: tay trái)
+    public Transform shieldParent;
 
     private int previewIndex = -1;
-    private GameObject currentPreviewShield;
+    private GameObject currentPreviewShield; // prefab đang preview
 
     private void OnEnable() {
-        // reset về đúng shield đã equip
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
         previewIndex = -1;
 
         if (shieldBtns.Count > 0) {
-            PreviewShield(0); // mặc định chọn item đầu tiên
+            PreviewShield(0);
         }
     }
 
     private void OnDisable() {
         PlayerVisualManagerPlayerPrefs.instance.SaveCurrentState();
-        ClearPreviewShield();
+        ClearPreview();
     }
 
     private void Start() {
@@ -41,15 +36,16 @@ public class ShopShieldManagerPlayerPrefs : MonoBehaviour {
     }
 
     private void PreviewShield(int ind) {
+        PlayerVisualManagerPlayerPrefs.instance.ShowFullSet(-1); // tắt fullset
+        PlayerVisualManagerPlayerPrefs.instance.HideAllSingleItems(); // reset lại prefab + material
+
+        // Xoá toàn bộ hair / shield hiện tại trước khi preview
+        PlayerVisualManagerPlayerPrefs.instance.ClearEquippedItems();
+        // Xoá prefab cũ trước khi spawn cái mới
+        ClearPreview();
+
         previewIndex = ind;
-
-        // xoá shield cũ
-        ClearPreviewShield();
-
-        // sinh shield mới
-        if (ind >= 0 && ind < shieldPrefabs.Count) {
-            currentPreviewShield = Instantiate(shieldPrefabs[ind], shieldParent);
-        }
+        currentPreviewShield = Instantiate(shieldPrefabs[ind], shieldParent);
 
         HighlightShield(ind);
         Debug.Log("Preview shield: " + ind);
@@ -65,22 +61,18 @@ public class ShopShieldManagerPlayerPrefs : MonoBehaviour {
             Debug.Log("Đã mua shield: " + previewIndex);
         }
 
-        // gỡ setfull khi chọn item lẻ
+        // Gỡ setfull khi chọn item lẻ
         PlayerPrefs.SetInt("EquippedSetFull", -1);
-
-        // lưu shield đang chọn
         PlayerPrefs.SetInt("EquippedShield", previewIndex);
-
         PlayerPrefs.Save();
 
-        // áp dụng shield đã mua
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
 
-        // xoá shield preview tạm
-        //ClearPreviewShield();
+        // Sau khi mua thì xoá preview (để ApplyEquippedItems hiển thị cái đã equip)
+        //ClearPreview();
     }
 
-    private void ClearPreviewShield() {
+    private void ClearPreview() {
         if (currentPreviewShield != null) {
             Destroy(currentPreviewShield);
             currentPreviewShield = null;

@@ -1,33 +1,27 @@
 ﻿using System.Collections.Generic;
-using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine;
 
 public class ShopHairManagerPlayerPrefs : MonoBehaviour {
-    [Header("UI Buttons")]
     public List<Button> hairBtns;
+    public List<GameObject> hairPrefabs;
     public Button buyButton;
-
-    [Header("Hair Prefabs")]
-    public List<GameObject> hairPrefabs; // list prefab tóc
-
-    [Header("Attach Point")]
-    public Transform hairParent; // vị trí gắn tóc vào (ví dụ Head bone)
+    public Transform hairParent;
 
     private int previewIndex = -1;
-    private GameObject currentPreviewHair; // giữ prefab tạm thời khi preview
+    private GameObject currentPreviewHair; // prefab hiện đang spawn
 
     private void OnEnable() {
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
         previewIndex = -1;
-
         if (hairBtns.Count > 0) {
-            PreviewHair(0); // mặc định preview item đầu tiên
+            PreviewHair(0);
         }
     }
 
     private void OnDisable() {
         PlayerVisualManagerPlayerPrefs.instance.SaveCurrentState();
-        ClearPreviewHair();
+        ClearPreview();
     }
 
     private void Start() {
@@ -40,15 +34,16 @@ public class ShopHairManagerPlayerPrefs : MonoBehaviour {
     }
 
     private void PreviewHair(int ind) {
+        PlayerVisualManagerPlayerPrefs.instance.ShowFullSet(-1); // tắt fullset
+        PlayerVisualManagerPlayerPrefs.instance.HideAllSingleItems(); // reset lại prefab + material
+
+        // Xoá toàn bộ hair / shield hiện tại trước khi preview
+        PlayerVisualManagerPlayerPrefs.instance.ClearEquippedItems();
+        // Xoá prefab cũ trước khi spawn mới
+        ClearPreview();
+
         previewIndex = ind;
-
-        // clear hair cũ nếu có
-        ClearPreviewHair();
-
-        // sinh prefab hair mới tạm thời
-        if (ind >= 0 && ind < hairPrefabs.Count) {
-            currentPreviewHair = Instantiate(hairPrefabs[ind], hairParent);
-        }
+        currentPreviewHair = Instantiate(hairPrefabs[ind], hairParent);
 
         HighlightHair(ind);
         Debug.Log("Preview hair: " + ind);
@@ -59,28 +54,22 @@ public class ShopHairManagerPlayerPrefs : MonoBehaviour {
 
         string key = "PurchasedHair_" + previewIndex;
 
-        // đánh dấu đã mua
         if (PlayerPrefs.GetInt(key, 0) == 0) {
             PlayerPrefs.SetInt(key, 1);
             Debug.Log("Đã mua hair: " + previewIndex);
         }
 
-        // Gỡ setfull khi chọn item lẻ
         PlayerPrefs.SetInt("EquippedSetFull", -1);
-
-        // Trang bị tóc vừa mua
         PlayerPrefs.SetInt("EquippedHair", previewIndex);
-
         PlayerPrefs.Save();
 
-        // áp dụng vào player
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
 
-        // xoá hair preview tạm thời (vì ApplyEquippedItems sẽ tự gắn hair đã mua)
-        //ClearPreviewHair();
+        // Xoá preview sau khi mua xong
+        //ClearPreview();
     }
 
-    private void ClearPreviewHair() {
+    private void ClearPreview() {
         if (currentPreviewHair != null) {
             Destroy(currentPreviewHair);
             currentPreviewHair = null;
@@ -90,13 +79,11 @@ public class ShopHairManagerPlayerPrefs : MonoBehaviour {
     private void HighlightHair(int ind) {
         for (int i = 0; i < hairBtns.Count; i++) {
             Outline outline = hairBtns[i].GetComponent<Outline>();
-
             if (outline == null) {
                 outline = hairBtns[i].gameObject.AddComponent<Outline>();
                 outline.effectColor = Color.yellow;
                 outline.effectDistance = new Vector2(5f, 5f);
             }
-
             outline.enabled = (i == ind);
         }
     }

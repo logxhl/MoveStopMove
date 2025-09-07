@@ -1,12 +1,17 @@
-﻿using System;
-using System.Collections;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
-public class PlayerVisualManagerPlayerPrefs : MonoBehaviour
-{
-    public List<GameObject> hairs;
-    public List<GameObject> shields;
+public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
+    [Header("------------Hair & Shield Prefabs------------")]
+    public List<GameObject> hairPrefabs;
+    public List<GameObject> shieldPrefabs;
+
+    [Header("Attach Points")]
+    public Transform hairParent;   // vị trí gắn hair
+    public Transform shieldParent; // vị trí gắn shield
+
+    private GameObject currentHair;
+    private GameObject currentShield;
 
     [Header("------------Pant Settings------------")]
     public Renderer pantRenderer;
@@ -16,7 +21,7 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour
     public List<FullSetInfo> fullSets;
     public Renderer[] setFullRenderers;
 
-    //Luu trang thai ban dau
+    // Lưu trạng thái ban đầu
     [HideInInspector] public int savedHair = -1;
     [HideInInspector] public int savedShield = -1;
     [HideInInspector] public int savedPant = -1;
@@ -24,66 +29,53 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour
     [Header("------------Default Initial Material------------")]
     public Material defaultInitialMaterial;
 
-
     public static PlayerVisualManagerPlayerPrefs instance;
 
-    private void Awake()
-    {
+    private void Awake() {
         instance = this;
     }
 
-    public void ApplyEquippedItems()
-    {
+    public void ApplyEquippedItems() {
         // lấy index đã trang bị trong PlayerPrefs
         int equippedHair = PlayerPrefs.GetInt("EquippedHair", -1);
         int equippedShield = PlayerPrefs.GetInt("EquippedShield", -1);
         int equippedPant = PlayerPrefs.GetInt("EquippedPant", -1);
         int equippedSetFull = PlayerPrefs.GetInt("EquippedSetFull", -1);
-        Debug.Log("hair: " + equippedHair);
-        Debug.Log("pant: " + equippedPant);
-        Debug.Log("shield: " + equippedShield);
-        Debug.Log("SetFull: " + equippedSetFull);
 
-        if (equippedSetFull >= 0 && equippedSetFull < fullSets.Count)
-        {
+        Debug.Log($"ApplyEquippedItems => hair:{equippedHair}, pant:{equippedPant}, shield:{equippedShield}, set:{equippedSetFull}");
+
+        if (equippedSetFull >= 0 && equippedSetFull < fullSets.Count) {
             HideAllSingleItems();
             ShowFullSet(equippedSetFull);
         }
-        else
-        {
+        else {  
             ShowFullSet(-1);
 
-            ShowItem(hairs, equippedHair);
-            ShowItem(shields, equippedShield);
+            ShowHair(equippedHair);
+            ShowShield(equippedShield);
             ShowPant(equippedPant);
+
             if (setFullRenderers.Length > 1 && setFullRenderers[1] != null && defaultInitialMaterial != null)
                 setFullRenderers[1].material = defaultInitialMaterial;
         }
     }
 
-    public void SaveCurrentState()
-    {
+    public void SaveCurrentState() {
         savedHair = PlayerPrefs.GetInt("EquippedHair", -1);
         savedShield = PlayerPrefs.GetInt("EquippedShield", -1);
         savedPant = PlayerPrefs.GetInt("EquippedPant", -1);
     }
 
-    public void RestoreSavedState()
-    {
-
-        // load lại dữ liệu đã lưu
-        ShowItem(hairs, savedHair);
-        ShowItem(shields, savedShield);
+    public void RestoreSavedState() {
+        ShowHair(savedHair);
+        ShowShield(savedShield);
         ShowPant(savedPant);
 
-        // pant vẫn dùng material đã lưu từ index
-        // initial thì reset về default
         if (setFullRenderers.Length > 1 && setFullRenderers[1] != null && defaultInitialMaterial != null)
             setFullRenderers[1].material = defaultInitialMaterial;
 
         // tắt toàn bộ fullset
-        for (int i = 0; i < fullSets.Count; i++)
-        {
+        for (int i = 0; i < fullSets.Count; i++) {
             fullSets[i].hairFull.SetActive(false);
             fullSets[i].shieldFull.SetActive(false);
             fullSets[i].tailFull.SetActive(false);
@@ -91,10 +83,8 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour
         }
     }
 
-    public void ShowFullSet(int equippedSetFull)
-    {
-        for (int i = 0; i < fullSets.Count; i++)
-        {
+    public void ShowFullSet(int equippedSetFull) {
+        for (int i = 0; i < fullSets.Count; i++) {
             bool active = (i == equippedSetFull);
 
             if (fullSets[i].hairFull != null)
@@ -107,43 +97,46 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour
                 fullSets[i].wingFull.SetActive(active);
         }
 
-        if (equippedSetFull >= 0 && equippedSetFull < fullSets.Count)
-        {
+        if (equippedSetFull >= 0 && equippedSetFull < fullSets.Count) {
             if (setFullRenderers.Length > 0 && setFullRenderers[0] != null)
                 setFullRenderers[0].material = fullSets[equippedSetFull].pantFull;
 
             if (setFullRenderers.Length > 1 && setFullRenderers[1] != null)
                 setFullRenderers[1].material = fullSets[equippedSetFull].initialFull;
         }
-        else if (equippedSetFull == -1)
-        {
+        else if (equippedSetFull == -1) {
             if (setFullRenderers.Length > 1 && setFullRenderers[1] != null)
                 setFullRenderers[1].material = defaultInitialMaterial;
         }
     }
 
-
-    private void ShowPant(int index)
-    {
-        if (pantRenderer != null && index >= 0 && index < pantMaterials.Count)
-        {
+    private void ShowPant(int index) {
+        if (pantRenderer != null && index >= 0 && index < pantMaterials.Count) {
             pantRenderer.material = pantMaterials[index];
         }
     }
-    private void ShowItem(List<GameObject> list, int index)
-    {
-        for (int i = 0; i < list.Count; i++)
-        {
-            if (list[i] == null) continue; // bỏ qua nếu object đã bị destroy
-            list[i].SetActive(i == index && index >= 0);
+
+    private void ShowHair(int index) {
+        // xoá hair cũ
+        if (currentHair != null) Destroy(currentHair);
+
+        if (index >= 0 && index < hairPrefabs.Count && hairParent != null) {
+            currentHair = Instantiate(hairPrefabs[index], hairParent);
         }
     }
 
+    private void ShowShield(int index) {
+        // xoá shield cũ
+        if (currentShield != null) Destroy(currentShield);
 
-    public void HideAllSingleItems()
-    {
-        ShowItem(hairs, -1);
-        ShowItem(shields, -1);
+        if (index >= 0 && index < shieldPrefabs.Count && shieldParent != null) {
+            currentShield = Instantiate(shieldPrefabs[index], shieldParent);
+        }
+    }
+
+    public void HideAllSingleItems() {
+        if (currentHair != null) { Destroy(currentHair); currentHair = null; }
+        if (currentShield != null) { Destroy(currentShield); currentShield = null; }
         ShowPant(-1);
     }
 }

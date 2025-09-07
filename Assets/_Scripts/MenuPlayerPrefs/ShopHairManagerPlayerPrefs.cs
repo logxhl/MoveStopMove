@@ -1,35 +1,37 @@
-﻿using System.Collections;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class ShopHairManagerPlayerPrefs : MonoBehaviour
-{
+public class ShopHairManagerPlayerPrefs : MonoBehaviour {
+    [Header("UI Buttons")]
     public List<Button> hairBtns;
-    public List<GameObject> hairs;
     public Button buyButton;
 
-    private int previewIndex = -1;
+    [Header("Hair Prefabs")]
+    public List<GameObject> hairPrefabs; // list prefab tóc
 
-    private void OnEnable()
-    {
+    [Header("Attach Point")]
+    public Transform hairParent; // vị trí gắn tóc vào (ví dụ Head bone)
+
+    private int previewIndex = -1;
+    private GameObject currentPreviewHair; // giữ prefab tạm thời khi preview
+
+    private void OnEnable() {
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
-        //PlayerVisualManagerPlayerPrefs.instance.ShowFullSet(-1);
-        //PlayerVisualManagerPlayerPrefs.instance.RestoreSavedState();
         previewIndex = -1;
-        if (hairBtns.Count > 0)
-        {
-            PreviewHair(0);
+
+        if (hairBtns.Count > 0) {
+            PreviewHair(0); // mặc định preview item đầu tiên
         }
     }
-    private void OnDisable()
-    {
+
+    private void OnDisable() {
         PlayerVisualManagerPlayerPrefs.instance.SaveCurrentState();
+        ClearPreviewHair();
     }
-    private void Start()
-    {
-        for (int i = 0; i < hairBtns.Count; i++)
-        {
+
+    private void Start() {
+        for (int i = 0; i < hairBtns.Count; i++) {
             int ind = i;
             hairBtns[i].onClick.AddListener(() => PreviewHair(ind));
         }
@@ -37,28 +39,28 @@ public class ShopHairManagerPlayerPrefs : MonoBehaviour
         buyButton.onClick.AddListener(BuyHair);
     }
 
-    private void PreviewHair(int ind)
-    {
-        //PlayerVisualManagerPlayerPrefs.instance.ShowFullSet(-1);
-        //previewIndex = ind;
-        //ShowHair(ind);
-        //Debug.Log("Preview hair: " + ind);
-        PlayerVisualManagerPlayerPrefs.instance.ShowFullSet(-1);
+    private void PreviewHair(int ind) {
         previewIndex = ind;
-        ShowHair(ind);
 
-        HighlightHair(ind); // <-- bật/tắt viền vàng đúng button
+        // clear hair cũ nếu có
+        ClearPreviewHair();
+
+        // sinh prefab hair mới tạm thời
+        if (ind >= 0 && ind < hairPrefabs.Count) {
+            currentPreviewHair = Instantiate(hairPrefabs[ind], hairParent);
+        }
+
+        HighlightHair(ind);
         Debug.Log("Preview hair: " + ind);
     }
 
-    private void BuyHair()
-    {
+    private void BuyHair() {
         if (previewIndex < 0) return;
 
         string key = "PurchasedHair_" + previewIndex;
 
-        if (PlayerPrefs.GetInt(key, 0) == 0)
-        {
+        // đánh dấu đã mua
+        if (PlayerPrefs.GetInt(key, 0) == 0) {
             PlayerPrefs.SetInt(key, 1);
             Debug.Log("Đã mua hair: " + previewIndex);
         }
@@ -71,31 +73,30 @@ public class ShopHairManagerPlayerPrefs : MonoBehaviour
 
         PlayerPrefs.Save();
 
+        // áp dụng vào player
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
+
+        // xoá hair preview tạm thời (vì ApplyEquippedItems sẽ tự gắn hair đã mua)
+        //ClearPreviewHair();
     }
 
-    private void ShowHair(int ind)
-    {
-        for (int i = 0; i < hairs.Count; i++)
-        {
-            hairs[i].SetActive(i == ind);
+    private void ClearPreviewHair() {
+        if (currentPreviewHair != null) {
+            Destroy(currentPreviewHair);
+            currentPreviewHair = null;
         }
     }
-    private void HighlightHair(int ind)
-    {
-        for (int i = 0; i < hairBtns.Count; i++)
-        {
+
+    private void HighlightHair(int ind) {
+        for (int i = 0; i < hairBtns.Count; i++) {
             Outline outline = hairBtns[i].GetComponent<Outline>();
 
-            if (outline == null)
-            {
-                // nếu button chưa có Outline thì tự thêm
+            if (outline == null) {
                 outline = hairBtns[i].gameObject.AddComponent<Outline>();
-                outline.effectColor = Color.yellow; // màu vàng
-                outline.effectDistance = new Vector2(5f, 5f); // độ dày
+                outline.effectColor = Color.yellow;
+                outline.effectDistance = new Vector2(5f, 5f);
             }
 
-            // chỉ bật Outline cho item đang chọn
             outline.enabled = (i == ind);
         }
     }

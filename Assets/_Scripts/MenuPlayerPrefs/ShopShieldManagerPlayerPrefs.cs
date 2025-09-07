@@ -1,36 +1,38 @@
-﻿using System.Collections;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class ShopShieldManagerPlayerPrefs : MonoBehaviour
-{
+public class ShopShieldManagerPlayerPrefs : MonoBehaviour {
+    [Header("UI Buttons")]
     public List<Button> shieldBtns;
-    public List<GameObject> shields;
     public Button buyButton;
 
-    private int previewIndex = -1;
+    [Header("Shield Prefabs")]
+    public List<GameObject> shieldPrefabs; // prefab các loại shield
 
-    private void OnEnable()
-    {
+    [Header("Attach Point")]
+    public Transform shieldParent; // vị trí gắn khi preview (ví dụ: tay trái)
+
+    private int previewIndex = -1;
+    private GameObject currentPreviewShield;
+
+    private void OnEnable() {
         // reset về đúng shield đã equip
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
-        //PlayerVisualManagerPlayerPrefs.instance.ShowFullSet(-1);
-        //PlayerVisualManagerPlayerPrefs.instance.RestoreSavedState();
         previewIndex = -1;
-        if (shieldBtns.Count > 0)
-        {
-            PreviewShield(0);
+
+        if (shieldBtns.Count > 0) {
+            PreviewShield(0); // mặc định chọn item đầu tiên
         }
     }
-    private void OnDisable()
-    {
+
+    private void OnDisable() {
         PlayerVisualManagerPlayerPrefs.instance.SaveCurrentState();
+        ClearPreviewShield();
     }
-    private void Start()
-    {
-        for (int i = 0; i < shieldBtns.Count; i++)
-        {
+
+    private void Start() {
+        for (int i = 0; i < shieldBtns.Count; i++) {
             int ind = i;
             shieldBtns[i].onClick.AddListener(() => PreviewShield(ind));
         }
@@ -38,64 +40,64 @@ public class ShopShieldManagerPlayerPrefs : MonoBehaviour
         buyButton.onClick.AddListener(BuyShield);
     }
 
-    private void PreviewShield(int ind)
-    {
-        //PlayerVisualManagerPlayerPrefs.instance.ShowFullSet(-1);
-        //previewIndex = ind;
-        //ShowShield(ind); // chỉ preview
-        //Debug.Log("Preview shield: " + ind);
-        PlayerVisualManagerPlayerPrefs.instance.ShowFullSet(-1);
+    private void PreviewShield(int ind) {
         previewIndex = ind;
-        ShowShield(ind);
 
-        HighlightShield(ind); // <-- bật/tắt viền vàng đúng button
+        // xoá shield cũ
+        ClearPreviewShield();
+
+        // sinh shield mới
+        if (ind >= 0 && ind < shieldPrefabs.Count) {
+            currentPreviewShield = Instantiate(shieldPrefabs[ind], shieldParent);
+        }
+
+        HighlightShield(ind);
         Debug.Log("Preview shield: " + ind);
     }
-    private void HighlightShield(int ind)
-    {
-        for (int i = 0; i < shieldBtns.Count; i++)
-        {
-            Outline outline = shieldBtns[i].GetComponent<Outline>();
 
-            if (outline == null)
-            {
-                // nếu button chưa có Outline thì tự thêm
-                outline = shieldBtns[i].gameObject.AddComponent<Outline>();
-                outline.effectColor = Color.yellow; // màu vàng
-                outline.effectDistance = new Vector2(5f, 5f); // độ dày
-            }
-
-            // chỉ bật Outline cho item đang chọn
-            outline.enabled = (i == ind);
-        }
-    }
-
-    private void BuyShield()
-    {
+    private void BuyShield() {
         if (previewIndex < 0) return;
 
         string key = "PurchasedShield_" + previewIndex;
 
-        if (PlayerPrefs.GetInt(key, 0) == 0)
-        {
-            // chưa mua => mua
+        if (PlayerPrefs.GetInt(key, 0) == 0) {
             PlayerPrefs.SetInt(key, 1);
             Debug.Log("Đã mua shield: " + previewIndex);
         }
-        // Gỡ setfull khi chọn item lẻ
+
+        // gỡ setfull khi chọn item lẻ
         PlayerPrefs.SetInt("EquippedSetFull", -1);
-        // mặc luôn
+
+        // lưu shield đang chọn
         PlayerPrefs.SetInt("EquippedShield", previewIndex);
+
         PlayerPrefs.Save();
 
+        // áp dụng shield đã mua
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
+
+        // xoá shield preview tạm
+        //ClearPreviewShield();
     }
 
-    private void ShowShield(int ind)
-    {
-        for (int i = 0; i < shields.Count; i++)
-        {
-            shields[i].SetActive(i == ind);
+    private void ClearPreviewShield() {
+        if (currentPreviewShield != null) {
+            Destroy(currentPreviewShield);
+            currentPreviewShield = null;
+        }
+    }
+
+    private void HighlightShield(int ind) {
+        for (int i = 0; i < shieldBtns.Count; i++) {
+            Outline outline = shieldBtns[i].GetComponent<Outline>();
+
+            if (outline == null) {
+                outline = shieldBtns[i].gameObject.AddComponent<Outline>();
+                outline.effectColor = Color.yellow;
+                outline.effectDistance = new Vector2(5f, 5f);
+            }
+
+            outline.enabled = (i == ind);
         }
     }
 }

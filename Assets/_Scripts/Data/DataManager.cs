@@ -4,8 +4,6 @@ using UnityEngine;
 public class DataManager : MonoBehaviour {
     public static DataManager Ins;
     public bool isLoaded = false;
-    //public HeartDataConfig heartDataConfig;
-    //public AllLevelDataConfig allLevelDataConfig;
     public GameSave gameSave;
     public GameSave gameSave_BackUp;
 
@@ -13,7 +11,10 @@ public class DataManager : MonoBehaviour {
         if (pause == true)
             SaveGame();
     }
-    void OnApplicationQuit() { SaveGame(); }
+
+    void OnApplicationQuit() {
+        SaveGame();
+    }
 
     void Reset() {
         gameSave.isNew = true;
@@ -23,8 +24,13 @@ public class DataManager : MonoBehaviour {
         if (Ins == null) {
             Ins = this;
             DontDestroyOnLoad(gameObject);
+            LoadData(); // load data ngay khi game start
+        }
+        else {
+            Destroy(gameObject);
         }
     }
+
     public void LoadData() {
         if (isLoaded == false) {
             if (PlayerPrefs.HasKey("GameSave"))
@@ -44,7 +50,8 @@ public class DataManager : MonoBehaviour {
                 if (gameSave_BackUp != null) {
                     gameSave = gameSave_BackUp;
                     Debug.LogError("gameSave bị null , backup thành công ");
-                } else {
+                }
+                else {
                     InitData();
                     Debug.LogError("gameSave bị null , backup không thành công . Reset data");
                 }
@@ -52,19 +59,18 @@ public class DataManager : MonoBehaviour {
             gameSave_BackUp = gameSave;
             PlayerPrefs.SetString("GameSave", JsonUtility.ToJson(gameSave));
             PlayerPrefs.Save();
-        } catch (Exception ex) {
+        }
+        catch (Exception ex) {
             Debug.LogError("Lỗi LoadData:" + ex);
         }
     }
 
     void InitData() {
         gameSave = new GameSave();
-        //gameSave.heart = heartDataConfig.amountHeartMax;
         gameSave.isNew = false;
-        //gameSave.isFirstReward.timeStart = GameManager.Ins.GetCurrentGameTime().ToString();
-        //gameSave.isFirstIAP.timeStart = GameManager.Ins.GetCurrentGameTime().ToString();
     }
 
+    // Original methods
     public int GetLevel() {
         return gameSave.level;
     }
@@ -78,6 +84,7 @@ public class DataManager : MonoBehaviour {
         gameSave.soundVolume = volume;
         SaveGame();
     }
+
     public void UpdateMusicVolume(float volume) {
         gameSave.musicVolume = volume;
         SaveGame();
@@ -95,8 +102,137 @@ public class DataManager : MonoBehaviour {
 
     public int GetLevelId() {
         int levelCur = GetLevel();
-        //if (levelCur >= allLevelDataConfig.list_levelDataConfig.Count)
-        //    levelCur = 40 + (levelCur - allLevelDataConfig.list_levelDataConfig.Count) % (allLevelDataConfig.list_levelDataConfig.Count - 40);
         return levelCur;
+    }
+
+    // Equipment System Methods
+    public int GetEquippedHair() {
+        return gameSave.equippedHair;
+    }
+
+    public int GetEquippedPant() {
+        return gameSave.equippedPant;
+    }
+
+    public int GetEquippedShield() {
+        return gameSave.equippedShield;
+    }
+
+    public int GetEquippedSetFull() {
+        return gameSave.equippedSetFull;
+    }
+
+    public void SetEquippedHair(int index) {
+        gameSave.equippedHair = index;
+        SaveGame();
+    }
+
+    public void SetEquippedPant(int index) {
+        gameSave.equippedPant = index;
+        SaveGame();
+    }
+
+    public void SetEquippedShield(int index) {
+        gameSave.equippedShield = index;
+        SaveGame();
+    }
+
+    public void SetEquippedSetFull(int index) {
+        gameSave.equippedSetFull = index;
+        SaveGame();
+    }
+
+    // Purchase Methods
+    public bool IsPurchased(string itemType, int index) {
+        switch (itemType.ToLower()) {
+            case "hair":
+                return gameSave.purchasedHairs.Contains(index);
+            case "pant":
+                return gameSave.purchasedPants.Contains(index);
+            case "shield":
+                return gameSave.purchasedShields.Contains(index);
+            case "setfull":
+                return gameSave.purchasedSetFulls.Contains(index);
+            default:
+                return false;
+        }
+    }
+
+    public void SetPurchased(string itemType, int index) {
+        switch (itemType.ToLower()) {
+            case "hair":
+                if (!gameSave.purchasedHairs.Contains(index))
+                    gameSave.purchasedHairs.Add(index);
+                break;
+            case "pant":
+                if (!gameSave.purchasedPants.Contains(index))
+                    gameSave.purchasedPants.Add(index);
+                break;
+            case "shield":
+                if (!gameSave.purchasedShields.Contains(index))
+                    gameSave.purchasedShields.Add(index);
+                break;
+            case "setfull":
+                if (!gameSave.purchasedSetFulls.Contains(index))
+                    gameSave.purchasedSetFulls.Add(index);
+                break;
+        }
+        SaveGame();
+    }
+
+    // UI Selection Methods
+    public int GetSelectedPantBtn() {
+        return gameSave.selectedPantBtn;
+    }
+
+    public void SetSelectedPantBtn(int index) {
+        gameSave.selectedPantBtn = index;
+        SaveGame();
+    }
+
+    public int GetSelectedHairBtn() {
+        return gameSave.selectedHairBtn;
+    }
+
+    public void SetSelectedHairBtn(int index) {
+        gameSave.selectedHairBtn = index;
+        SaveGame();
+    }
+
+    public int GetSelectedShieldBtn() {
+        return gameSave.selectedShieldBtn;
+    }
+
+    public void SetSelectedShieldBtn(int index) {
+        gameSave.selectedShieldBtn = index;
+        SaveGame();
+    }
+
+    public int GetSelectedSetFullBtn() {
+        return gameSave.selectedSetFullBtn;
+    }
+
+    public void SetSelectedSetFullBtn(int index) {
+        gameSave.selectedSetFullBtn = index;
+        SaveGame();
+    }
+
+    // Coin Methods
+    public int GetCoin() {
+        return gameSave.coin;
+    }
+
+    public void SetCoin(int coin) {
+        gameSave.coin = coin;
+        SaveGame();
+    }
+
+    public bool SpendCoin(int amount) {
+        if (gameSave.coin >= amount) {
+            gameSave.coin -= amount;
+            SaveGame();
+            return true;
+        }
+        return false;
     }
 }

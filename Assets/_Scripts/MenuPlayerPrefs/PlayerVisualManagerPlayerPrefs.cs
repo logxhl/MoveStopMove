@@ -7,14 +7,12 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
     public List<GameObject> shieldPrefabs;
 
     [Header("Attach Points")]
-    public Transform hairParent;   // vị trí gắn hair
-    public Transform shieldParent; // vị trí gắn shield
-    public Transform tailWingParent; // vị trí gắn tail & wing cho fullset
+    public Transform hairParent;
+    public Transform shieldParent;
+    public Transform tailWingParent;
 
     private GameObject currentHair;
     private GameObject currentShield;
-
-    // Thêm variables cho fullset spawning
     private GameObject currentFullSetHair;
     private GameObject currentFullSetShield;
     private GameObject currentFullSetTail;
@@ -28,7 +26,6 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
     public List<FullSetInfo> fullSets;
     public Renderer[] setFullRenderers;
 
-    // Lưu trạng thái ban đầu
     [HideInInspector] public int savedHair = -1;
     [HideInInspector] public int savedShield = -1;
     [HideInInspector] public int savedPant = -1;
@@ -42,12 +39,11 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
         instance = this;
     }
 
-    // Gọi khi mở shop hoặc load game
     public void ApplyEquippedItems() {
-        int equippedHair = PlayerPrefs.GetInt("EquippedHair", -1);
-        int equippedShield = PlayerPrefs.GetInt("EquippedShield", -1);
-        int equippedPant = PlayerPrefs.GetInt("EquippedPant", -1);
-        int equippedSetFull = PlayerPrefs.GetInt("EquippedSetFull", -1);
+        int equippedHair = DataManager.Ins.GetEquippedHair();
+        int equippedShield = DataManager.Ins.GetEquippedShield();
+        int equippedPant = DataManager.Ins.GetEquippedPant();
+        int equippedSetFull = DataManager.Ins.GetEquippedSetFull();
 
         Debug.Log($"ApplyEquippedItems => hair:{equippedHair}, pant:{equippedPant}, shield:{equippedShield}, set:{equippedSetFull}");
 
@@ -56,21 +52,20 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
             ShowFullSet(equippedSetFull);
         }
         else {
-            ShowFullSet(-1); // tắt fullset
+            ShowFullSet(-1);
             ShowHair(equippedHair);
             ShowShield(equippedShield);
             ShowPant(equippedPant);
 
-            // reset lại initial material
             if (setFullRenderers.Length > 1 && setFullRenderers[1] != null && defaultInitialMaterial != null)
                 setFullRenderers[1].material = defaultInitialMaterial;
         }
     }
 
     public void SaveCurrentState() {
-        savedHair = PlayerPrefs.GetInt("EquippedHair", -1);
-        savedShield = PlayerPrefs.GetInt("EquippedShield", -1);
-        savedPant = PlayerPrefs.GetInt("EquippedPant", -1);
+        savedHair = DataManager.Ins.GetEquippedHair();
+        savedShield = DataManager.Ins.GetEquippedShield();
+        savedPant = DataManager.Ins.GetEquippedPant();
     }
 
     public void RestoreSavedState() {
@@ -81,19 +76,15 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
         if (setFullRenderers.Length > 1 && setFullRenderers[1] != null && defaultInitialMaterial != null)
             setFullRenderers[1].material = defaultInitialMaterial;
 
-        // Tắt toàn bộ fullset spawned items
         ClearFullSetSpawnedItems();
     }
 
     public void ShowFullSet(int equippedSetFull) {
-        // Clear các fullset spawned items cũ trước
         ClearFullSetSpawnedItems();
 
-        // Spawn fullset items nếu có
         if (equippedSetFull >= 0 && equippedSetFull < fullSets.Count) {
             SpawnFullSetItems(equippedSetFull);
 
-            // Gán material pant & initial
             if (setFullRenderers.Length > 0 && setFullRenderers[0] != null)
                 setFullRenderers[0].material = fullSets[equippedSetFull].pantFull;
 
@@ -101,7 +92,6 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
                 setFullRenderers[1].material = fullSets[equippedSetFull].initialFull;
         }
         else {
-            // không chọn fullset - reset material về default
             if (setFullRenderers.Length > 1 && setFullRenderers[1] != null)
                 setFullRenderers[1].material = defaultInitialMaterial;
         }
@@ -110,22 +100,18 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
     private void SpawnFullSetItems(int setIndex) {
         FullSetInfo setInfo = fullSets[setIndex];
 
-        // Spawn Hair
         if (setInfo.hairFull != null && hairParent != null) {
             currentFullSetHair = Instantiate(setInfo.hairFull, hairParent);
         }
 
-        // Spawn Shield
         if (setInfo.shieldFull != null && shieldParent != null) {
             currentFullSetShield = Instantiate(setInfo.shieldFull, shieldParent);
         }
 
-        // Spawn Tail
         if (setInfo.tailFull != null && tailWingParent != null) {
             currentFullSetTail = Instantiate(setInfo.tailFull, tailWingParent);
         }
 
-        // Spawn Wing
         if (setInfo.wingFull != null && tailWingParent != null) {
             currentFullSetWing = Instantiate(setInfo.wingFull, tailWingParent);
         }
@@ -160,8 +146,10 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
     }
 
     private void ShowHair(int index) {
-        // Xoá hair cũ
-        if (currentHair != null) { Destroy(currentHair); currentHair = null; }
+        if (currentHair != null) {
+            Destroy(currentHair);
+            currentHair = null;
+        }
 
         if (index >= 0 && index < hairPrefabs.Count && hairParent != null) {
             currentHair = Instantiate(hairPrefabs[index], hairParent);
@@ -169,25 +157,31 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
     }
 
     private void ShowShield(int index) {
-        // Xoá shield cũ
-        if (currentShield != null) { Destroy(currentShield); currentShield = null; }
+        if (currentShield != null) {
+            Destroy(currentShield);
+            currentShield = null;
+        }
 
         if (index >= 0 && index < shieldPrefabs.Count && shieldParent != null) {
             currentShield = Instantiate(shieldPrefabs[index], shieldParent);
         }
     }
 
-    // Hàm này shop gọi trước khi Preview
     public void ClearEquippedItems() {
-        if (currentHair != null) { Destroy(currentHair); currentHair = null; }
-        if (currentShield != null) { Destroy(currentShield); currentShield = null; }
+        if (currentHair != null) {
+            Destroy(currentHair);
+            currentHair = null;
+        }
+        if (currentShield != null) {
+            Destroy(currentShield);
+            currentShield = null;
+        }
     }
 
     public void HideAllSingleItems() {
         ClearEquippedItems();
-        ShowPant(-1); // reset pant
+        ShowPant(-1);
 
-        // Reset lại initial material về mặc định
         if (setFullRenderers.Length > 1 && setFullRenderers[1] != null && defaultInitialMaterial != null) {
             setFullRenderers[1].material = defaultInitialMaterial;
         }

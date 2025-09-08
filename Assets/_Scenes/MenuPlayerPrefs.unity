@@ -5562,11 +5562,11 @@ MonoBehaviour:
   - {fileID: 1466974967}
   - {fileID: 597690340}
   - {fileID: 1704887168}
+  buyButton: {fileID: 1766342418}
   hairPrefabs:
   - {fileID: 1608833466251448780, guid: e4e0a3be5f5e015488e8c7475a817cb6, type: 3}
   - {fileID: 7483704309715600541, guid: b21f994fd4d13204a966bf3585e43f5a, type: 3}
   - {fileID: 2365789616122116296, guid: 702fae2a6f6783b4e815f12f0584e87c, type: 3}
-  buyButton: {fileID: 1766342418}
   hairParent: {fileID: 4522758726784791871}
 --- !u!1 &368183864
 GameObject:
@@ -9585,10 +9585,10 @@ MonoBehaviour:
   shieldBtns:
   - {fileID: 1571645757}
   - {fileID: 782977724}
+  buyButton: {fileID: 1014166985}
   shieldPrefabs:
   - {fileID: 7012916436866184099, guid: f44a11db65a2b844c8797a96b0ed0651, type: 3}
   - {fileID: 7690557294252746797, guid: 3e327c415dc4fde4f9cffdee1cfa9f1a, type: 3}
-  buyButton: {fileID: 1014166985}
   shieldParent: {fileID: 7589300605835512381}
 --- !u!1 &666840147
 GameObject:
@@ -23589,6 +23589,129 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1587328477}
   m_CullTransparentMesh: 1
+--- !u!1 &1588864727
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1588864729}
+  - component: {fileID: 1588864728}
+  m_Layer: 0
+  m_Name: DataManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1588864728
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1588864727}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f3d09a56b6419b42831c6b0763a14c9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  isLoaded: 0
+  gameSave:
+    isNew: 0
+    coin: 10000
+    heart: 0
+    amountBoosterAddSlotTemp: 1
+    amountBoosterEmptySlotTemp: 1
+    amountBoosterHammerBreak: 1
+    amountBoosterMagnet: 1
+    isDoneTutGameplay: 0
+    isUnlockBoosterAddSlotTemp: 0
+    isUnlockBoosterEmptySlotTemp: 0
+    isUnlockBoosterHammerBreak: 0
+    isUnlockBoosterMagnet: 0
+    level: 0
+    levelStart: -1
+    levelEnd: -1
+    equippedHair: -1
+    equippedPant: -1
+    equippedShield: -1
+    equippedSetFull: -1
+    purchasedHairs: 
+    purchasedPants: 
+    purchasedShields: 
+    purchasedSetFulls: 
+    idPant: 
+    idHat: 
+    idShield: 
+    objectsBought: []
+    selectedPantBtn: -1
+    selectedHairBtn: -1
+    selectedShieldBtn: -1
+    selectedSetFullBtn: -1
+    soundVolume: 1
+    musicVolume: 0
+    vibrateAmount: 1
+    daysPlayed: 0
+    sessionStart: 0
+    isNoAds: 0
+    heartTime: 
+  gameSave_BackUp:
+    isNew: 0
+    coin: 0
+    heart: 0
+    amountBoosterAddSlotTemp: 1
+    amountBoosterEmptySlotTemp: 1
+    amountBoosterHammerBreak: 1
+    amountBoosterMagnet: 1
+    isDoneTutGameplay: 0
+    isUnlockBoosterAddSlotTemp: 0
+    isUnlockBoosterEmptySlotTemp: 0
+    isUnlockBoosterHammerBreak: 0
+    isUnlockBoosterMagnet: 0
+    level: 0
+    levelStart: -1
+    levelEnd: -1
+    equippedHair: -1
+    equippedPant: -1
+    equippedShield: -1
+    equippedSetFull: -1
+    purchasedHairs: 
+    purchasedPants: 
+    purchasedShields: 
+    purchasedSetFulls: 
+    idPant: 
+    idHat: 
+    idShield: 
+    objectsBought: []
+    selectedPantBtn: -1
+    selectedHairBtn: -1
+    selectedShieldBtn: -1
+    selectedSetFullBtn: -1
+    soundVolume: 1
+    musicVolume: 0
+    vibrateAmount: 1
+    daysPlayed: 0
+    sessionStart: 0
+    isNoAds: 0
+    heartTime: 
+--- !u!4 &1588864729
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1588864727}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 537.12775, y: 753.339, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1589870727
 GameObject:
   m_ObjectHideFlags: 0
@@ -30864,7 +30987,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2129452614}
-  - component: {fileID: 2129452613}
+  - component: {fileID: 2129452615}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -30872,73 +30995,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &2129452613
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2129452612}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1f3d09a56b6419b42831c6b0763a14c9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  isLoaded: 0
-  gameSave:
-    isNew: 1
-    coin: 0
-    heart: 0
-    amountBoosterAddSlotTemp: 1
-    amountBoosterEmptySlotTemp: 1
-    amountBoosterHammerBreak: 1
-    amountBoosterMagnet: 1
-    isDoneTutGameplay: 0
-    isUnlockBoosterAddSlotTemp: 0
-    isUnlockBoosterEmptySlotTemp: 0
-    isUnlockBoosterHammerBreak: 0
-    isUnlockBoosterMagnet: 0
-    level: 0
-    levelStart: -1
-    levelEnd: -1
-    idPant: 
-    idHat: 
-    idShield: 
-    objectsBought: []
-    soundVolume: 1
-    musicVolume: 0
-    vibrateAmount: 1
-    daysPlayed: 0
-    sessionStart: 0
-    isNoAds: 0
-    heartTime: 
-  gameSave_BackUp:
-    isNew: 1
-    coin: 0
-    heart: 0
-    amountBoosterAddSlotTemp: 1
-    amountBoosterEmptySlotTemp: 1
-    amountBoosterHammerBreak: 1
-    amountBoosterMagnet: 1
-    isDoneTutGameplay: 0
-    isUnlockBoosterAddSlotTemp: 0
-    isUnlockBoosterEmptySlotTemp: 0
-    isUnlockBoosterHammerBreak: 0
-    isUnlockBoosterMagnet: 0
-    level: 0
-    levelStart: -1
-    levelEnd: -1
-    idPant: 
-    idHat: 
-    idShield: 
-    objectsBought: []
-    soundVolume: 1
-    musicVolume: 0
-    vibrateAmount: 1
-    daysPlayed: 0
-    sessionStart: 0
-    isNoAds: 0
-    heartTime: 
 --- !u!4 &2129452614
 Transform:
   m_ObjectHideFlags: 0
@@ -30954,6 +31010,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2129452615
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2129452612}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c8ecce804ae54e49a44004c7cbdd9d0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  dataManager: {fileID: 1588864728}
 --- !u!1 &2137840481
 GameObject:
   m_ObjectHideFlags: 0
@@ -58648,3 +58717,4 @@ SceneRoots:
   - {fileID: 1116055101}
   - {fileID: 1320330321}
   - {fileID: 2129452614}
+  - {fileID: 1588864729}

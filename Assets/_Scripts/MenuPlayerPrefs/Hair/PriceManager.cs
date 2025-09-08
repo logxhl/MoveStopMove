@@ -3,10 +3,9 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class PriceManager : MonoBehaviour
-{
-    public List<Button> shopButtons;   // kéo thả tất cả button vào đây
-    public int[] prices;               // mảng giá cho từng button
+public class PriceManager : MonoBehaviour {
+    public List<Button> shopButtons;
+    public int[] prices;
     public TextMeshProUGUI textBuy;
     private int currentPrice = 0;
     private int playerCoin;
@@ -15,94 +14,75 @@ public class PriceManager : MonoBehaviour
     public GameObject btnAds;
     private int layerBtn;
     private TextMeshProUGUI txtSelect;
-    private void Awake()
-    {
+
+    private void Awake() {
         txtSelect = btnSelect.GetComponentInChildren<TextMeshProUGUI>();
     }
 
-    private void Start()
-    {
-        for (int i = 0; i < shopButtons.Count; i++)
-        {
-            int price = prices[i];   // lấy giá tương ứng
-            int index = i;           // cần lưu index tránh lỗi delegate
-            // Gán sự kiện khi click
+    private void Start() {
+        for (int i = 0; i < shopButtons.Count; i++) {
+            int price = prices[i];
+            int index = i;
             shopButtons[i].onClick.AddListener(() => OnItemClick(index, price));
         }
     }
-    private void Update()
-    {
-        int indBtn = PlayerPrefs.GetInt("SelectHairBtn", -1);
-        if (layerBtn == indBtn)
-        {
+
+    private void Update() {
+        int indBtn = DataManager.Ins.GetSelectedHairBtn();
+        if (layerBtn == indBtn) {
             txtSelect.text = "Equipped";
             btnSelect.GetComponent<Image>().color = new Color(255f / 255f, 255f / 255f, 255f / 255f);
         }
-        else
-        {
+        else {
             txtSelect.text = "SELECT";
             btnSelect.GetComponent<Image>().color = new Color(1f, 221f / 255f, 0f);
         }
     }
 
-    private void OnItemClick(int index, int price)
-    {
+    private void OnItemClick(int index, int price) {
         currentPrice = price;
         textBuy.text = price.ToString();
         layerBtn = index;
         SetDefaulBtn(layerBtn);
     }
 
-    public void OnBuyBtnClick()
-    {
-        if (currentPrice <= 0)
-        {
+    public void OnBuyBtnClick() {
+        if (currentPrice <= 0) {
             Debug.Log("Chua chon item nao");
             return;
         }
-        playerCoin = PlayerPrefs.GetInt("PlayerCoin", 0);
-        if (playerCoin >= currentPrice)
-        {
-            playerCoin -= currentPrice;
-            PlayerPrefs.SetInt("PlayerCoin", playerCoin);
-            PlayerPrefs.Save();
 
-
-            PlayerPrefs.SetInt("Hair_" + layerBtn, 1);
-            Debug.Log("Mua thành công! Xu còn lại: " + playerCoin);
+        if (DataManager.Ins.SpendCoin(currentPrice)) {
+            DataManager.Ins.SetPurchased("hair", layerBtn);
+            Debug.Log("Mua thành công! Xu còn lại: " + DataManager.Ins.GetCoin());
             btnBuy.SetActive(false);
             btnAds.SetActive(false);
             btnSelect.SetActive(true);
         }
-        else
-        {
+        else {
             Debug.Log("Khong du tien mua");
         }
     }
-    public void SetDefaulBtn(int ind)
-    {
-        int selectInd = PlayerPrefs.GetInt("Hair_" + ind, 0);
-        if (selectInd == 1)
-        {
+
+    public void SetDefaulBtn(int ind) {
+        bool isPurchased = DataManager.Ins.IsPurchased("hair", ind);
+        if (isPurchased) {
             btnSelect.SetActive(true);
             btnBuy.SetActive(false);
             btnAds.SetActive(false);
         }
-        else
-        {
+        else {
             btnSelect.SetActive(false);
             btnBuy.SetActive(true);
             btnAds.SetActive(true);
         }
     }
-    public void ButtonSelect()
-    {
-        if (txtSelect.text == "SELECT")
-        {
-            PlayerPrefs.SetInt("SelectHairBtn", layerBtn);
+
+    public void ButtonSelect() {
+        if (txtSelect.text == "SELECT") {
+            DataManager.Ins.SetSelectedHairBtn(layerBtn);
             txtSelect.text = "Equipped";
             btnSelect.GetComponent<Image>().color = new Color(255f / 255f, 255f / 255f, 255f / 255f);
         }
     }
-
 }

@@ -48,7 +48,7 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver {
     void Update() {
         if (state == EnemyState.Dead) return;
 
-        if (GameController.instance != null && !GameController.instance.IsPlayerAlive) {
+        if (SampleController.instance != null && !SampleController.instance.IsPlayerAlive) {
             state = EnemyState.Idle;
             weaponAttack.SetCanAttack(false);
             animationController.SetIdleAnimation();

@@ -42,7 +42,6 @@ public class ShopSetFullManager : MonoBehaviour {
         ClearPreview();
     }
 
-
     private void Start() {
         for (int i = 0; i < setFullBtns.Count; i++) {
             int ind = i;
@@ -99,22 +98,19 @@ public class ShopSetFullManager : MonoBehaviour {
     private void BuySetFull() {
         if (previewInd < 0) return;
 
-        string key = "PurchasedSetFull_" + previewInd;
-        if (PlayerPrefs.GetInt(key, 0) == 0) {
-            PlayerPrefs.SetInt(key, 1);
-            Debug.Log("Đã mua setfull: " + previewInd);
-        }
+        // Mark as purchased using DataManager
+        DataManager.Ins.SetPurchased("setfull", previewInd);
+        Debug.Log("Đã mua setfull: " + previewInd);
 
-        PlayerPrefs.SetInt("EquippedSetFull", previewInd);
+        // Equip the setfull
+        DataManager.Ins.SetEquippedSetFull(previewInd);
 
-        // gỡ các item lẻ khi đã chọn fullset
-        PlayerPrefs.SetInt("EquippedHair", -1);
-        PlayerPrefs.SetInt("EquippedPant", -1);
-        PlayerPrefs.SetInt("EquippedShield", -1);
+        // Clear single items when equipping fullset
+        DataManager.Ins.SetEquippedHair(-1);
+        DataManager.Ins.SetEquippedPant(-1);
+        DataManager.Ins.SetEquippedShield(-1);
 
-        PlayerPrefs.Save();
-
-        //ClearPreview();
+        // Apply visual changes
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
     }
 

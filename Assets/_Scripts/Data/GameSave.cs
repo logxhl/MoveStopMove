@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+
 [Serializable]
 public class GameSave {
     public bool isNew;
@@ -13,11 +14,33 @@ public class GameSave {
     public int level;
     public int levelStart;
     public int levelEnd;
+
     [Space]
-    public string idPant;       // tên quần đang mặc
+    // Shop Equipment Data
+    public int equippedHair = -1;
+    public int equippedPant = -1;
+    public int equippedShield = -1;
+    public int equippedSetFull = -1;
+
+    // Purchased Items
+    public List<int> purchasedHairs = new List<int>();
+    public List<int> purchasedPants = new List<int>();
+    public List<int> purchasedShields = new List<int>();
+    public List<int> purchasedSetFulls = new List<int>();
+
+    // Legacy fields (keep for backward compatibility)
+    public string idPant;
     public string idHat;
     public string idShield;
-    public List<string> objectsBought;  // danh sách tên các đồ vật đã mua
+    public List<string> objectsBought;
+
+    [Space]
+    // UI Selection (for shop preview)
+    public int selectedPantBtn = -1;
+    public int selectedHairBtn = -1;
+    public int selectedShieldBtn = -1;
+    public int selectedSetFullBtn = -1;
+
     public float soundVolume;
     public float musicVolume;
     public float vibrateAmount;
@@ -27,10 +50,28 @@ public class GameSave {
     public string heartTime;
 
     public GameSave() {
+        // Legacy initialization
         idPant = "";
         idHat = "";
         idShield = "";
         objectsBought = new List<string>();
+
+        // New equipment system initialization
+        equippedHair = -1;
+        equippedPant = -1;
+        equippedShield = -1;
+        equippedSetFull = -1;
+
+        purchasedHairs = new List<int>();
+        purchasedPants = new List<int>();
+        purchasedShields = new List<int>();
+        purchasedSetFulls = new List<int>();
+
+        selectedPantBtn = -1;
+        selectedHairBtn = -1;
+        selectedShieldBtn = -1;
+        selectedSetFullBtn = -1;
+
         isNew = true;
         level = 0;
         levelStart = -1;

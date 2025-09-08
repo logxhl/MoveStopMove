@@ -3,9 +3,14 @@ using UnityEngine.UI;
 using UnityEngine;
 
 public class ShopHairManagerPlayerPrefs : MonoBehaviour {
+    [Header("UI Buttons")]
     public List<Button> hairBtns;
-    public List<GameObject> hairPrefabs;
     public Button buyButton;
+
+    [Header("Hair Prefabs")]
+    public List<GameObject> hairPrefabs;
+
+    [Header("Attach Point")]
     public Transform hairParent;
 
     private int previewIndex = -1;
@@ -29,7 +34,6 @@ public class ShopHairManagerPlayerPrefs : MonoBehaviour {
             int ind = i;
             hairBtns[i].onClick.AddListener(() => PreviewHair(ind));
         }
-
         buyButton.onClick.AddListener(BuyHair);
     }
 
@@ -39,11 +43,14 @@ public class ShopHairManagerPlayerPrefs : MonoBehaviour {
 
         // Xoá toàn bộ hair / shield hiện tại trước khi preview
         PlayerVisualManagerPlayerPrefs.instance.ClearEquippedItems();
+
         // Xoá prefab cũ trước khi spawn mới
         ClearPreview();
 
         previewIndex = ind;
-        currentPreviewHair = Instantiate(hairPrefabs[ind], hairParent);
+        if (ind >= 0 && ind < hairPrefabs.Count && hairParent != null) {
+            currentPreviewHair = Instantiate(hairPrefabs[ind], hairParent);
+        }
 
         HighlightHair(ind);
         Debug.Log("Preview hair: " + ind);
@@ -52,21 +59,18 @@ public class ShopHairManagerPlayerPrefs : MonoBehaviour {
     private void BuyHair() {
         if (previewIndex < 0) return;
 
-        string key = "PurchasedHair_" + previewIndex;
+        // Mark as purchased using DataManager
+        DataManager.Ins.SetPurchased("hair", previewIndex);
+        Debug.Log("Đã mua hair: " + previewIndex);
 
-        if (PlayerPrefs.GetInt(key, 0) == 0) {
-            PlayerPrefs.SetInt(key, 1);
-            Debug.Log("Đã mua hair: " + previewIndex);
-        }
+        // Clear setfull when equipping single item
+        DataManager.Ins.SetEquippedSetFull(-1);
 
-        PlayerPrefs.SetInt("EquippedSetFull", -1);
-        PlayerPrefs.SetInt("EquippedHair", previewIndex);
-        PlayerPrefs.Save();
+        // Equip the hair
+        DataManager.Ins.SetEquippedHair(previewIndex);
 
+        // Apply visual changes
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
-
-        // Xoá preview sau khi mua xong
-        //ClearPreview();
     }
 
     private void ClearPreview() {

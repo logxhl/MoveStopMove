@@ -4,9 +4,14 @@ using UnityEngine;
 using UnityEngine.UI;
 
 public class ShopShieldManagerPlayerPrefs : MonoBehaviour {
+    [Header("UI Buttons")]
     public List<Button> shieldBtns;
-    public List<GameObject> shieldPrefabs;
     public Button buyButton;
+
+    [Header("Shield Prefabs")]
+    public List<GameObject> shieldPrefabs;
+
+    [Header("Attach Point")]
     public Transform shieldParent;
 
     private int previewIndex = -1;
@@ -15,7 +20,6 @@ public class ShopShieldManagerPlayerPrefs : MonoBehaviour {
     private void OnEnable() {
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
         previewIndex = -1;
-
         if (shieldBtns.Count > 0) {
             PreviewShield(0);
         }
@@ -31,7 +35,6 @@ public class ShopShieldManagerPlayerPrefs : MonoBehaviour {
             int ind = i;
             shieldBtns[i].onClick.AddListener(() => PreviewShield(ind));
         }
-
         buyButton.onClick.AddListener(BuyShield);
     }
 
@@ -41,11 +44,14 @@ public class ShopShieldManagerPlayerPrefs : MonoBehaviour {
 
         // Xoá toàn bộ hair / shield hiện tại trước khi preview
         PlayerVisualManagerPlayerPrefs.instance.ClearEquippedItems();
+
         // Xoá prefab cũ trước khi spawn cái mới
         ClearPreview();
 
         previewIndex = ind;
-        currentPreviewShield = Instantiate(shieldPrefabs[ind], shieldParent);
+        if (ind >= 0 && ind < shieldPrefabs.Count && shieldParent != null) {
+            currentPreviewShield = Instantiate(shieldPrefabs[ind], shieldParent);
+        }
 
         HighlightShield(ind);
         Debug.Log("Preview shield: " + ind);
@@ -54,22 +60,18 @@ public class ShopShieldManagerPlayerPrefs : MonoBehaviour {
     private void BuyShield() {
         if (previewIndex < 0) return;
 
-        string key = "PurchasedShield_" + previewIndex;
+        // Mark as purchased using DataManager
+        DataManager.Ins.SetPurchased("shield", previewIndex);
+        Debug.Log("Đã mua shield: " + previewIndex);
 
-        if (PlayerPrefs.GetInt(key, 0) == 0) {
-            PlayerPrefs.SetInt(key, 1);
-            Debug.Log("Đã mua shield: " + previewIndex);
-        }
+        // Clear setfull when equipping single item
+        DataManager.Ins.SetEquippedSetFull(-1);
 
-        // Gỡ setfull khi chọn item lẻ
-        PlayerPrefs.SetInt("EquippedSetFull", -1);
-        PlayerPrefs.SetInt("EquippedShield", previewIndex);
-        PlayerPrefs.Save();
+        // Equip the shield
+        DataManager.Ins.SetEquippedShield(previewIndex);
 
+        // Apply visual changes
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
-
-        // Sau khi mua thì xoá preview (để ApplyEquippedItems hiển thị cái đã equip)
-        //ClearPreview();
     }
 
     private void ClearPreview() {
@@ -82,13 +84,11 @@ public class ShopShieldManagerPlayerPrefs : MonoBehaviour {
     private void HighlightShield(int ind) {
         for (int i = 0; i < shieldBtns.Count; i++) {
             Outline outline = shieldBtns[i].GetComponent<Outline>();
-
             if (outline == null) {
                 outline = shieldBtns[i].gameObject.AddComponent<Outline>();
                 outline.effectColor = Color.yellow;
                 outline.effectDistance = new Vector2(5f, 5f);
             }
-
             outline.enabled = (i == ind);
         }
     }

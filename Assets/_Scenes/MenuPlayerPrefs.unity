@@ -20526,22 +20526,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 84dd644717322a4479c253aa54fd2741, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  hairPrefabs:
+  list_hairPrefabs:
   - {fileID: 1608833466251448780, guid: e4e0a3be5f5e015488e8c7475a817cb6, type: 3}
   - {fileID: 7483704309715600541, guid: b21f994fd4d13204a966bf3585e43f5a, type: 3}
   - {fileID: 2365789616122116296, guid: 702fae2a6f6783b4e815f12f0584e87c, type: 3}
-  shieldPrefabs:
+  list_shieldPrefabs:
   - {fileID: 7012916436866184099, guid: f44a11db65a2b844c8797a96b0ed0651, type: 3}
   - {fileID: 7690557294252746797, guid: 3e327c415dc4fde4f9cffdee1cfa9f1a, type: 3}
-  hairParent: {fileID: 4522758726784791871}
-  shieldParent: {fileID: 7589300605835512381}
-  tailWingParent: {fileID: 2241308110579055619}
+  trans_hairParent: {fileID: 4522758726784791871}
+  trans_shieldParent: {fileID: 7589300605835512381}
+  trans_tailWingParent: {fileID: 2241308110579055619}
   pantRenderer: {fileID: 2683340856486700566}
-  pantMaterials:
+  list_pantMaterials:
   - {fileID: 2100000, guid: d71e29b05a073204c8940e535d6974fa, type: 2}
   - {fileID: 2100000, guid: 1101891f85eb9584c91da7286ae7a679, type: 2}
   - {fileID: 2100000, guid: 7c9b0413fcfd48744a7da158af9fd4e3, type: 2}
-  fullSets:
+  list_fullSets:
   - hairFull: {fileID: 3657939774224505819, guid: cec342c47cbe748438b8f247106bf2e1, type: 3}
     shieldFull: {fileID: 6856199022262939514, guid: 865408d2c5e97ea448cf5999cabe3ddf, type: 3}
     tailFull: {fileID: 6357817016570789300, guid: bdbc6899857ca92408e055916991becd, type: 3}
@@ -20554,7 +20554,7 @@ MonoBehaviour:
     wingFull: {fileID: 9036680314624626284, guid: b8708ecad0e97944c906fd1f8963b0a8, type: 3}
     pantFull: {fileID: 2100000, guid: 16747a73cf1c40b4097d2bfbc6fd706b, type: 2}
     initialFull: {fileID: 2100000, guid: eba17fc7b8239404b8919efe0386e1e5, type: 2}
-  setFullRenderers:
+  arr_setFullRenderers:
   - {fileID: 2683340856486700566}
   - {fileID: 6547171475133571957}
   savedHair: -1

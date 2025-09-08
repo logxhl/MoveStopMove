@@ -2,43 +2,52 @@
 using UnityEngine;
 
 public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
+    // ============ KHAI BÁO BIẾN ============
+
     [Header("------------Hair & Shield Prefabs------------")]
-    public List<GameObject> hairPrefabs;
-    public List<GameObject> shieldPrefabs;
+    public List<GameObject> list_hairPrefabs;          // Danh sách prefabs các kiểu tóc
+    public List<GameObject> list_shieldPrefabs;        // Danh sách prefabs các loại khiên
 
-    [Header("Attach Points")]
-    public Transform hairParent;
-    public Transform shieldParent;
-    public Transform tailWingParent;
+    [Header("------------Attach Points------------")]
+    public Transform trans_hairParent;                  // Transform để gắn tóc
+    public Transform trans_shieldParent;                // Transform để gắn khiên
+    public Transform trans_tailWingParent;              // Transform để gắn đuôi và cánh
 
-    private GameObject currentHair;
-    private GameObject currentShield;
-    private GameObject currentFullSetHair;
-    private GameObject currentFullSetShield;
-    private GameObject currentFullSetTail;
-    private GameObject currentFullSetWing;
+    // Biến lưu trữ vật phẩm hiện tại
+    private GameObject obj_currentHair;               // Tóc đang được trang bị
+    private GameObject obj_currentShield;             // Khiên đang được trang bị
+
+    // Biến lưu trữ vật phẩm từ set full
+    private GameObject currentFullSetHair;        // Tóc từ set full
+    private GameObject currentFullSetShield;      // Khiên từ set full
+    private GameObject currentFullSetTail;        // Đuôi từ set full
+    private GameObject currentFullSetWing;        // Cánh từ set full
 
     [Header("------------Pant Settings------------")]
-    public Renderer pantRenderer;
-    public List<Material> pantMaterials;
+    public Renderer pantRenderer;                 // Renderer cho phần quần
+    public List<Material> list_pantMaterials;          // Danh sách materials cho các loại quần
 
     [Header("------------Full Set Settings------------")]
-    public List<FullSetInfo> fullSets;
-    public Renderer[] setFullRenderers;
+    public List<FullSetInfo> list_fullSets;            // Danh sách các set full
+    public Renderer[] arr_setFullRenderers;           // Các renderers cho set full
 
-    [HideInInspector] public int savedHair = -1;
-    [HideInInspector] public int savedShield = -1;
-    [HideInInspector] public int savedPant = -1;
+    // Biến lưu trạng thái đã lưu
+    [HideInInspector] public int savedHair = -1;      // ID tóc đã lưu
+    [HideInInspector] public int savedShield = -1;    // ID khiên đã lưu
+    [HideInInspector] public int savedPant = -1;      // ID quần đã lưu
 
     [Header("------------Default Initial Material------------")]
-    public Material defaultInitialMaterial;
+    public Material defaultInitialMaterial;       // Material mặc định ban đầu
 
-    public static PlayerVisualManagerPlayerPrefs instance;
+    public static PlayerVisualManagerPlayerPrefs instance;  // Instance singleton
 
     private void Awake() {
-        instance = this;
+        instance = this;  // Thiết lập instance singleton
     }
 
+    /// <summary>
+    /// Áp dụng tất cả vật phẩm đã được trang bị từ DataManager
+    /// </summary>
     public void ApplyEquippedItems() {
         int equippedHair = DataManager.Ins.GetEquippedHair();
         int equippedShield = DataManager.Ins.GetEquippedShield();
@@ -47,7 +56,8 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
 
         Debug.Log($"ApplyEquippedItems => hair:{equippedHair}, pant:{equippedPant}, shield:{equippedShield}, set:{equippedSetFull}");
 
-        if (equippedSetFull >= 0 && equippedSetFull < fullSets.Count) {
+        // Ưu tiên hiển thị set full nếu được trang bị
+        if (equippedSetFull >= 0 && equippedSetFull < list_fullSets.Count) {
             HideAllSingleItems();
             ShowFullSet(equippedSetFull);
         }
@@ -57,66 +67,93 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
             ShowShield(equippedShield);
             ShowPant(equippedPant);
 
-            if (setFullRenderers.Length > 1 && setFullRenderers[1] != null && defaultInitialMaterial != null)
-                setFullRenderers[1].material = defaultInitialMaterial;
+            // Áp dụng material mặc định nếu có
+            if (arr_setFullRenderers.Length > 1 && arr_setFullRenderers[1] != null && defaultInitialMaterial != null)
+                arr_setFullRenderers[1].material = defaultInitialMaterial;
         }
     }
 
+    /// <summary>
+    /// Lưu trạng thái hiện tại vào biến tạm
+    /// </summary>
     public void SaveCurrentState() {
+        // Kiểm tra DataManager đã sẵn sàng chưa
+        if (DataManager.Ins == null || !DataManager.Ins.isLoaded) return;
         savedHair = DataManager.Ins.GetEquippedHair();
         savedShield = DataManager.Ins.GetEquippedShield();
         savedPant = DataManager.Ins.GetEquippedPant();
     }
 
+    /// <summary>
+    /// Khôi phục trạng thái đã lưu trước đó
+    /// </summary>
     public void RestoreSavedState() {
         ShowHair(savedHair);
         ShowShield(savedShield);
         ShowPant(savedPant);
 
-        if (setFullRenderers.Length > 1 && setFullRenderers[1] != null && defaultInitialMaterial != null)
-            setFullRenderers[1].material = defaultInitialMaterial;
+        // Áp dụng material mặc định
+        if (arr_setFullRenderers.Length > 1 && arr_setFullRenderers[1] != null && defaultInitialMaterial != null)
+            arr_setFullRenderers[1].material = defaultInitialMaterial;
 
         ClearFullSetSpawnedItems();
     }
 
+    /// <summary>
+    /// Hiển thị set full theo index
+    /// </summary>
+    /// <param name="equippedSetFull">Index của set full (-1 để ẩn set full)</param>
     public void ShowFullSet(int equippedSetFull) {
         ClearFullSetSpawnedItems();
 
-        if (equippedSetFull >= 0 && equippedSetFull < fullSets.Count) {
+        if (equippedSetFull >= 0 && equippedSetFull < list_fullSets.Count) {
             SpawnFullSetItems(equippedSetFull);
 
-            if (setFullRenderers.Length > 0 && setFullRenderers[0] != null)
-                setFullRenderers[0].material = fullSets[equippedSetFull].pantFull;
+            // Áp dụng materials cho set full
+            if (arr_setFullRenderers.Length > 0 && arr_setFullRenderers[0] != null)
+                arr_setFullRenderers[0].material = list_fullSets[equippedSetFull].pantFull;
 
-            if (setFullRenderers.Length > 1 && setFullRenderers[1] != null)
-                setFullRenderers[1].material = fullSets[equippedSetFull].initialFull;
+            if (arr_setFullRenderers.Length > 1 && arr_setFullRenderers[1] != null)
+                arr_setFullRenderers[1].material = list_fullSets[equippedSetFull].initialFull;
         }
         else {
-            if (setFullRenderers.Length > 1 && setFullRenderers[1] != null)
-                setFullRenderers[1].material = defaultInitialMaterial;
+            // Áp dụng material mặc định khi không có set full
+            if (arr_setFullRenderers.Length > 1 && arr_setFullRenderers[1] != null)
+                arr_setFullRenderers[1].material = defaultInitialMaterial;
         }
     }
 
+    /// <summary>
+    /// Tạo các vật phẩm từ set full
+    /// </summary>
+    /// <param name="setIndex">Index của set full</param>
     private void SpawnFullSetItems(int setIndex) {
-        FullSetInfo setInfo = fullSets[setIndex];
+        FullSetInfo setInfo = list_fullSets[setIndex];
 
-        if (setInfo.hairFull != null && hairParent != null) {
-            currentFullSetHair = Instantiate(setInfo.hairFull, hairParent);
+        // Tạo tóc từ set full
+        if (setInfo.hairFull != null && trans_hairParent != null) {
+            currentFullSetHair = Instantiate(setInfo.hairFull, trans_hairParent);
         }
 
-        if (setInfo.shieldFull != null && shieldParent != null) {
-            currentFullSetShield = Instantiate(setInfo.shieldFull, shieldParent);
+        // Tạo khiên từ set full
+        if (setInfo.shieldFull != null && trans_shieldParent != null) {
+            currentFullSetShield = Instantiate(setInfo.shieldFull, trans_shieldParent);
         }
 
-        if (setInfo.tailFull != null && tailWingParent != null) {
-            currentFullSetTail = Instantiate(setInfo.tailFull, tailWingParent);
+        // Tạo đuôi từ set full
+        if (setInfo.tailFull != null && trans_tailWingParent != null) {
+            currentFullSetTail = Instantiate(setInfo.tailFull, trans_tailWingParent);
         }
 
-        if (setInfo.wingFull != null && tailWingParent != null) {
-            currentFullSetWing = Instantiate(setInfo.wingFull, tailWingParent);
+        // Tạo cánh từ set full
+        if (setInfo.wingFull != null && trans_tailWingParent != null) {
+            currentFullSetWing = Instantiate(setInfo.wingFull, trans_tailWingParent);
         }
     }
 
+    /// <summary>
+    /// Xóa tất cả vật phẩm đã tạo từ set full
+    /// </summary>
     private void ClearFullSetSpawnedItems() {
         if (currentFullSetHair != null) {
             Destroy(currentFullSetHair);
@@ -139,51 +176,70 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
         }
     }
 
+    /// <summary>
+    /// Hiển thị quần theo index
+    /// </summary>
+    /// <param name="index">Index của quần (-1 để ẩn quần)</param>
     private void ShowPant(int index) {
-        if (pantRenderer != null && index >= 0 && index < pantMaterials.Count) {
-            pantRenderer.material = pantMaterials[index];
+        if (pantRenderer != null && index >= 0 && index < list_pantMaterials.Count) {
+            pantRenderer.material = list_pantMaterials[index];
         }
     }
 
+    /// <summary>
+    /// Hiển thị tóc theo index
+    /// </summary>
+    /// <param name="index">Index của tóc (-1 để ẩn tóc)</param>
     private void ShowHair(int index) {
-        if (currentHair != null) {
-            Destroy(currentHair);
-            currentHair = null;
+        if (obj_currentHair != null) {
+            Destroy(obj_currentHair);
+            obj_currentHair = null;
         }
 
-        if (index >= 0 && index < hairPrefabs.Count && hairParent != null) {
-            currentHair = Instantiate(hairPrefabs[index], hairParent);
+        if (index >= 0 && index < list_hairPrefabs.Count && trans_hairParent != null) {
+            obj_currentHair = Instantiate(list_hairPrefabs[index], trans_hairParent);
         }
     }
 
+    /// <summary>
+    /// Hiển thị khiên theo index
+    /// </summary>
+    /// <param name="index">Index của khiên (-1 để ẩn khiên)</param>
     private void ShowShield(int index) {
-        if (currentShield != null) {
-            Destroy(currentShield);
-            currentShield = null;
+        if (obj_currentShield != null) {
+            Destroy(obj_currentShield);
+            obj_currentShield = null;
         }
 
-        if (index >= 0 && index < shieldPrefabs.Count && shieldParent != null) {
-            currentShield = Instantiate(shieldPrefabs[index], shieldParent);
+        if (index >= 0 && index < list_shieldPrefabs.Count && trans_shieldParent != null) {
+            obj_currentShield = Instantiate(list_shieldPrefabs[index], trans_shieldParent);
         }
     }
 
+    /// <summary>
+    /// Xóa tất cả vật phẩm đang trang bị (tóc và khiên)
+    /// </summary>
     public void ClearEquippedItems() {
-        if (currentHair != null) {
-            Destroy(currentHair);
-            currentHair = null;
+        if (obj_currentHair != null) {
+            Destroy(obj_currentHair);
+            obj_currentHair = null;
         }
-        if (currentShield != null) {
-            Destroy(currentShield);
-            currentShield = null;
+        if (obj_currentShield != null) {
+            Destroy(obj_currentShield);
+            obj_currentShield = null;
         }
     }
 
+    /// <summary>
+    /// Ẩn tất cả vật phẩm đơn lẻ (tóc, khiên, quần)
+    /// </summary>
     public void HideAllSingleItems() {
         ClearEquippedItems();
         ShowPant(-1);
 
-        if (setFullRenderers.Length > 1 && setFullRenderers[1] != null && defaultInitialMaterial != null) {
-            setFullRenderers[1].material = defaultInitialMaterial;
+        // Áp dụng material mặc định
+        if (arr_setFullRenderers.Length > 1 && arr_setFullRenderers[1] != null && defaultInitialMaterial != null) {
+            arr_setFullRenderers[1].material = defaultInitialMaterial;
         }
     }
 }

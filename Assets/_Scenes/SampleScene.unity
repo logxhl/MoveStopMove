@@ -9441,22 +9441,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 84dd644717322a4479c253aa54fd2741, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  hairPrefabs:
+  list_hairPrefabs:
   - {fileID: 7680342960322227633, guid: a4d7b0c03b8f3b7458fec932e892f27a, type: 3}
   - {fileID: 4969206793197263322, guid: 456ace8da30cd3049ae63efc4a934a4b, type: 3}
   - {fileID: 4600613983497817067, guid: 99a37050b610ee94b8d1523cf9c0e20c, type: 3}
-  shieldPrefabs:
+  list_shieldPrefabs:
   - {fileID: 295582785590329384, guid: ecac463a09cbc744aba58386d718e06f, type: 3}
   - {fileID: 1864847498430792023, guid: 07b79a223a55c564a91aafe1b7c2a32d, type: 3}
-  hairParent: {fileID: 8439378166465973355}
-  shieldParent: {fileID: 2488304846622552937}
-  tailWingParent: {fileID: 6106909106372494679}
+  trans_hairParent: {fileID: 8439378166465973355}
+  trans_shieldParent: {fileID: 2488304846622552937}
+  trans_tailWingParent: {fileID: 6106909106372494679}
   pantRenderer: {fileID: 7991502201019490114}
-  pantMaterials:
+  list_pantMaterials:
   - {fileID: 2100000, guid: d71e29b05a073204c8940e535d6974fa, type: 2}
   - {fileID: 2100000, guid: 1101891f85eb9584c91da7286ae7a679, type: 2}
   - {fileID: 2100000, guid: 7c9b0413fcfd48744a7da158af9fd4e3, type: 2}
-  fullSets:
+  list_fullSets:
   - hairFull: {fileID: 8908132914022498942, guid: 4a63ed48bf3455e47855b1a8e55690ca, type: 3}
     shieldFull: {fileID: 4446659521072138963, guid: 5fdcad31d326dfa40ab4de5e93e04c2a, type: 3}
     tailFull: {fileID: 1435022554323834708, guid: be5a53a9429e4464c9e1b5785430d46c, type: 3}
@@ -9467,9 +9467,9 @@ MonoBehaviour:
     shieldFull: {fileID: 4725379336671148526, guid: bfb387aa2d248b54a8551d6d2e3f2924, type: 3}
     tailFull: {fileID: 0}
     wingFull: {fileID: 8807581627780088433, guid: c4513a252f28df044ba466e4580294e3, type: 3}
-    pantFull: {fileID: 2100000, guid: 16747a73cf1c40b4097d2bfbc6fd706b, type: 2}
-    initialFull: {fileID: 2100000, guid: eba17fc7b8239404b8919efe0386e1e5, type: 2}
-  setFullRenderers:
+    pantFull: {fileID: 2100000, guid: eba17fc7b8239404b8919efe0386e1e5, type: 2}
+    initialFull: {fileID: 2100000, guid: 16747a73cf1c40b4097d2bfbc6fd706b, type: 2}
+  arr_setFullRenderers:
   - {fileID: 7991502201019490114}
   - {fileID: 1226836617529023009}
   savedHair: -1

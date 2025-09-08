@@ -1,54 +1,55 @@
 ﻿using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
-using UnityEngine.InputSystem;
 using DG.Tweening;
 using System;
 using System.Collections;
 
 public class PlayerSceneZombie : MonoBehaviour {
     [Header("------------References------------")]
-    public AnimationController animationController;
-    public JoystickController joystick;
-    public WeaponAttack weaponAttack;
-    public WeaponProjectile projectile;
+    public AnimationController animationController;      // Controller animation của player
+    public JoystickController joystick;                  // Joystick điều khiển
+    public WeaponAttack weaponAttack;                    // Tấn công vũ khí
+    public WeaponProjectile projectile;                  // Projectile của vũ khí
 
     [Header("------------UI References------------")]
-    public GameObject fixedJoyStick;
-    public GameObject topUI;
-    public TextMeshProUGUI textRank;
-    public TextMeshProUGUI coinText;
-    public TextMeshProUGUI coinDeadScene;
-    public TextMeshProUGUI levelUp;
-    public ParticleSystem particleUpScale;
+    public GameObject fixedJoyStick;                     // UI Joystick
+    public GameObject topUI;                             // UI top
+    public TextMeshProUGUI textRank;                     // Hiển thị rank
+    public TextMeshProUGUI coinText;                     // Hiển thị coin
+    public TextMeshProUGUI coinDeadScene;                // Hiển thị coin trong DeadScene
+    public TextMeshProUGUI levelUp;                      // Text level up
+    public ParticleSystem particleUpScale;               // Particle khi up scale
 
     [Header("------------Data------------")]
-    public WeaponTableObject weaponData;
-    public ListWeapon listWeapon;
-    public PantTableObject listPant;
-    public GameObject currentWeapon;
-    public GameObject currentPant;
+    public WeaponTableObject weaponData;                 // Dữ liệu weapon
+    public ListWeapon listWeapon;                        // Danh sách weapon
+    public PantTableObject listPant;                     // Danh sách pant
+    public GameObject currentWeapon;                     // Vũ khí hiện tại
+    public GameObject currentPant;                       // Quần hiện tại
 
     [Header("------------Shield Settings------------")]
-    public GameObject shieldShpere;
-    public float shieldDuration = 3f;
-    public int shieldCount = 0;
-    public bool isShieldActive = false;
+    public GameObject shieldShpere;                      // Hiệu ứng shield
+    public float shieldDuration = 3f;                    // Thời gian shield
+    public int shieldCount = 0;                          // Số lần shield
+    public bool isShieldActive = false;                  // Trạng thái shield
 
     [Header("------------Settings------------")]
-    public float moveSpeed = 5f;
-    public float currentSpeed;
+    public float moveSpeed = 5f;                         // Tốc độ di chuyển
+    public float currentSpeed;                           // Tốc độ hiện tại
 
-    // Private variables
-    private Rigidbody rigid;
-    private PlayerState playerState;
-    private Vector2 dir;
-    private Vector3 move;
-    private int coin = 0;
-    public int countUpCoin = 0;
-    private Skill activeSkill;
-    private bool isDeadPlayer = false;
+    // ============ PRIVATE VARIABLES ============
+    private Rigidbody rigid;                             // Rigidbody của player
+    private PlayerState playerState;                     // Trạng thái player
+    private Vector2 dir;                                 // Hướng di chuyển
+    private Vector3 move;                                // Vector di chuyển
+    private int coin = 0;                                // Coin hiện tại
+    public int countUpCoin = 0;                          // Đếm coin để up scale
+    private Skill activeSkill;                           // Skill đang kích hoạt
+    private bool isDeadPlayer = false;                   // Trạng thái chết
 
+    #region Unity Lifecycle
+    // Khởi tạo player
     public void Init() {
         rigid = GetComponent<Rigidbody>();
         if (animationController == null)
@@ -66,7 +67,10 @@ public class PlayerSceneZombie : MonoBehaviour {
         ChangeWeapon();
         HandleMovement();
     }
+    #endregion
 
+    #region Movement
+    // Xử lý di chuyển player
     private void HandleMovement() {
         dir = joystick.inputDir;
         move = new Vector3(dir.x, 0, dir.y);
@@ -91,22 +95,22 @@ public class PlayerSceneZombie : MonoBehaviour {
             }
         }
     }
+    #endregion
 
     #region Trigger Events - Chỉ thông báo cho Controller
+    // Khi va chạm với zombie
     private void OnTriggerEnter(Collider other) {
         if (other.CompareTag("Bot")) {
             AIOfZombie zombie = other.GetComponent<AIOfZombie>();
-            if (zombie != null) {
-                // Gọi trực tiếp đến ControllerSceneZombie
-                if (ControllerSceneZombie.instance != null) {
-                    ControllerSceneZombie.instance.HandlePlayerHitByZombie(zombie);
-                }
+            if (zombie != null && ControllerSceneZombie.instance != null) {
+                ControllerSceneZombie.instance.HandlePlayerHitByZombie(zombie);
             }
         }
     }
     #endregion
 
     #region Public Methods for Controller
+    // Xử lý khi player chết
     public void ExecuteDeath() {
         if (isDeadPlayer) return;
 
@@ -117,44 +121,53 @@ public class PlayerSceneZombie : MonoBehaviour {
         Invoke(nameof(SetDeactiveGameObj), 2);
     }
 
+    // Bật/tắt UI
     public void SetUIElements(bool active) {
         fixedJoyStick.SetActive(active);
         topUI.SetActive(active);
     }
 
+    // Cập nhật rank text
     public void UpdateRankText(string rank) {
         if (textRank != null)
             textRank.text = rank;
     }
 
+    // Cập nhật coin trong DeadScene
     public void UpdateDeadSceneCoin(string coinAmount) {
         coinDeadScene.text = coinAmount;
     }
 
+    // Kiểm tra có thể dùng shield không
     public bool CanUseShield() {
         return !isShieldActive && shieldCount > 0;
     }
 
+    // Kiểm tra shield có đang hoạt động không
     public bool HasActiveShield() {
         return isShieldActive;
     }
 
+    // Dùng shield
     public void UseShield() {
         if (CanUseShield()) {
             StartCoroutine(ActivateShield());
         }
     }
 
+    // Lấy trạng thái player
     public PlayerState GetPlayerState() {
         return playerState;
     }
 
+    // Kiểm tra player đã chết chưa
     public bool IsPlayerDead() {
         return isDeadPlayer;
     }
     #endregion
 
     #region Shield System
+    // Kích hoạt shield
     private IEnumerator ActivateShield() {
         shieldCount--;
         isShieldActive = true;
@@ -170,38 +183,43 @@ public class PlayerSceneZombie : MonoBehaviour {
         Debug.Log("Shield deactivated!");
     }
 
+    // Thêm số lượng shield
     public void AddShield(int amount) {
         shieldCount += amount;
         Debug.Log("Shield added! Total shields: " + shieldCount);
     }
 
+    // Lấy số shield hiện tại
     public int GetShieldCount() {
         return shieldCount;
     }
     #endregion
 
     #region Coin System
+    // Thêm coin
     public void AddCoin(int amount) {
         coin += amount;
         coinText.text = coin.ToString();
         countUpCoin++;
 
-        // Thông báo cho controller
         if (ControllerSceneZombie.instance != null) {
             ControllerSceneZombie.instance.HandleCoinChanged(coin);
         }
     }
 
+    // Lấy số coin
     public int GetCoin() {
         return coin;
     }
 
+    // Set coin trực tiếp
     public void SetCoin(int coinSet) {
         this.coin = coinSet;
     }
     #endregion
 
     #region Skill System
+    // Set skill cho player
     public void SetSkill(Skill skill) {
         activeSkill = skill;
         if (skill.skillSpecial) {
@@ -229,6 +247,7 @@ public class PlayerSceneZombie : MonoBehaviour {
         }
     }
 
+    // Skill tăng kích thước
     public void SkillUpScale() {
         transform.localScale += new Vector3(0.4f, 0.4f, 0.4f);
         weaponAttack.SetAttackRadius(10f);
@@ -239,18 +258,22 @@ public class PlayerSceneZombie : MonoBehaviour {
         }
     }
 
+    // Skill tăng tốc độ di chuyển
     public void SkillMoveFaster() {
         moveSpeed = 7f;
     }
 
+    // Tăng tốc độ theo %
     public void IncreaseSpeed(float percent) {
         moveSpeed += moveSpeed * percent;
     }
 
+    // Tăng range attack theo %
     public void IncreaseRange(float percent) {
         float currentRange = weaponAttack.GetAttackRadius();
         currentRange += currentRange * percent;
         weaponAttack.SetAttackRadius(currentRange);
+
         CircleAroundPlayer circle = GetComponentInChildren<CircleAroundPlayer>();
         if (circle != null) {
             circle.radius += circle.radius * percent;
@@ -259,12 +282,14 @@ public class PlayerSceneZombie : MonoBehaviour {
         CameraFollow.instance.ShiftUp(3f);
     }
 
+    // Lấy skill đang hoạt động
     public Skill GetActiveSkill() {
         return activeSkill;
     }
     #endregion
 
     #region Level Up System
+    // Hiển thị hiệu ứng Level Up
     public void ShowLevelUp() {
         levelUp.color = new Color(1, 1, 1, 1);
         levelUp.transform.localPosition = Vector3.zero;
@@ -282,6 +307,7 @@ public class PlayerSceneZombie : MonoBehaviour {
     #endregion
 
     #region Scaling Effects
+    // UpScale khi đủ điều kiện
     public void UpScale() {
         if (countUpCoin % 2 == 0 && countUpCoin != 0) {
             particleUpScale.gameObject.SetActive(true);
@@ -292,20 +318,24 @@ public class PlayerSceneZombie : MonoBehaviour {
         }
     }
 
+    // Tắt hiệu ứng UpScale
     public void DisUpScale() {
         particleUpScale.gameObject.SetActive(false);
     }
     #endregion
 
     #region Helper Methods
+    // Ẩn player object
     void SetDeactiveGameObj() => gameObject.SetActive(false);
 
+    // Reset player về trạng thái mặc định
     public void SetDefault() {
-        // Reset player to default state
+        // TODO: Reset player
     }
     #endregion
 
-    #region Existing Methods (kept as they are)
+    #region Existing Methods
+    // Đổi weapon theo PlayerPrefs
     private void ChangeWeapon() {
         int indexWp = PlayerPrefs.GetInt("LoadWeapon", 0);
         int indMaterial = PlayerPrefs.GetInt("MaterialOfWp" + indexWp, 0);
@@ -347,6 +377,7 @@ public class PlayerSceneZombie : MonoBehaviour {
         }
     }
 
+    // Đổi pant theo PlayerPrefs
     public void GetPant() {
         int index = PlayerPrefs.GetInt("SelectedPant");
         for (int i = 0; i < listPant.pantInfo.Length; i++) {

@@ -23660,7 +23660,7 @@ MonoBehaviour:
     heartTime: 
   gameSave_BackUp:
     isNew: 0
-    coin: 0
+    coin: 10000
     heart: 0
     amountBoosterAddSlotTemp: 1
     amountBoosterEmptySlotTemp: 1

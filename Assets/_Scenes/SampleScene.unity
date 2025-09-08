@@ -2527,7 +2527,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   giftPrefab: {fileID: 2104554050775092454, guid: 9ab9f7bc2ee98cc4d8e3c22ee5b79bd6, type: 3}
-  poolSize: 10
+  int_poolSize: 10
 --- !u!4 &764287861
 Transform:
   m_ObjectHideFlags: 0
@@ -9492,7 +9492,7 @@ MonoBehaviour:
   parentCanvas: {fileID: 1866039928}
   panelCountDown: {fileID: 3349492077109571224, guid: c954aae0e47d78741a0e91fcf229642c, type: 3}
   obj_joyStick: {fileID: 812913333}
-  deadScene: {fileID: 5817176145092565361}
+  obj_deadScene: {fileID: 5817176145092565361}
   iconSprite: {fileID: 1174333630}
   text_itemDes: {fileID: 644836911}
   freeItem: {fileID: 11400000, guid: f57a15091b8a1464397f421404cc9c4c, type: 2}

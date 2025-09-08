@@ -6,51 +6,56 @@ using System.Collections;
 using System.Collections.Generic;
 
 public class PlayerController : MonoBehaviour, IGiftReceiver {
+    // ============ REFERENCES ============
     [Header("------------References------------")]
-    public AnimationController animationController;
-    public JoystickController joystick;
-    public WeaponAttack weaponAttack;
-    public WeaponProjectile projectile;
+    public AnimationController animationController;  // Controller điều khiển animation
+    public JoystickController joystick;              // Controller joystick di chuyển
+    public WeaponAttack weaponAttack;                // Controller tấn công vũ khí
+    public WeaponProjectile projectile;              // Projectile của vũ khí
 
     [Header("------------UI References------------")]
-    public GameObject fixedJoyStick;
-    public GameObject topUI;
-    public TextMeshProUGUI textRank;
-    public TextMeshProUGUI coinText;
-    public TextMeshProUGUI coinDeadScene;
-    public ParticleSystem particleUpScale;
+    public GameObject fixedJoyStick;                 // Joystick cố định trên UI
+    public GameObject topUI;                         // UI panel phía trên
+    public TextMeshProUGUI textRank;                 // Text hiển thị rank
+    public TextMeshProUGUI coinText;                 // Text hiển thị coin
+    public TextMeshProUGUI coinDeadScene;            // Text hiển thị coin ở scene chết
+    public ParticleSystem particleUpScale;           // Hiệu ứng particle khi up scale
 
     [Header("------------Data------------")]
-    public WeaponTableObject weaponData;
-    public ListWeapon listWeapon;
-    public PantTableObject listPant;
-    public GameObject currentWeapon;
-    public GameObject currentPant;
+    public WeaponTableObject weaponData;             // Dữ liệu vũ khí
+    public ListWeapon listWeapon;                    // Danh sách vũ khí
+    public PantTableObject listPant;                 // Danh sách quần
+    public GameObject currentWeapon;                 // Vũ khí hiện tại
+    public GameObject currentPant;                   // Quần hiện tại
 
     [Header("------------Settings------------")]
-    public float moveSpeed = 5f;
-    public float checkRadius = 2f;
-    public LayerMask checkLayer;
-    public Material transparentMat;
+    public float moveSpeed = 5f;                     // Tốc độ di chuyển
+    public float checkRadius = 2f;                   // Bán kính kiểm tra vật cản
+    public LayerMask checkLayer;                     // Layer để kiểm tra
+    public Material transparentMat;                  // Material trong suốt cho vật cản
 
-    // Private variables
-    private Rigidbody rigid;
-    private PlayerState playerState;
-    private Vector2 dir;
-    private Vector3 move;
-    private bool originalWeaponRotateState;
-    private int coin = 0;
-    public int countUpCoin = 0;
-    private bool isGift = false;
-    private Dictionary<GameObject, Material> originalMats = new Dictionary<GameObject, Material>();
-    public bool isDeadPlayer = false;
-    public CircleAroundPlayer circle;
+    // ============ PRIVATE VARIABLES ============
+    private Rigidbody rigid;                         // Rigidbody component
+    private PlayerState playerState;                 // Trạng thái hiện tại của player
+    private Vector2 dir;                             // Hướng di chuyển từ joystick
+    private Vector3 move;                            // Vector di chuyển
+    private bool originalWeaponRotateState;          // Trạng thái xoay vũ khí gốc
+    private int coin = 0;                            // Số coin hiện tại
+    public int countUpCoin = 0;                      // Đếm số lần nhận coin để up scale
+    private bool isGift = false;                     // Trạng thái có gift active
+    private Dictionary<GameObject, Material> originalMats = new Dictionary<GameObject, Material>(); // Lưu materials gốc
+    public bool isDeadPlayer = false;                // Trạng thái player đã chết
+    public CircleAroundPlayer circle;                // Vòng tròn xung quanh player
+
 
     public void Init() {
         rigid = GetComponent<Rigidbody>();
         SaveOriginalWeaponRotateState();
     }
 
+    /// <summary>
+    /// Xử lý update cho player - được gọi mỗi frame từ controller
+    /// </summary>
     public void HandleUpdatePlayer() {
         if (isDeadPlayer) return; // Không xử lý gì khi đã chết
 
@@ -59,6 +64,9 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
         HandleMovement();
     }
 
+    /// <summary>
+    /// Xử lý di chuyển của player dựa trên input từ joystick
+    /// </summary>
     private void HandleMovement() {
         dir = joystick.inputDir;
         move = new Vector3(dir.x, 0, dir.y);
@@ -85,6 +93,9 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
     }
 
     #region Trigger Events - Chỉ thông báo cho Controller
+    /// <summary>
+    /// Xử lý khi trigger enter - thông báo cho controller chính
+    /// </summary>
     private void OnTriggerEnter(Collider other) {
         if (other.CompareTag("Hammer")) {
             // Gọi trực tiếp đến SampleController
@@ -94,6 +105,9 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
         }
     }
 
+    /// <summary>
+    /// Xử lý khi collision enter - thông báo cho controller chính
+    /// </summary>
     private void OnCollisionEnter(Collision collision) {
         if (collision.gameObject.CompareTag("Gift")) {
             // Gọi trực tiếp đến SampleController
@@ -105,6 +119,9 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
     #endregion
 
     #region Public Methods for Controller
+    /// <summary>
+    /// Thực hiện animation và xử lý khi player chết
+    /// </summary>
     public void ExecuteDeath() {
         if (isDeadPlayer) return;
 
@@ -113,25 +130,36 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
 
         playerState = PlayerState.Die;
         animationController.SetDeadAnimation();
-        //GetComponentInChildren<WeaponAttack>().SetDead(true);
         weaponAttack.SetDead(true);
 
         Invoke(nameof(SetDeactiveGameObj), 2);
     }
 
+    /// <summary>
+    /// Bật/tắt UI elements của player
+    /// </summary>
     public void SetUIElements(bool active) {
         fixedJoyStick.SetActive(active);
         topUI.SetActive(active);
     }
 
+    /// <summary>
+    /// Cập nhật text rank hiển thị
+    /// </summary>
     public void UpdateRankText(string rank) {
         textRank.text = rank;
     }
 
+    /// <summary>
+    /// Cập nhật text coin ở scene chết
+    /// </summary>
     public void UpdateDeadSceneCoin(string coinAmount) {
         coinDeadScene.text = coinAmount;
     }
 
+    /// <summary>
+    /// Thêm coin và xử lý up scale nếu đủ điều kiện
+    /// </summary>
     public void AddCoin(int amount) {
         coin += amount;
         coinText.text = coin.ToString();
@@ -151,6 +179,9 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
     #endregion
 
     #region Gift System
+    /// <summary>
+    /// Kích hoạt gift - tăng sức mạnh và kích thước
+    /// </summary>
     public void ActivateGift() {
         if (!isGift) {
             isGift = true;
@@ -169,6 +200,9 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
         }
     }
 
+    /// <summary>
+    /// Vô hiệu hóa gift - trở về trạng thái ban đầu
+    /// </summary>
     public void DeactivateGift() {
         if (isGift) {
             isGift = false;
@@ -197,6 +231,9 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
     #endregion
 
     #region Scaling Effects
+    /// <summary>
+    /// Tăng kích thước player và hiệu ứng particle sau mỗi 2 coin
+    /// </summary>
     public void UpScale() {
         if (countUpCoin % 2 == 0 && countUpCoin != 0) {
             particleUpScale.gameObject.SetActive(true);
@@ -211,24 +248,39 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
         }
     }
 
+    /// <summary>
+    /// Tắt hiệu ứng particle up scale
+    /// </summary>
     public void DisUpScale() {
         particleUpScale.gameObject.SetActive(false);
     }
     #endregion
 
     #region Helper Methods
+    /// <summary>
+    /// Vô hiệu hóa game object sau khi chết
+    /// </summary>
     void SetDeactiveGameObj() => gameObject.SetActive(false);
 
+    /// <summary>
+    /// Lấy scale projectile khi có gift
+    /// </summary>
     public Vector3 GetGiftProjectileScale() {
         return new Vector3(50, 50, 50);
     }
 
+    /// <summary>
+    /// Lấy scale projectile bình thường
+    /// </summary>
     public Vector3 GetNormalProjectileScale() {
         return new Vector3(20, 20, 20);
     }
     #endregion
 
     #region Existing Methods (kept as they are)
+    /// <summary>
+    /// Kiểm tra vật cản xung quanh và làm trong suốt vật cản gần player
+    /// </summary>
     private void CheckObstacle() {
         Collider[] hitColliders = Physics.OverlapSphere(transform.position, checkRadius, checkLayer);
 
@@ -268,6 +320,9 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
         }
     }
 
+    /// <summary>
+    /// Lưu trạng thái xoay vũ khí gốc từ player prefs
+    /// </summary>
     private void SaveOriginalWeaponRotateState() {
         int indexWp = PlayerPrefs.GetInt("LoadWeapon", 0);
 
@@ -279,6 +334,9 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
         }
     }
 
+    /// <summary>
+    /// Thay đổi vũ khí dựa trên player prefs và custom settings
+    /// </summary>
     private void ChangeWeapon() {
         int indexWp = PlayerPrefs.GetInt("LoadWeapon", 0);
         int indMaterial = PlayerPrefs.GetInt("MaterialOfWp" + indexWp, 0);
@@ -334,6 +392,9 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
         }
     }
 
+    /// <summary>
+    /// Áp dụng màu custom cho vũ khí từ player prefs
+    /// </summary>
     private void ApplyCustomColorToPlayerWeapon(int weaponIndex, Material[] weaponMats, Material[] projectileMats) {
         if (weaponMats == null || projectileMats == null) {
             Debug.LogError("Material arrays bị null!");

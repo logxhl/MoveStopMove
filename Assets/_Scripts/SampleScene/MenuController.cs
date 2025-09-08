@@ -56,15 +56,12 @@ public class MenuController : MonoBehaviour {
         Application.Quit();
 #endif
     }
-
     public void PauseGame() {
         Time.timeScale = 0f;
     }
     public void UnPause() {
         Time.timeScale = 1f;
     }
-
-
     public void SetPlayerAlive(bool alive) {
         IsPlayerAlive = alive;
     }

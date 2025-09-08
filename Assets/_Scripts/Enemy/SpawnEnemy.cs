@@ -7,32 +7,32 @@ using UnityEngine;
 using Random = UnityEngine.Random;
 
 public class SpawnEnemy : MonoBehaviour {
+    // ============ SPAWN CONFIGURATION ============
     [Header("------------Spawn Config------------")]
-    public GameObject enemyPrefab;
-    public float spawnInterval = 3f;
-    public Vector2 spawnAreaMin;
-    public Vector2 spawnAreaMax;
-    public float spawnY = 0.66f;
-    public bool canSpawn = true;
-
+    public GameObject enemyPrefab;             // Prefab enemy để spawn
+    public float spawnInterval = 3f;           // Khoảng thời gian giữa các lần spawn
+    public Vector2 spawnAreaMin;               // Vùng spawn tối thiểu (x,z)
+    public Vector2 spawnAreaMax;               // Vùng spawn tối đa (x,z)
+    public float spawnY = 0.66f;               // Tọa độ Y cố định khi spawn
+    public bool canSpawn = true;               // Có thể spawn hay không
 
     [Header("------------Spawn Limit------------")]
-    public int totalEnemiesToSpawn = 5;
-    private int spawnCount = 0;
+    public int totalEnemiesToSpawn = 5;        // Tổng số enemy sẽ spawn
+    private int spawnCount = 0;                // Đếm số enemy đã spawn
 
     [Header("------------Count behavior------------")]
-    public bool includePlayerInCount = false;
-    private bool playerAlive = true;
-    private int diedCount = 0;
+    public bool includePlayerInCount = false;  // Có tính player trong số lượng alive
+    private bool playerAlive = true;           // Trạng thái sống/chết của player
+    private int diedCount = 0;                 // Số character đã chết
 
     [Header("------------UI------------")]
-    public TextMeshProUGUI aliveCountText;
+    public TextMeshProUGUI aliveCountText;     // Text hiển thị số character còn sống
 
-    private int totalAliveCharacters = 0;
+    private int totalAliveCharacters = 0;      // Tổng số character còn sống
 
-    public Material[] colorMaterials;
+    [Header("------------Enemy Colors------------")]
+    public Material[] colorMaterials;          // Danh sách materials cho màu enemy
 
-    // Start is called before the first frame update
     void Start() {
         UpDateAliveUI();
         InvokeRepeating(nameof(SpawnEnemyPrefab), 3f, spawnInterval);
@@ -44,9 +44,13 @@ public class SpawnEnemy : MonoBehaviour {
         }
     }
 
+    /// <summary>
+    /// Spawn enemy prefab tại vị trí ngẫu nhiên trong khu vực spawn
+    /// </summary>
     void SpawnEnemyPrefab() {
         if (!canSpawn) { return; }
 
+        // Dừng spawn nếu đã đạt giới hạn
         if (spawnCount >= totalEnemiesToSpawn) {
             canSpawn = false;
             CancelInvoke(nameof(SpawnEnemyPrefab));
@@ -54,26 +58,25 @@ public class SpawnEnemy : MonoBehaviour {
         }
 
         Vector3 randomPos = GetRandomPosition();
-        //GameObject enemyObj = Instantiate(enemyPrefab, randomPos, Quaternion.identity);
+        // Spawn enemy và đặt vào holder để quản lý
         GameObject enemyObj = Instantiate(
-    enemyPrefab,
-    randomPos,
-    Quaternion.identity,
-    SampleController.instance.poolManager.enemyHolder   // <-- parent
-);
+            enemyPrefab,
+            randomPos,
+            Quaternion.identity,
+            SampleController.instance.poolManager.enemyHolder   // Parent để quản lý
+        );
 
-
-        //  LẤY ENEMYAI TRƯỚC
+        // LẤY ENEMYAI TRƯỚC
         EnemyAI enemyAI = enemyObj.GetComponent<EnemyAI>();
         if (enemyAI == null) {
             Debug.LogError("Enemy prefab thiếu component EnemyAI!");
             return;
         }
 
-        //  ĐĂNG KÝ INDICATOR TRƯỚC (với màu mặc định)
+        // ĐĂNG KÝ INDICATOR TRƯỚC (với màu mặc định)
         SampleController.instance.enemyIndi.RegisterEnemy(enemyAI);
 
-        //  ÁP DỤNG MÀU SAU (sẽ tự động cập nhật indicator)
+        // ÁP DỤNG MÀU SAU (sẽ tự động cập nhật indicator)
         Material usedMaterial = ApplyRandomColor(enemyObj);
         enemyAI.SetEnemyColor(usedMaterial); // Này sẽ gọi UpdateIndicatorColor()
 
@@ -81,6 +84,11 @@ public class SpawnEnemy : MonoBehaviour {
         UpDateAliveUI();
     }
 
+    /// <summary>
+    /// Áp dụng màu ngẫu nhiên cho enemy từ danh sách materials
+    /// </summary>
+    /// <param name="enemy">GameObject enemy cần áp dụng màu</param>
+    /// <returns>Material đã được áp dụng</returns>
     private Material ApplyRandomColor(GameObject enemy) {
         if (colorMaterials == null || colorMaterials.Length == 0) {
             Debug.Log("Khong co ds material");
@@ -100,13 +108,20 @@ public class SpawnEnemy : MonoBehaviour {
         }
     }
 
-
+    /// <summary>
+    /// Lấy vị trí ngẫu nhiên trong khu vực spawn được xác định
+    /// </summary>
+    /// <returns>Vector3 vị trí spawn ngẫu nhiên</returns>
     Vector3 GetRandomPosition() {
         float x = Random.Range(spawnAreaMin.x, spawnAreaMax.x);
         float z = Random.Range(spawnAreaMin.y, spawnAreaMax.y);
         return new Vector3(x, spawnY, z);
     }
 
+    /// <summary>
+    /// Thông báo khi một character chết (player hoặc enemy)
+    /// </summary>
+    /// <param name="isPlayer">Có phải là player không</param>
     public void NotifyCharacterDied(bool isPlayer = false) {
         if (isPlayer) {
             if (playerAlive) {
@@ -119,15 +134,21 @@ public class SpawnEnemy : MonoBehaviour {
         UpDateAliveUI();
     }
 
+    /// <summary>
+    /// Lấy số lượng character còn sống (bao gồm cả player nếu được tính)
+    /// </summary>
+    /// <returns>Số character còn sống</returns>
     public int GetRemainingCount() {
         int remainingEnemies = Mathf.Max(0, totalEnemiesToSpawn - diedCount);
         int playerPart = (includePlayerInCount && playerAlive) ? 1 : 0;
         return remainingEnemies + playerPart;
     }
 
+    /// <summary>
+    /// Cập nhật UI hiển thị số character còn sống
+    /// </summary>
     private void UpDateAliveUI() {
         if (aliveCountText != null) {
-            //Debug.Log($"UI: {GetRemainingCount()}");
             aliveCountText.text = $"Alive: {GetRemainingCount()}";
         }
     }

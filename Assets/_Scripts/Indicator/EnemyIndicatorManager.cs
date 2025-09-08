@@ -1,27 +1,34 @@
-﻿using System.Collections;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>
+/// EnemyIndicatorManager
+/// Quản lý UI indicator để chỉ hướng enemy khi nằm ngoài màn hình.
+/// </summary>
 public class EnemyIndicatorManager : MonoBehaviour {
-    [Header("------------Setup------------")]
-    public Camera mainCam;
-    public RectTransform indicatorsParent;
-    public GameObject indicatorPrefab;
+    [Header("------------ Setup ------------")]
+    public Camera mainCam;                   // Camera chính
+    public RectTransform indicatorsParent;   // Holder chứa indicator UI
+    public GameObject indicatorPrefab;       // Prefab indicator
 
-    [Header("------------Settings------------")]
-    public float edgeOffset = 50f;
+    [Header("------------ Settings ------------")]
+    public float edgeOffset = 50f;           // Khoảng cách offset từ viền màn hình
 
+    // Dictionary: enemyTransform -> IndicatorData
     private Dictionary<Transform, IndicatorData> enemyIndi = new Dictionary<Transform, IndicatorData>();
 
-    public EnemyAI enemy;
-    public TextMeshProUGUI textCoinEnemy;
-    public Image indica;
-    public Image oval;
+    [Header("------------ Debug / UI ------------")]
+    public EnemyAI enemy;                    // Enemy tạm để debug coin
+    public TextMeshProUGUI textCoinEnemy;    // Text coin enemy
+    public Image indica;                     // Hình mũi tên
+    public Image oval;                       // Hình oval viền
+    public GameObject player;                // Player (để check die)
 
-    public GameObject player;
-
+    /// <summary>
+    /// Xóa toàn bộ indicator
+    /// </summary>
     public void ClearAllIndicators() {
         foreach (var kvp in enemyIndi) {
             if (kvp.Value.indicatorUI != null) {
@@ -30,22 +37,31 @@ public class EnemyIndicatorManager : MonoBehaviour {
         }
         enemyIndi.Clear();
     }
+
+    /// <summary>
+    /// Đăng ký enemy mới để tạo indicator
+    /// </summary>
     public void RegisterEnemy(EnemyAI enemy) {
         if (enemyIndi.ContainsKey(enemy.transform)) return;
 
+        // Tạo indicator mới
         GameObject ind = Instantiate(indicatorPrefab, indicatorsParent);
         ind.SetActive(true);
 
+        // Nếu prefab có script EnemyIndicator → khởi tạo với coinText
         EnemyIndicator indScript = ind.GetComponent<EnemyIndicator>();
         if (indScript != null) {
             indScript.Init(enemy.coinText);
         }
 
-        // TẠO IndicatorData với màu mặc định
+        // Lưu vào dictionary
         IndicatorData indicatorData = new IndicatorData(ind.GetComponent<RectTransform>(), enemy);
         enemyIndi[enemy.transform] = indicatorData;
     }
-    // HÀM CẬP NHẬT MÀU CHO ENEMY ĐÃ ĐĂNG KÝ
+
+    /// <summary>
+    /// Update màu của indicator enemy
+    /// </summary>
     public void UpdateEnemyColor(Transform enemyTransform, Color newColor) {
         if (enemyIndi.ContainsKey(enemyTransform)) {
             IndicatorData data = enemyIndi[enemyTransform];
@@ -56,20 +72,22 @@ public class EnemyIndicatorManager : MonoBehaviour {
         }
     }
 
-    // Giữ nguyên ApplyColorToIndicator() như cũ
+    /// <summary>
+    /// Gán màu cho indicator
+    /// </summary>
     private void ApplyColorToIndicator(IndicatorData data, Color enemyColor) {
         if (data.indica != null) {
-            Color beforeColor = data.indica.color;
             data.indica.color = enemyColor;
-            //Debug.Log($"Indica: {beforeColor} → {data.indica.color}");
         }
 
         if (data.oval != null) {
-            Color beforeColor = data.oval.color;
             data.oval.color = enemyColor;
-            //Debug.Log($"Oval: {beforeColor} → {data.oval.color}");
         }
     }
+
+    /// <summary>
+    /// Xóa indicator của 1 enemy
+    /// </summary>
     public void UnregisterEnemy(Transform enemy) {
         if (!enemyIndi.ContainsKey(enemy)) return;
         Destroy(enemyIndi[enemy].indicatorUI.gameObject);
@@ -77,22 +95,18 @@ public class EnemyIndicatorManager : MonoBehaviour {
     }
 
     private void Update() {
-        // Nếu player bị Destroy khi die
-        if (player == null) {
+        // Nếu player bị Destroy hoặc inactive → xóa hết indicator
+        if (player == null || !player.activeSelf) {
             ClearAllIndicators();
             return;
         }
 
-        // Nếu player chỉ bị SetActive(false) khi die
-        if (!player.activeSelf) {
-            ClearAllIndicators();
-            return;
-        }
-        // Cập nhật text coin từ enemy
+        // Debug: cập nhật text coin của enemy
         if (enemy != null && textCoinEnemy != null) {
             textCoinEnemy.text = enemy.coinText.text;
         }
 
+        // Cập nhật vị trí indicator cho từng enemy
         foreach (var kvp in enemyIndi) {
             Transform enemy = kvp.Key;
             IndicatorData arrowUI = kvp.Value;
@@ -104,7 +118,7 @@ public class EnemyIndicatorManager : MonoBehaviour {
 
             Vector3 viewportPos = mainCam.WorldToViewportPoint(enemy.position);
 
-            // Enemy trong màn hình
+            // Nếu enemy trong màn hình → tắt indicator
             if (viewportPos.z > 0 &&
                 viewportPos.x > 0 && viewportPos.x < 1 &&
                 viewportPos.y > 0 && viewportPos.y < 1) {
@@ -114,21 +128,21 @@ public class EnemyIndicatorManager : MonoBehaviour {
 
             arrowUI.indicatorUI.gameObject.SetActive(true);
 
-            // vector từ tâm màn hình -> enemy
+            // Vector từ tâm màn hình đến enemy
             Vector2 fromCenter = new Vector2(viewportPos.x - 0.5f, viewportPos.y - 0.5f);
 
-            // Nếu enemy ở sau camera thì đảo hướng
+            // Nếu enemy nằm phía sau camera → đảo hướng
             if (viewportPos.z < 0) {
                 fromCenter = -fromCenter;
                 viewportPos.x = 1f - viewportPos.x;
                 viewportPos.y = 1f - viewportPos.y;
             }
 
-            // hướng mũi tên
+            // Góc quay của indicator
             float angle = Mathf.Atan2(fromCenter.y, fromCenter.x) * Mathf.Rad2Deg;
             arrowUI.indicatorUI.rotation = Quaternion.Euler(0, 0, angle - 90f);
 
-            // đặt ở đúng mép màn hình
+            // Đặt indicator sát mép màn hình
             Vector2 screenCenter = new Vector2(Screen.width / 2f, Screen.height / 2f);
             Vector2 screenPos = new Vector2(viewportPos.x * Screen.width, viewportPos.y * Screen.height);
             Vector2 dir = (screenPos - screenCenter).normalized;

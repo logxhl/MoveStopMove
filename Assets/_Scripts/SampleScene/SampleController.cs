@@ -1,5 +1,4 @@
 ﻿using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
@@ -7,63 +6,71 @@ using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
 public class SampleController : MonoBehaviour {
-    public static SampleController instance;
+    public static SampleController instance; 
 
-    //[Header("Game State")]
-    public bool IsPlayerAlive { get; private set; } = true;
+    public bool IsPlayerAlive { get; private set; } = true; // Trạng thái còn sống của player
 
     [Header("---------Win Scene Settings---------")]
-    public GameObject obj_winScene;
-    public Canvas parentCanvas;
-    private GameObject winSceneInstance;
+    public GameObject obj_winScene;                         // Prefab Win Scene
+    public Canvas parentCanvas;                             // Canvas cha để spawn UI
+    private GameObject winSceneInstance;                    // Instance Win Scene
 
     [Header("---------Panel CountDown Settings---------")]
-    public GameObject panelCountDown;
-    private GameObject panelCountDownInstance;
+    public GameObject panelCountDown;                       // Prefab CountDown
+    private GameObject panelCountDownInstance;              // Instance CountDown
 
     [Header("---------UI References---------")]
-    public GameObject obj_joyStick;
-    public GameObject deadScene;
+    public GameObject obj_joyStick;                         // Joystick UI
+    public GameObject obj_deadScene;                            // Màn hình Dead Scene
 
     [Header("---------Free Item Settings---------")]
-    public Image iconSprite;
-    public TextMeshProUGUI text_itemDes;
-    public ItemDatabase freeItem;
+    public Image iconSprite;                                // Icon hiển thị item gift
+    public TextMeshProUGUI text_itemDes;                    // Text mô tả item gift
+    public ItemDatabase freeItem;                           // Database chứa item free
 
     [Header("---------References---------")]
-    public AnimationController animationController;
+    public AnimationController animationController;         // Controller animation
 
-    [Header("----------ObjectInstance---------")]
-    public PlayerController player;
-    public EnemyAI enemyAI;
-    public SpawnEnemy spawnEnemy;
-    public EnemyIndicatorManager enemyIndi;
-    public PoolManager poolManager;
+    [Header("----------Object Instances---------")]
+    public PlayerController player;                         // Tham chiếu Player
+    public EnemyAI enemyAI;                                 // Tham chiếu Enemy AI
+    public SpawnEnemy spawnEnemy;                           // Quản lý spawn enemy
+    public EnemyIndicatorManager enemyIndi;                 // Quản lý chỉ báo enemy
+    public PoolManager poolManager;                         // Quản lý Pool
 
-    private int currentLevel;
+    private int int_currentLevel;                               // Level hiện tại
 
+    #region Unity Lifecycle
     private void Awake() {
         instance = this;
         player.Init();
     }
 
-    void Start() {
+    private void Start() {
         instance = this;
         InitializeGame();
     }
 
-    private void InitializeGame() {
-        PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
-        deadScene.SetActive(false);
-        if(PanelCountDown.instance != null) 
-            PanelCountDown.instance.isCount = true;
-    }
-
-    void Update() {
+    private void Update() {
         CheckWinCondition();
         player.HandleUpdatePlayer();
     }
+    #endregion
 
+    #region Initialization
+    // Khởi tạo game (set skin, tắt deadScene, bật countDown)
+    private void InitializeGame() {
+        PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
+        obj_deadScene.SetActive(false);
+
+        if (PanelCountDown.instance != null) {
+            PanelCountDown.instance.isCount = true;
+        }
+    }
+    #endregion
+
+    #region Win Condition
+    // Kiểm tra điều kiện thắng
     private void CheckWinCondition() {
         if (IsPlayerAlive && obj_winScene != null) {
             if (spawnEnemy.GetRemainingCount() == 1) {
@@ -72,101 +79,7 @@ public class SampleController : MonoBehaviour {
         }
     }
 
-    #region Player Event Handlers - Called directly by PlayerController
-    public void HandlePlayerDeath() {
-        if (!IsPlayerAlive) return; // Tránh gọi nhiều lần
-
-        Debug.Log("Player died - handling death logic in SampleController");
-
-        // Set game state
-        SetPlayerAlive(false);
-
-        // Handle SFX
-        SFXManager.Instance.DeadSFX();
-        SFXManager.Instance.LoseSFX();
-
-        // Tell player to execute death sequence
-        if (player != null) {
-            player.ExecuteDeath(); // Player thực hiện animation chết
-            player.SetUIElements(false); // Ẩn joystick và top UI
-
-            // Update rank and coin display
-            int remainingCount = SampleController.instance.spawnEnemy?.GetRemainingCount() ?? 0;
-            player.UpdateRankText("#" + (remainingCount + 1));
-            player.UpdateDeadSceneCoin(player.GetCoin().ToString());
-        }
-
-        // Handle spawn enemy notification
-        SampleController.instance.spawnEnemy?.NotifyCharacterDied(true);
-
-        // Handle countdown panel
-        HandlePanelCountDown();
-
-        // Save coin
-        if (player != null) {
-            SaveCoin(player.GetCoin());
-        }
-
-        // Handle enemy AI weapon scale
-        if (enemyAI != null && enemyAI.weaponProjectile != null) {
-            enemyAI.weaponProjectile.transform.localScale = new Vector3(20, 20, 20);
-        }
-    }
-
-    public void HandleGiftActivated() {
-        Debug.Log("Gift activated - handling in SampleController");
-
-        if (player != null) {
-            player.ActivateGift();
-        }
-
-        // Add any additional gift logic here
-        // For example: UI updates, sound effects, etc.
-        // Could play gift activation sound
-        // Could show gift UI indicators
-    }
-
-    public void HandleGiftDeactivated() {
-        Debug.Log("Gift deactivated - handling in SampleController");
-
-        // Handle any cleanup or UI updates when gift ends
-        // Could play gift end sound
-        // Could hide gift UI indicators
-    }
-
-    public void HandleCoinChanged(int newCoinAmount) {
-        Debug.Log($"Coin changed to: {newCoinAmount}");
-
-        // Handle any coin-related logic
-        // Could trigger achievements
-        // Could unlock features
-        // Could update leaderboards
-        CheckCoinMilestones(newCoinAmount);
-    }
-
-    private void CheckCoinMilestones(int coinAmount) {
-        // Example: Check if player reached certain coin milestones
-        if (coinAmount >= 100 && coinAmount % 100 == 0) {
-            Debug.Log("Coin milestone reached: " + coinAmount);
-            // Could trigger special effects or bonuses
-        }
-    }
-    #endregion
-
-    #region Death Handling
-    private void HandlePanelCountDown() {
-        if (panelCountDownInstance == null) {
-            if (panelCountDown != null && parentCanvas != null) {
-                panelCountDownInstance = Instantiate(panelCountDown, parentCanvas.transform);
-            }
-            else {
-                Debug.LogError("Chưa gán panelCountDown hoặc Canvas!");
-            }
-        }
-    }
-    #endregion
-
-    #region Win Handling
+    // Xử lý khi người chơi thắng
     private void HandleWin() {
         Debug.Log("Player won!");
 
@@ -185,22 +98,99 @@ public class SampleController : MonoBehaviour {
     }
     #endregion
 
+    #region Player Event Handlers
+    // Xử lý khi người chơi chết
+    public void HandlePlayerDeath() {
+        if (!IsPlayerAlive) return;
+
+        Debug.Log("Player died - handling death logic in SampleController");
+
+        SetPlayerAlive(false);
+
+        SFXManager.Instance.DeadSFX();
+        SFXManager.Instance.LoseSFX();
+
+        if (player != null) {
+            player.ExecuteDeath();
+            player.SetUIElements(false);
+
+            int remainingCount = SampleController.instance.spawnEnemy?.GetRemainingCount() ?? 0;
+            player.UpdateRankText("#" + (remainingCount + 1));
+            player.UpdateDeadSceneCoin(player.GetCoin().ToString());
+        }
+
+        SampleController.instance.spawnEnemy?.NotifyCharacterDied(true);
+
+        HandlePanelCountDown();
+
+        if (player != null) {
+            SaveCoin(player.GetCoin());
+        }
+
+        if (enemyAI != null && enemyAI.weaponProjectile != null) {
+            enemyAI.weaponProjectile.transform.localScale = new Vector3(20, 20, 20);
+        }
+    }
+
+    // Xử lý khi gift được kích hoạt
+    public void HandleGiftActivated() {
+        Debug.Log("Gift activated - handling in SampleController");
+        if (player != null) player.ActivateGift();
+    }
+
+    // Xử lý khi gift hết hiệu lực
+    public void HandleGiftDeactivated() {
+        Debug.Log("Gift deactivated - handling in SampleController");
+    }
+
+    // Xử lý khi số coin thay đổi
+    public void HandleCoinChanged(int newCoinAmount) {
+        Debug.Log($"Coin changed to: {newCoinAmount}");
+        CheckCoinMilestones(newCoinAmount);
+    }
+
+    // Kiểm tra mốc coin đạt được
+    private void CheckCoinMilestones(int coinAmount) {
+        if (coinAmount >= 100 && coinAmount % 100 == 0) {
+            Debug.Log("Coin milestone reached: " + coinAmount);
+        }
+    }
+    #endregion
+
+    #region Death Handling
+    // Hiển thị panel CountDown khi chết
+    private void HandlePanelCountDown() {
+        if (panelCountDownInstance == null) {
+            if (panelCountDown != null && parentCanvas != null) {
+                panelCountDownInstance = Instantiate(panelCountDown, parentCanvas.transform);
+            }
+            else {
+                Debug.LogError("Chưa gán panelCountDown hoặc Canvas!");
+            }
+        }
+    }
+    #endregion
+
     #region Scene Management
+    // Load lại scene game
     public void LoadScene() {
         Time.timeScale = 1f;
         SceneManager.LoadScene(1);
     }
 
+    // Load scene menu
     public void LoadSceneMenu() {
         Time.timeScale = 1f;
         SceneManager.LoadScene(0);
     }
 
+    // Load scene Zombie City
     public void LoadSceneZombieCity() {
         Time.timeScale = 1f;
         SceneManager.LoadScene(2);
     }
 
+    // Thoát game
     public void ExitGame() {
 #if UNITY_EDITOR
         EditorApplication.isPlaying = false;
@@ -209,20 +199,24 @@ public class SampleController : MonoBehaviour {
 #endif
     }
 
+    // Dừng game
     public void PauseGame() {
         Time.timeScale = 0f;
     }
 
+    // Bỏ dừng game
     public void UnPause() {
         Time.timeScale = 1f;
     }
     #endregion
 
     #region Public API
+    // Set trạng thái sống/chết cho player
     public void SetPlayerAlive(bool alive) {
         IsPlayerAlive = alive;
     }
 
+    // Lưu coin vào PlayerPrefs
     public void SaveCoin(int coinEarned) {
         int oldCoin = PlayerPrefs.GetInt("PlayerCoin", 0);
         int totalCoin = oldCoin + coinEarned;
@@ -232,10 +226,7 @@ public class SampleController : MonoBehaviour {
         Debug.Log($"Saved {coinEarned} coins. Total: {totalCoin}");
     }
 
-    public void SaveWeapon() {
-        // Implement weapon saving logic
-    }
-
+    // Random 1 item gift và gán UI
     public void RandomItemGift() {
         if (freeItem.itemGift.Length != 0) {
             int ind = Random.Range(0, freeItem.itemGift.Length);
@@ -244,54 +235,57 @@ public class SampleController : MonoBehaviour {
         }
     }
 
-    // Method to manually trigger gift for testing
+    // Test: Trigger gift cho player
     public void TriggerGiftForPlayer() {
         if (player != null) {
             HandleGiftActivated();
         }
     }
 
-    // Method to add coins to player from external sources
+    // Thêm coin cho player từ bên ngoài
     public void AddCoinsToPlayer(int amount) {
         if (player != null) {
             player.AddCoin(amount);
         }
     }
 
-    // Method to reset player to default state
+    // Reset trạng thái player về mặc định
     public void ResetPlayerState() {
         if (player != null) {
             player.SetDefault();
         }
     }
 
-    // Get player information
+    // Kiểm tra player còn sống không
     public bool IsPlayerCurrentlyAlive() {
         return IsPlayerAlive && (player != null && !player.IsPlayerDead());
     }
 
+    // Lấy số coin của player
     public int GetPlayerCoin() {
         return player != null ? player.GetCoin() : 0;
     }
 
+    // Kiểm tra player có gift không
     public bool DoesPlayerHaveGift() {
         return player != null ? player.HasGift() : false;
     }
 
-    // Force player death (for testing or special scenarios)
+    // Bắt buộc player chết
     public void ForcePlayerDeath() {
         if (IsPlayerAlive && player != null) {
             HandlePlayerDeath();
         }
     }
 
-    // Manual gift management
+    // Kích hoạt gift cho player
     public void ActivatePlayerGift() {
         if (player != null && IsPlayerAlive) {
             HandleGiftActivated();
         }
     }
 
+    // Hủy gift của player
     public void DeactivatePlayerGift() {
         if (player != null) {
             player.DeactivateGift();
@@ -300,10 +294,12 @@ public class SampleController : MonoBehaviour {
     #endregion
 
     #region Game State Queries
+    // Lấy trạng thái hiện tại của player
     public PlayerState GetCurrentPlayerState() {
         return player != null ? player.GetPlayerState() : PlayerState.Die;
     }
 
+    // Lấy vị trí hiện tại của player
     public Vector3 GetPlayerPosition() {
         return player != null ? player.transform.position : Vector3.zero;
     }

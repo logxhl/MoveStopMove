@@ -9,9 +9,16 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
     [Header("Attach Points")]
     public Transform hairParent;   // vị trí gắn hair
     public Transform shieldParent; // vị trí gắn shield
+    public Transform tailWingParent; // vị trí gắn tail & wing cho fullset
 
     private GameObject currentHair;
     private GameObject currentShield;
+
+    // Thêm variables cho fullset spawning
+    private GameObject currentFullSetHair;
+    private GameObject currentFullSetShield;
+    private GameObject currentFullSetTail;
+    private GameObject currentFullSetWing;
 
     [Header("------------Pant Settings------------")]
     public Renderer pantRenderer;
@@ -74,36 +81,75 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
         if (setFullRenderers.Length > 1 && setFullRenderers[1] != null && defaultInitialMaterial != null)
             setFullRenderers[1].material = defaultInitialMaterial;
 
-        // tắt toàn bộ fullset
-        for (int i = 0; i < fullSets.Count; i++) {
-            if (fullSets[i].hairFull != null) fullSets[i].hairFull.SetActive(false);
-            if (fullSets[i].shieldFull != null) fullSets[i].shieldFull.SetActive(false);
-            if (fullSets[i].tailFull != null) fullSets[i].tailFull.SetActive(false);
-            if (fullSets[i].wingFull != null) fullSets[i].wingFull.SetActive(false);
-        }
+        // Tắt toàn bộ fullset spawned items
+        ClearFullSetSpawnedItems();
     }
 
     public void ShowFullSet(int equippedSetFull) {
-        // Bật/tắt toàn bộ fullset
-        for (int i = 0; i < fullSets.Count; i++) {
-            bool active = (i == equippedSetFull);
-            if (fullSets[i].hairFull != null) fullSets[i].hairFull.SetActive(active);
-            if (fullSets[i].shieldFull != null) fullSets[i].shieldFull.SetActive(active);
-            if (fullSets[i].tailFull != null) fullSets[i].tailFull.SetActive(active);
-            if (fullSets[i].wingFull != null) fullSets[i].wingFull.SetActive(active);
-        }
+        // Clear các fullset spawned items cũ trước
+        ClearFullSetSpawnedItems();
 
-        // Gán material pant & initial
+        // Spawn fullset items nếu có
         if (equippedSetFull >= 0 && equippedSetFull < fullSets.Count) {
+            SpawnFullSetItems(equippedSetFull);
+
+            // Gán material pant & initial
             if (setFullRenderers.Length > 0 && setFullRenderers[0] != null)
                 setFullRenderers[0].material = fullSets[equippedSetFull].pantFull;
 
             if (setFullRenderers.Length > 1 && setFullRenderers[1] != null)
                 setFullRenderers[1].material = fullSets[equippedSetFull].initialFull;
         }
-        else { // không chọn fullset
+        else {
+            // không chọn fullset - reset material về default
             if (setFullRenderers.Length > 1 && setFullRenderers[1] != null)
                 setFullRenderers[1].material = defaultInitialMaterial;
+        }
+    }
+
+    private void SpawnFullSetItems(int setIndex) {
+        FullSetInfo setInfo = fullSets[setIndex];
+
+        // Spawn Hair
+        if (setInfo.hairFull != null && hairParent != null) {
+            currentFullSetHair = Instantiate(setInfo.hairFull, hairParent);
+        }
+
+        // Spawn Shield
+        if (setInfo.shieldFull != null && shieldParent != null) {
+            currentFullSetShield = Instantiate(setInfo.shieldFull, shieldParent);
+        }
+
+        // Spawn Tail
+        if (setInfo.tailFull != null && tailWingParent != null) {
+            currentFullSetTail = Instantiate(setInfo.tailFull, tailWingParent);
+        }
+
+        // Spawn Wing
+        if (setInfo.wingFull != null && tailWingParent != null) {
+            currentFullSetWing = Instantiate(setInfo.wingFull, tailWingParent);
+        }
+    }
+
+    private void ClearFullSetSpawnedItems() {
+        if (currentFullSetHair != null) {
+            Destroy(currentFullSetHair);
+            currentFullSetHair = null;
+        }
+
+        if (currentFullSetShield != null) {
+            Destroy(currentFullSetShield);
+            currentFullSetShield = null;
+        }
+
+        if (currentFullSetTail != null) {
+            Destroy(currentFullSetTail);
+            currentFullSetTail = null;
+        }
+
+        if (currentFullSetWing != null) {
+            Destroy(currentFullSetWing);
+            currentFullSetWing = null;
         }
     }
 
@@ -146,5 +192,4 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
             setFullRenderers[1].material = defaultInitialMaterial;
         }
     }
-
 }

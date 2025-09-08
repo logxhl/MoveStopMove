@@ -1306,10 +1306,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1159a4b554762bd4d8bf7eb8dc2b51bb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  shieldBtns:
+  list_shieldBtns:
   - {fileID: 1571645757}
   - {fileID: 782977724}
-  prices: 0400000004000000
+  arrint_prices: 0400000004000000
   textBuy: {fileID: 346652465}
   btnSelect: {fileID: 1014166983}
   btnBuy: {fileID: 1082408393}
@@ -2995,11 +2995,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bbba67b24206bdc4ea69193c28504e26, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  shopButtons:
+  list_shopButtons:
   - {fileID: 836556010}
   - {fileID: 2137840483}
   - {fileID: 1230932172}
-  prices: 030000000300000003000000
+  arrint_prices: 030000000300000003000000
   textBuy: {fileID: 1155915063}
   btnSelect: {fileID: 291093447}
   btnBuy: {fileID: 698913019}
@@ -5485,7 +5485,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &349487919
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5558,16 +5558,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4223981455045f543ba3b4dc9b6275f4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  hairBtns:
+  list_hairBtns:
   - {fileID: 1466974967}
   - {fileID: 597690340}
   - {fileID: 1704887168}
   buyButton: {fileID: 1766342418}
-  hairPrefabs:
+  list_hairPrefabs:
   - {fileID: 1608833466251448780, guid: e4e0a3be5f5e015488e8c7475a817cb6, type: 3}
   - {fileID: 7483704309715600541, guid: b21f994fd4d13204a966bf3585e43f5a, type: 3}
   - {fileID: 2365789616122116296, guid: 702fae2a6f6783b4e815f12f0584e87c, type: 3}
-  hairParent: {fileID: 4522758726784791871}
+  trans_hairParent: {fileID: 4522758726784791871}
 --- !u!1 &368183864
 GameObject:
   m_ObjectHideFlags: 0
@@ -7318,11 +7318,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dea0099f1d69a8b42a5ab20427b13725, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  shopButtons:
+  list_shopButtons:
   - {fileID: 1466974967}
   - {fileID: 597690340}
   - {fileID: 1704887168}
-  prices: 020000000200000002000000
+  arrint_prices: 020000000200000002000000
   textBuy: {fileID: 998847436}
   btnSelect: {fileID: 1766342416}
   btnBuy: {fileID: 666840147}
@@ -7447,10 +7447,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c9e0635095deb274b9eddd27c8b37b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  shopButtons:
+  list_shopButtons:
   - {fileID: 414237094}
   - {fileID: 855583751}
-  prices: 0f0000000f000000
+  arrint_prices: 0f0000000f000000
   textBuy: {fileID: 1603657545}
   btnSelect: {fileID: 305884762}
   btnBuy: {fileID: 1177662958}
@@ -7756,7 +7756,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &521213405
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7829,7 +7829,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4b0951d2ef589884397b6bca828392c5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  setFullBtns:
+  list_setFullBtns:
   - {fileID: 414237094}
   - {fileID: 855583751}
   buyButton: {fileID: 305884764}
@@ -9582,14 +9582,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1b8e33319626dd94c82e3878d73ee14c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  shieldBtns:
+  list_shieldBtns:
   - {fileID: 1571645757}
   - {fileID: 782977724}
   buyButton: {fileID: 1014166985}
-  shieldPrefabs:
+  list_shieldPrefabs:
   - {fileID: 7012916436866184099, guid: f44a11db65a2b844c8797a96b0ed0651, type: 3}
   - {fileID: 7690557294252746797, guid: 3e327c415dc4fde4f9cffdee1cfa9f1a, type: 3}
-  shieldParent: {fileID: 7589300605835512381}
+  trans_shieldParent: {fileID: 7589300605835512381}
 --- !u!1 &666840147
 GameObject:
   m_ObjectHideFlags: 0
@@ -18902,16 +18902,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c55ad8544ebafb548adde6d580c97895, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  pantBtns:
+  list_pantBtns:
   - {fileID: 836556010}
   - {fileID: 2137840483}
   - {fileID: 1230932172}
-  pantMaterials:
+  buyButton: {fileID: 291093449}
+  list_pantMaterials:
   - {fileID: 2100000, guid: d71e29b05a073204c8940e535d6974fa, type: 2}
   - {fileID: 2100000, guid: 1101891f85eb9584c91da7286ae7a679, type: 2}
   - {fileID: 2100000, guid: 7c9b0413fcfd48744a7da158af9fd4e3, type: 2}
   pantRenderer: {fileID: 2683340856486700566}
-  buyButton: {fileID: 291093449}
 --- !u!1 &1196377321
 GameObject:
   m_ObjectHideFlags: 0

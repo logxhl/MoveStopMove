@@ -4,32 +4,38 @@ using UnityEngine;
 using UnityEngine.UI;
 
 public class PriceManager : MonoBehaviour {
-    public List<Button> shopButtons;
-    public int[] prices;
-    public TextMeshProUGUI textBuy;
-    private int currentPrice = 0;
-    private int playerCoin;
-    public GameObject btnSelect;
-    public GameObject btnBuy;
-    public GameObject btnAds;
-    private int layerBtn;
-    private TextMeshProUGUI txtSelect;
+    // ==================== SHOP UI ELEMENTS ====================
+    [Header("------------Shop Buttons & Prices------------")]
+    public List<Button> list_shopButtons;          // Danh sách các nút item trong shop
+    public int[] arrint_prices;                      // Mảng giá tiền tương ứng với các item
+
+    [Header("------------UI Text Elements------------")]
+    public TextMeshProUGUI textBuy;           // Text hiển thị giá mua
+    private int currentPrice = 0;             // Giá tiền của item currently selected
+
+    [Header("------------Button References------------")]
+    public GameObject btnSelect;              // Nút Select/Equip
+    public GameObject btnBuy;                 // Nút Buy
+    public GameObject btnAds;                 // Nút xem quảng cáo để mua
+
+    // ==================== PRIVATE VARIABLES ====================
+    private int int_playerCoin;                   // Số coin của người chơi
+    private int int_layerBtn;                     // Index của nút currently selected
+    private TextMeshProUGUI txtSelect;        // Text component của nút Select
 
     private void Awake() {
         txtSelect = btnSelect.GetComponentInChildren<TextMeshProUGUI>();
     }
-
     private void Start() {
-        for (int i = 0; i < shopButtons.Count; i++) {
-            int price = prices[i];
+        for (int i = 0; i < list_shopButtons.Count; i++) {
+            int price = arrint_prices[i];
             int index = i;
-            shopButtons[i].onClick.AddListener(() => OnItemClick(index, price));
+            list_shopButtons[i].onClick.AddListener(() => OnItemClick(index, price));
         }
     }
-
     private void Update() {
         int indBtn = DataManager.Ins.GetSelectedHairBtn();
-        if (layerBtn == indBtn) {
+        if (int_layerBtn == indBtn) {
             txtSelect.text = "Equipped";
             btnSelect.GetComponent<Image>().color = new Color(255f / 255f, 255f / 255f, 255f / 255f);
         }
@@ -39,13 +45,22 @@ public class PriceManager : MonoBehaviour {
         }
     }
 
+    /// <summary>
+    /// Xử lý sự kiện khi người dùng click vào một item trong shop
+    /// </summary>
+    /// <param name="index">Index của item được click</param>
+    /// <param name="price">Giá tiền của item được click</param>
     private void OnItemClick(int index, int price) {
         currentPrice = price;
         textBuy.text = price.ToString();
-        layerBtn = index;
-        SetDefaulBtn(layerBtn);
+        int_layerBtn = index;
+        SetDefaulBtn(int_layerBtn);
     }
 
+    /// <summary>
+    /// Xử lý sự kiện khi người dùng click nút Buy
+    /// Kiểm tra đủ tiền và thực hiện giao dịch mua item
+    /// </summary>
     public void OnBuyBtnClick() {
         if (currentPrice <= 0) {
             Debug.Log("Chua chon item nao");
@@ -53,7 +68,7 @@ public class PriceManager : MonoBehaviour {
         }
 
         if (DataManager.Ins.SpendCoin(currentPrice)) {
-            DataManager.Ins.SetPurchased("hair", layerBtn);
+            DataManager.Ins.SetPurchased("hair", int_layerBtn);
             Debug.Log("Mua thành công! Xu còn lại: " + DataManager.Ins.GetCoin());
             btnBuy.SetActive(false);
             btnAds.SetActive(false);
@@ -64,6 +79,10 @@ public class PriceManager : MonoBehaviour {
         }
     }
 
+    /// <summary>
+    /// Thiết lập trạng thái mặc định của các nút dựa trên trạng thái mua hàng
+    /// </summary>
+    /// <param name="ind">Index của item cần kiểm tra</param>
     public void SetDefaulBtn(int ind) {
         bool isPurchased = DataManager.Ins.IsPurchased("hair", ind);
         if (isPurchased) {
@@ -78,9 +97,13 @@ public class PriceManager : MonoBehaviour {
         }
     }
 
+    /// <summary>
+    /// Xử lý sự kiện khi người dùng click nút Select/Equip
+    /// Thiết lập item được chọn làm item đang trang bị
+    /// </summary>
     public void ButtonSelect() {
         if (txtSelect.text == "SELECT") {
-            DataManager.Ins.SetSelectedHairBtn(layerBtn);
+            DataManager.Ins.SetSelectedHairBtn(int_layerBtn);
             txtSelect.text = "Equipped";
             btnSelect.GetComponent<Image>().color = new Color(255f / 255f, 255f / 255f, 255f / 255f);
         }

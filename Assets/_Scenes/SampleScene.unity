@@ -9467,8 +9467,8 @@ MonoBehaviour:
     shieldFull: {fileID: 4725379336671148526, guid: bfb387aa2d248b54a8551d6d2e3f2924, type: 3}
     tailFull: {fileID: 0}
     wingFull: {fileID: 8807581627780088433, guid: c4513a252f28df044ba466e4580294e3, type: 3}
-    pantFull: {fileID: 2100000, guid: eba17fc7b8239404b8919efe0386e1e5, type: 2}
-    initialFull: {fileID: 2100000, guid: 16747a73cf1c40b4097d2bfbc6fd706b, type: 2}
+    pantFull: {fileID: 2100000, guid: 16747a73cf1c40b4097d2bfbc6fd706b, type: 2}
+    initialFull: {fileID: 2100000, guid: eba17fc7b8239404b8919efe0386e1e5, type: 2}
   arr_setFullRenderers:
   - {fileID: 7991502201019490114}
   - {fileID: 1226836617529023009}

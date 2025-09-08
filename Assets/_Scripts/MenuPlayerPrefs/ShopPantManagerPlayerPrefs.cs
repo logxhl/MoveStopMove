@@ -1,21 +1,31 @@
-﻿using System;
-using System.Collections;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>
+/// ShopPantManagerPlayerPrefs - Quản lý shop quần (Pant Shop)
+/// Xử lý preview, mua và highlight quần.
+/// </summary>
 public class ShopPantManagerPlayerPrefs : MonoBehaviour {
-    public List<Button> pantBtns;
-    public List<Material> pantMaterials;
-    public Renderer pantRenderer;
-    public Button buyButton;
-    private int previewInd = -1;
+    // ==================== UI ELEMENTS ====================
+    [Header("------------UI Buttons------------")]
+    public List<Button> list_pantBtns;             // Danh sách nút quần trong shop
+    public Button buyButton;                  // Nút Buy để mua pant
+
+    // ==================== PANT MATERIALS ====================
+    [Header("------------Pant Materials------------")]
+    public List<Material> list_pantMaterials;      // Danh sách material của pant
+    public Renderer pantRenderer;             // Renderer để hiển thị pant
+
+    // ==================== PRIVATE VARIABLES ====================
+    private int previewInd = -1;              // Index của pant đang preview
 
     private void OnEnable() {
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
         previewInd = -1;
-        if (pantBtns.Count > 0) {
-            PreviewPant(0);
+
+        if (list_pantBtns.Count > 0) {
+            PreviewPant(0); // Preview item đầu tiên
         }
     }
 
@@ -24,50 +34,56 @@ public class ShopPantManagerPlayerPrefs : MonoBehaviour {
     }
 
     private void Start() {
-        for (int i = 0; i < pantBtns.Count; i++) {
+        for (int i = 0; i < list_pantBtns.Count; i++) {
             int ind = i;
-            pantBtns[i].onClick.AddListener(() => PreviewPant(ind));
+            list_pantBtns[i].onClick.AddListener(() => PreviewPant(ind));
         }
         buyButton.onClick.AddListener(BuyPant);
     }
 
+    /// <summary>
+    /// Mua và trang bị pant đang preview
+    /// </summary>
     private void BuyPant() {
         if (previewInd < 0) return;
 
-        // Mark as purchased using DataManager
         DataManager.Ins.SetPurchased("pant", previewInd);
+        DataManager.Ins.SetEquippedSetFull(-1);   // Clear set full
+        DataManager.Ins.SetEquippedPant(previewInd); // Equip pant
 
-        // Clear setfull when equipping single item
-        DataManager.Ins.SetEquippedSetFull(-1);
-
-        // Equip the pant
-        DataManager.Ins.SetEquippedPant(previewInd);
-
-        // Apply visual changes
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
-
         Debug.Log("Đã mua và trang bị pant: " + previewInd);
     }
 
+    /// <summary>
+    /// Hiển thị preview pant được chọn
+    /// </summary>
     private void PreviewPant(int ind) {
         PlayerVisualManagerPlayerPrefs.instance.ShowFullSet(-1);
         previewInd = ind;
+
         ShowPant(ind);
         HighlightPant(ind);
         Debug.Log("Preview pant: " + ind);
     }
 
+    /// <summary>
+    /// Hiển thị pant bằng cách đổi material
+    /// </summary>
     private void ShowPant(int ind) {
-        if (pantRenderer != null && ind >= 0 && ind < pantMaterials.Count) {
-            pantRenderer.material = pantMaterials[ind];
+        if (pantRenderer != null && ind >= 0 && ind < list_pantMaterials.Count) {
+            pantRenderer.material = list_pantMaterials[ind];
         }
     }
 
+    /// <summary>
+    /// Highlight nút pant đang chọn
+    /// </summary>
     private void HighlightPant(int ind) {
-        for (int i = 0; i < pantBtns.Count; i++) {
-            Outline outline = pantBtns[i].GetComponent<Outline>();
+        for (int i = 0; i < list_pantBtns.Count; i++) {
+            Outline outline = list_pantBtns[i].GetComponent<Outline>();
             if (outline == null) {
-                outline = pantBtns[i].gameObject.AddComponent<Outline>();
+                outline = list_pantBtns[i].gameObject.AddComponent<Outline>();
                 outline.effectColor = Color.yellow;
                 outline.effectDistance = new Vector2(5f, 5f);
             }

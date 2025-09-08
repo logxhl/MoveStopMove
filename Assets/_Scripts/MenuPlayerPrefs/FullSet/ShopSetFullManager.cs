@@ -2,55 +2,64 @@
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>
+/// ShopSetFullManager
+/// Manages preview, purchase, and equip of full set (hair, shield, tail, wing, pant, body).
+/// </summary>
 public class ShopSetFullManager : MonoBehaviour {
-    [Header("UI Setup")]
-    public List<Button> setFullBtns;
-    public Button buyButton;
+    [Header("------------UI Setup------------")]
+    public List<Button> list_setFullBtns; // Danh sách nút chọn fullset
+    public Button buyButton; // Nút mua fullset
 
-    [Header("Full Set Data")]
-    public List<FullSetInfo> fullSets;
+    [Header("------------Full Set Data------------")]
+    public List<FullSetInfo> fullSets; // Dữ liệu các fullset
 
-    [Header("Spawn Parents")]
-    public Transform hairParent;
-    public Transform shieldParent;
-    public Transform tailWingParent;
+    [Header("------------Spawn Parents------------")]
+    public Transform hairParent;   // Điểm gắn hair
+    public Transform shieldParent; // Điểm gắn shield
+    public Transform tailWingParent; // Điểm gắn tail + wing
 
-    [Header("Renderer Targets")]
-    public Renderer pantRenderer;   // quần
-    public Renderer bodyRenderer;   // body/initial
+    [Header("------------Renderer Targets------------")]
+    public Renderer pantRenderer;  // Renderer quần
+    public Renderer bodyRenderer;  // Renderer body
 
-    private int previewInd = -1;
+    private int previewInd = -1; // Index fullset đang preview
 
-    private GameObject currentHair;
-    private GameObject currentShield;
-    private GameObject currentTail;
-    private GameObject currentWing;
+    private GameObject currentHair;   // Prefab hair đang preview
+    private GameObject currentShield; // Prefab shield đang preview
+    private GameObject currentTail;   // Prefab tail đang preview
+    private GameObject currentWing;   // Prefab wing đang preview
 
     private void OnEnable() {
+        // Lưu trạng thái trước khi mở shop
         PlayerVisualManagerPlayerPrefs.instance.SaveCurrentState();
         PlayerVisualManagerPlayerPrefs.instance.HideAllSingleItems();
         PlayerVisualManagerPlayerPrefs.instance.ShowFullSet(-1);
 
         previewInd = -1;
-        if (setFullBtns.Count > 0) {
+        if (list_setFullBtns.Count > 0) {
             PreviewSetFull(0);
         }
     }
 
     private void OnDisable() {
-        // Khi tắt shop fullset → xoá toàn bộ prefab preview
+        // Khi tắt shop xoá toàn bộ preview
         ClearPreview();
     }
 
     private void Start() {
-        for (int i = 0; i < setFullBtns.Count; i++) {
+        // Gắn sự kiện click cho các nút setfull
+        for (int i = 0; i < list_setFullBtns.Count; i++) {
             int ind = i;
-            setFullBtns[i].onClick.AddListener(() => PreviewSetFull(ind));
+            list_setFullBtns[i].onClick.AddListener(() => PreviewSetFull(ind));
         }
 
         buyButton.onClick.AddListener(BuySetFull);
     }
 
+    /// <summary>
+    /// Preview một fullset theo index
+    /// </summary>
     private void PreviewSetFull(int ind) {
         previewInd = ind;
 
@@ -86,6 +95,9 @@ public class ShopSetFullManager : MonoBehaviour {
         Debug.Log("Preview setfull: " + ind);
     }
 
+    /// <summary>
+    /// Xoá toàn bộ prefab đang preview
+    /// </summary>
     private void ClearPreview() {
         if (currentHair) Destroy(currentHair);
         if (currentShield) Destroy(currentShield);
@@ -95,31 +107,37 @@ public class ShopSetFullManager : MonoBehaviour {
         currentHair = currentShield = currentTail = currentWing = null;
     }
 
+    /// <summary>
+    /// Mua fullset đang preview
+    /// </summary>
     private void BuySetFull() {
         if (previewInd < 0) return;
 
-        // Mark as purchased using DataManager
+        // Đánh dấu đã mua trong DataManager
         DataManager.Ins.SetPurchased("setfull", previewInd);
         Debug.Log("Đã mua setfull: " + previewInd);
 
-        // Equip the setfull
+        // Trang bị setfull
         DataManager.Ins.SetEquippedSetFull(previewInd);
 
-        // Clear single items when equipping fullset
+        // Clear item lẻ khi trang bị setfull
         DataManager.Ins.SetEquippedHair(-1);
         DataManager.Ins.SetEquippedPant(-1);
         DataManager.Ins.SetEquippedShield(-1);
 
-        // Apply visual changes
+        // Áp dụng thay đổi
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
     }
 
+    /// <summary>
+    /// Highlight nút fullset đang chọn
+    /// </summary>
     private void HighlightSetFull(int ind) {
-        for (int i = 0; i < setFullBtns.Count; i++) {
-            Outline outline = setFullBtns[i].GetComponent<Outline>();
+        for (int i = 0; i < list_setFullBtns.Count; i++) {
+            Outline outline = list_setFullBtns[i].GetComponent<Outline>();
 
             if (outline == null) {
-                outline = setFullBtns[i].gameObject.AddComponent<Outline>();
+                outline = list_setFullBtns[i].gameObject.AddComponent<Outline>();
                 outline.effectColor = Color.yellow;
                 outline.effectDistance = new Vector2(5f, 5f);
             }

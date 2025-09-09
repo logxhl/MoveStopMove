@@ -400,7 +400,7 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
                 meshRenderer.materials = mats;
                 meshProjectile.materials = matsOfBullet;
 
-                originalWeaponRotateState = listWeapon.weaponList[i].isRotate;
+                //originalWeaponRotateState = listWeapon.weaponList[i].isRotate;
 
                 // Set rotate state dựa trên gift status
                 if (isGift) {

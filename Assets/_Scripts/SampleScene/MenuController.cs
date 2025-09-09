@@ -32,7 +32,7 @@ public class MenuController : MonoBehaviour {
     // Update is called once per frame
     void Update() {
         if (textCoin != null) {
-            int_coin = PlayerPrefs.GetInt("PlayerCoin");
+            int_coin = DataManager.Ins.GetCoin();
             textCoin.text = int_coin.ToString();
         }
     }

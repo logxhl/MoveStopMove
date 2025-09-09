@@ -7,41 +7,43 @@ using UnityEngine;
 using UnityEngine.UI;
 
 public class ChooseWepon : MonoBehaviour {
-    public static ChooseWepon instance;
-    public WeaponTableObject weaponData;
-    public GameObject[] wps;
-    public int count;
-    public TextMeshProUGUI nameWeapon;
-    public TextMeshProUGUI unLock;
-    public TextMeshProUGUI damage;
-    public TextMeshProUGUI coin;
+    public static ChooseWepon instance; // Singleton
 
-    [Header("------------Weapon Holder(Right Hand)------------")]
-    public Transform weaponHolder;
-    private GameObject currentWeapon;
+    [Header("------------Weapon Data------------")]
+    public WeaponTableObject weaponData; // Data ScriptableObject chứa thông tin weapon
+    public GameObject[] wps;             // Danh sách weapon hiển thị trong UI
+    public int count;                    // Index weapon hiện tại
+    public TextMeshProUGUI nameWeapon;   // Text tên vũ khí
+    public TextMeshProUGUI unLock;       // Text yêu cầu unlock
+    public TextMeshProUGUI damage;       // Text damage
+    public TextMeshProUGUI coin;         // Text số coin
+
+    [Header("------------Weapon Holder (Right Hand)------------")]
+    public Transform weaponHolder;       // Holder chứa weapon hiện tại
+    private GameObject currentWeapon;    // Weapon đang được trang bị
 
     [Header("------------UI Buy Button------------")]
-    public Button btnBuyCoin;
-    public Image btnBuyCoinImg;
-    public TextMeshProUGUI textBuyCoin;
-    public Color equipColor = Color.yellow * 0.8f;
-    public Color buyColor = Color.green;
-    public Color ownedColor = Color.yellow;
-    public Image imgCoin;
+    public Button btnBuyCoin;            // Button mua weapon
+    public Image btnBuyCoinImg;          // Image của button
+    public TextMeshProUGUI textBuyCoin;  // Text trên button
+    public Color equipColor = Color.yellow * 0.8f; // Màu button khi đã equip
+    public Color buyColor = Color.green;           // Màu button khi mua
+    public Color ownedColor = Color.yellow;        // Màu button khi owned
+    public Image imgCoin;                // Icon coin
 
-    public GameObject panelItemSelect;
-    public GameObject[] btnSelect;
-    private bool isBought = false;
-    public int indexWp;
-    private int tempSelectedSkin = 0;
+    [Header("------------UI Item Select------------")]
+    public GameObject panelItemSelect;   // Panel chọn skin
+    public GameObject[] btnSelect;       // Danh sách nút chọn skin
+    private bool isBought = false;       // Đã mua weapon chưa
+    public int indexWp;                  // Index weapon trong list
+    private int tempSelectedSkin = 0;    // Skin tạm thời đang chọn
 
     [Header("------------Custom Color System------------")]
-    public GameObject customColorPanel;
-    public Transform colorButtonContainer;
-    public GameObject colorButtonPrefab;
-    public Button btnSelectCustom;
-    public Color[] availableColors = new Color[]
-    {
+    public GameObject customColorPanel;  // Panel custom màu
+    public Transform colorButtonContainer; // Container chứa button màu
+    public GameObject colorButtonPrefab; // Prefab button màu
+    public Button btnSelectCustom;       // Button xác nhận custom
+    public Color[] availableColors = new Color[] {
         Color.red * 0.7f, Color.green, Color.blue, Color.yellow * 0.8f, Color.cyan,
         Color.magenta, new Color(0.5f, 0f, 1f), new Color(0.5f, 0.5f, 0f), Color.black,
         Color.red, Color.green * 1.2f, new Color(0.3f, 0.3f, 1f), Color.yellow,
@@ -50,18 +52,22 @@ public class ChooseWepon : MonoBehaviour {
     };
 
     [Header("------------Material Selection------------")]
-    public Transform materialSelectionContainer;
-    public GameObject materialSelectionButtonPrefab;
+    public Transform materialSelectionContainer;     // Container chứa button chọn material
+    public GameObject materialSelectionButtonPrefab; // Prefab button chọn material
 
-    private List<Button> colorButtons = new List<Button>();
-    private List<Button> materialButtons = new List<Button>();
-    private int selectedMaterialIndex = 0;
-    private Color selectedCustomColor = Color.white;
-    private bool isCustomMode = false;
+    private List<Button> colorButtons = new List<Button>();   // Danh sách button màu
+    private List<Button> materialButtons = new List<Button>(); // Danh sách button material
+    private int selectedMaterialIndex = 0;            // Index material đang chọn
+    private Color selectedCustomColor = Color.white;  // Màu custom đang chọn
+    private bool isCustomMode = false;                // Có đang custom mode không
 
     [Header("------------UI References------------")]
-    public Button btnWeapon;
+    public Button btnWeapon;              // Nút chọn weapon chính
 
+    #region Unity Methods
+    /// <summary>
+    /// Khởi tạo instance + setup listener
+    /// </summary>
     private void Awake() {
         if (instance != null && instance != this) {
             Destroy(gameObject);
@@ -78,16 +84,22 @@ public class ChooseWepon : MonoBehaviour {
         }
     }
 
+    /// <summary>
+    /// Khởi tạo vũ khí sau khi DataManager đã load
+    /// </summary>
     private void Start() {
-        // Wait for DataManager to be ready
         if (DataManager.Ins == null || !DataManager.Ins.isLoaded) {
             StartCoroutine(WaitForDataManager());
             return;
         }
-
         InitializeWeapons();
     }
+    #endregion
 
+    #region Init Methods
+    /// <summary>
+    /// Chờ DataManager load xong
+    /// </summary>
     private IEnumerator WaitForDataManager() {
         while (DataManager.Ins == null || !DataManager.Ins.isLoaded) {
             yield return null;
@@ -95,6 +107,9 @@ public class ChooseWepon : MonoBehaviour {
         InitializeWeapons();
     }
 
+    /// <summary>
+    /// Khởi tạo danh sách weapon và setup UI
+    /// </summary>
     private void InitializeWeapons() {
         foreach (GameObject wp in wps)
             wp.SetActive(false);
@@ -102,7 +117,7 @@ public class ChooseWepon : MonoBehaviour {
         count = DataManager.Ins.GetEquippedWeapon();
         UpdateWeapon(count);
 
-        // Clean weapon cu trong holder
+        // Clear weapon cũ trong holder
         if (weaponHolder != null) {
             for (int i = weaponHolder.childCount - 1; i >= 0; i--) {
                 Destroy(weaponHolder.GetChild(i).gameObject);
@@ -117,7 +132,7 @@ public class ChooseWepon : MonoBehaviour {
             btnWeapon.onClick.AddListener(OnWeaponButtonClicked);
         }
 
-        // Gán listener cho các nút chọn skin
+        // Gán listener cho nút chọn skin
         for (int i = 0; i < btnSelect.Length; i++) {
             int index = i;
             btnSelect[index].GetComponent<Button>().onClick.RemoveAllListeners();
@@ -137,6 +152,7 @@ public class ChooseWepon : MonoBehaviour {
             customColorPanel.SetActive(false);
         }
     }
+    #endregion
 
     private void OnWeaponButtonClicked() {
         if (DataManager.Ins == null || !DataManager.Ins.isLoaded) return;

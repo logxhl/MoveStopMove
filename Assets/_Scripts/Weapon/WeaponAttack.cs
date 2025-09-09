@@ -3,32 +3,37 @@ using TMPro;
 using UnityEngine;
 
 public class WeaponAttack : MonoBehaviour {
-    public WeaponData currentWeapon;
-    public GameObject weaponHandVisual;
-    public Transform handHoldWeaponTransform;
+    // ============ WEAPON REFERENCES ============
+    public WeaponData currentWeapon;                   // Dữ liệu vũ khí hiện tại
+    public GameObject weaponHandVisual;                // Visual vũ khí trên tay
+    public Transform handHoldWeaponTransform;          // Transform giữ vũ khí
 
+    // ============ ATTACK SETTINGS ============
     [Header("Attack Settings")]
-    public float maxAttackCooldown = 5f;
-    private float attackCooldown = 0f;
-    public float attackRadius = 7f;
+    public float maxAttackCooldown = 5f;               // Thời gian chờ tấn công tối đa
+    private float attackCooldown = 0f;                 // Bộ đếm thời gian chờ tấn công
+    public float attackRadius = 7f;                    // Bán kính tấn công
 
+    // ============ REFERENCES ============
     [Header("References")]
-    public LayerMask targetLayer;
-    public AnimationController animationController;
-    public Transform weaponInstantiateTransform;
-    public Transform playerTransform;
-    public Transform throwOrigin;
+    public LayerMask targetLayer;                      // Layer mục tiêu có thể tấn công
+    public AnimationController animationController;    // Controller animation
+    public Transform weaponInstantiateTransform;       // Transform để instantiate vũ khí
+    public Transform playerTransform;                  // Transform của player
+    public Transform throwOrigin;                      // Điểm xuất phát projectile
 
-    private Vector3 defaultLocalPos;
-    private EnemyHighLight lastTargetHighLight;
+    // ============ PRIVATE VARIABLES ============
+    private Vector3 defaultLocalPos;                   // Vị trí local mặc định của throwOrigin
+    private EnemyHighLight lastTargetHighLight;        // Highlight của mục tiêu cuối cùng
 
-    private bool canAttack = false;
-    private bool isDead = false;
+    private bool canAttack = false;                    // Có thể tấn công không
+    private bool isDead = false;                       // Trạng thái chết
 
-    // Skills
-    private bool specialDoubleThrow = false;
-    private bool specialTripleSpread = false;
+    // ============ SKILLS ============
+    private bool specialDoubleThrow = false;           // Skill ném đôi
+    private bool specialTripleSpread = false;          // Skill ném ba
 
+    // Khởi tạo - reset trạng thái và lấy references
     private void Awake() {
         specialDoubleThrow = false;
         specialTripleSpread = false;
@@ -48,11 +53,12 @@ public class WeaponAttack : MonoBehaviour {
         }
     }
 
+    // Update - xử lý logic tấn công
     private void Update() {
         if (!isDead && canAttack && attackCooldown <= 0f) {
             Collider[] hits = Physics.OverlapSphere(transform.position, attackRadius, targetLayer);
             if (hits.Length > 0) {
-                // tìm enemy gần nhất
+                // Tìm enemy gần nhất
                 Collider nearest = null;
                 float minDist = Mathf.Infinity;
                 foreach (Collider hit in hits) {
@@ -70,11 +76,11 @@ public class WeaponAttack : MonoBehaviour {
                 if (nearest != null) {
                     bool isPlayerAttacking = playerTransform.CompareTag(Params.PlayerTag) && nearest.CompareTag(Params.BotTag);
 
-                    // tắt highlight cũ
+                    // Tắt highlight cũ
                     if (lastTargetHighLight != null && lastTargetHighLight.gameObject != nearest.gameObject) {
                         lastTargetHighLight.ShowCircle(false);
                     }
-                    // bật highlight mới
+                    // Bật highlight mới
                     EnemyHighLight targetHighLight = nearest.GetComponent<EnemyHighLight>();
                     if (targetHighLight != null) {
                         targetHighLight.ShowCircle(isPlayerAttacking);
@@ -94,7 +100,7 @@ public class WeaponAttack : MonoBehaviour {
                 }
             }
             else {
-                // không có enemy -> tắt highlight
+                // Không có enemy -> tắt highlight
                 if (lastTargetHighLight != null) {
                     lastTargetHighLight.ShowCircle(false);
                     lastTargetHighLight = null;
@@ -109,14 +115,17 @@ public class WeaponAttack : MonoBehaviour {
         }
     }
 
+    // Kích hoạt skill ném đôi
     public void EnableDoubleThrow(bool active) {
         specialDoubleThrow = active;
     }
 
+    // Kích hoạt skill ném ba
     public void EnableTripleSpread(bool active) {
         specialTripleSpread = active;
     }
 
+    // Thiết lập trạng thái chết
     public void SetDead(bool dead) {
         isDead = dead;
         if (dead) {
@@ -128,10 +137,12 @@ public class WeaponAttack : MonoBehaviour {
         }
     }
 
+    // Thiết lập có thể tấn công hay không
     public void SetCanAttack(bool can) {
         canAttack = can;
     }
 
+    // Bắn projectile về phía mục tiêu
     public void FireProjectile(Collider collider) {
         if (collider == null) return;
 
@@ -160,6 +171,7 @@ public class WeaponAttack : MonoBehaviour {
         StartCoroutine(ShowWeaponInHandAfterDelay(1f));
     }
 
+    // Hiển thị vũ khí trên tay sau delay
     private IEnumerator ShowWeaponInHandAfterDelay(float delay) {
         yield return new WaitForSeconds(delay);
         if (weaponHandVisual != null) {
@@ -167,6 +179,7 @@ public class WeaponAttack : MonoBehaviour {
         }
     }
 
+    // Ném một projectile
     private void ThrowOneProjectile(Vector3 dir, Vector3 offset) {
         var projectile = Instantiate(
             currentWeapon.modelPrefab.GetComponent<WeaponProjectile>(),
@@ -178,6 +191,7 @@ public class WeaponAttack : MonoBehaviour {
         projectile.Launch(dir, targetLayer, currentWeapon, playerTransform.gameObject);
     }
 
+    // Bắn ba projectile spread
     private void FireTripleSpread(Vector3 dir) {
         float spreadAngle = 15f;
         ThrowOneProjectile(dir, Vector3.zero);
@@ -191,6 +205,7 @@ public class WeaponAttack : MonoBehaviour {
         SFXManager.Instance.PlayAttack();
     }
 
+    // Ném projectile thứ hai sau delay (double throw)
     private IEnumerator ThrowSecondProjectileAfterDelay(Vector3 dir, float delay) {
         yield return new WaitForSeconds(delay);
         Vector3 offset = new Vector3(0.3f, 0, 0);
@@ -198,12 +213,14 @@ public class WeaponAttack : MonoBehaviour {
         SFXManager.Instance.PlayAttack();
     }
 
+    // Vẽ gizmos để debug attack radius
     private void OnDrawGizmosSelected() {
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(transform.position, attackRadius);
     }
 
-    // Getters / Setters
+    // ============ GETTERS / SETTERS ============
+
     public float GetAttackCooldown() => attackCooldown;
     public float GetAttackRadius() => attackRadius;
     public void SetAttackRadius(float radius) => attackRadius = radius;

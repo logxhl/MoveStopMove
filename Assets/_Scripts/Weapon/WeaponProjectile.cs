@@ -4,38 +4,48 @@ using System.Collections.Generic;
 using UnityEngine;
 
 public class WeaponProjectile : MonoBehaviour {
-    private WeaponData weaponData;
-    private LayerMask targetLayer;
+    // ============ WEAPON DATA & TARGETING ============
+    private WeaponData weaponData;                      // Dữ liệu vũ khí
+    private LayerMask targetLayer;                      // Layer mục tiêu có thể tấn công
 
-    public float maxLifeTime = 0.6f;
-    private Vector3 direction;
-    private float timer;
-    public float rotateSpeed;
+    // ============ PROJECTILE SETTINGS ============
+    [Header("-------------Projectile Settings-------------")]
+    public float maxLifeTime = 0.6f;                    // Thời gian tồn tại tối đa
+    private Vector3 direction;                          // Hướng bay của projectile
+    private float timer;                                // Bộ đếm thời gian
+    public float rotateSpeed;                           // Tốc độ xoay (nếu có)
 
-    private Rigidbody _rigidbody;
-    private GameObject owner;
-    public bool checkRotate;
+    // ============ PHYSICS & OWNER REFERENCES ============
+    private Rigidbody _rigidbody;                       // Rigidbody component
+    private GameObject owner;                           // Người sở hữu projectile
+    public bool checkRotate;                            // Có xoay projectile hay không
 
-    // Thêm các biến để xử lý ignore collision
-    private Collider shooterCollider;
-    private Collider projectileCollider;
-    public float ignoreCollisionTime = 0.5f; // Thời gian ignore collision
+    // ============ COLLISION SETTINGS ============
+    private Collider shooterCollider;                   // Collider của người bắn
+    private Collider projectileCollider;                // Collider của projectile
+    public float ignoreCollisionTime = 0.5f;            // Thời gian ignore collision với shooter
 
+    // ============ GIFT SCALING SETTINGS ============
     [Header("------------Gift Scaling Settings------------")]
-    public float scaleUpDuration = 0.3f;
-    private Vector3 originalScale;
-    private Vector3 normalScale = new Vector3(20, 20, 20);      // Scale bình thường
-    private Vector3 giftScale = new Vector3(100, 100, 100);        // Scale khi có gift
+    public float scaleUpDuration = 0.3f;                // Thời gian scale up
+    private Vector3 normalScale = new Vector3(20, 20, 20);  // Scale bình thường
+    private Vector3 giftScale = new Vector3(100, 100, 100); // Scale khi có gift
 
-    private Coroutine scaleCoroutine;
+    private Coroutine scaleCoroutine;                   // Coroutine scaling
+    private bool hasGift;                               // Có gift active không
+    private HashSet<GameObject> hitTargets = new HashSet<GameObject>(); // Danh sách target đã trúng
 
-    private bool hasGift;
-    private HashSet<GameObject> hitTargets = new HashSet<GameObject>();
+    /// <summary>
+    /// Khởi tạo - lấy các component cần thiết
+    /// </summary>
     private void Awake() {
         _rigidbody = GetComponent<Rigidbody>();
         projectileCollider = GetComponent<Collider>();
     }
 
+    /// <summary>
+    /// Bắn projectile với hướng, layer mục tiêu, dữ liệu vũ khí và owner
+    /// </summary>
     public void Launch(Vector3 direction, LayerMask targetLayer, WeaponData weaponData, GameObject owner) {
         this.direction = direction.normalized;
         this.targetLayer = targetLayer;
@@ -46,6 +56,7 @@ public class WeaponProjectile : MonoBehaviour {
         // Thiết lập ignore collision với người bắn
         SetupIgnoreCollision();
 
+        // Thiết lập rotation ban đầu
         if (!checkRotate && this.direction != Vector3.zero) {
             transform.rotation = Quaternion.LookRotation(this.direction);
         }
@@ -55,55 +66,17 @@ public class WeaponProjectile : MonoBehaviour {
         }
         gameObject.SetActive(true);
 
+        // Kiểm tra trạng thái gift của owner
         IGiftReceiver giftReceiver = owner.GetComponent<IGiftReceiver>();
         hasGift = giftReceiver != null && giftReceiver.HasGift();
-        // Kiểm tra xem owner có đang trong trạng thái Gift không
+
+        // Áp dụng hiệu ứng gift nếu có
         CheckAndApplyGiftEffect();
     }
-    private void CheckAndApplyGiftEffect() {
-        // Kiểm tra owner có implement IGiftReceiver không
-        IGiftReceiver giftReceiver = owner.GetComponent<IGiftReceiver>();
 
-        if (giftReceiver != null && giftReceiver.HasGift()) {
-            // Scale từ bình thường lên Gift size
-            StartSmoothScaling(normalScale, giftScale);
-            Debug.Log($"{owner.name} has Gift! Projectile scaling up!");
-        }
-        else {
-            // Scale bình thường
-            transform.localScale = normalScale;
-        }
-    }
-    private void StartSmoothScaling(Vector3 fromScale, Vector3 toScale) {
-        // Stop coroutine cũ nếu có
-        if (scaleCoroutine != null) {
-            StopCoroutine(scaleCoroutine);
-        }
-
-        // Set scale ban đầu
-        transform.localScale = fromScale;
-
-        // Start scaling
-        scaleCoroutine = StartCoroutine(SmoothScaleCoroutine(fromScale, toScale));
-    }
-    private IEnumerator SmoothScaleCoroutine(Vector3 fromScale, Vector3 toScale) {
-        float elapsed = 0f;
-
-        while (elapsed < scaleUpDuration) {
-            elapsed += Time.deltaTime;
-            float t = elapsed / scaleUpDuration;
-            float smoothT = Mathf.SmoothStep(0f, 1f, t);
-
-            transform.localScale = Vector3.Lerp(fromScale, toScale, smoothT);
-
-            yield return null;
-        }
-
-        // Đảm bảo scale chính xác
-        transform.localScale = toScale;
-        scaleCoroutine = null;
-    }
-
+    /// <summary>
+    /// Thiết lập ignore collision tạm thời với shooter
+    /// </summary>
     private void SetupIgnoreCollision() {
         if (owner != null && projectileCollider != null) {
             // Lấy collider của người bắn
@@ -122,24 +95,84 @@ public class WeaponProjectile : MonoBehaviour {
         }
     }
 
+    /// <summary>
+    /// Kích hoạt lại collision sau delay
+    /// </summary>
     private IEnumerator EnableCollisionAfterDelay() {
         yield return new WaitForSeconds(ignoreCollisionTime);
 
         // Kiểm tra lại để đảm bảo các object vẫn tồn tại
         if (shooterCollider != null && projectileCollider != null && gameObject.activeInHierarchy) {
             Physics.IgnoreCollision(projectileCollider, shooterCollider, false);
-            //Debug.Log($"✅ Projectile can now collide with shooter: {owner.name}");
         }
     }
 
+    /// <summary>
+    /// Kiểm tra và áp dụng hiệu ứng gift nếu owner có gift
+    /// </summary>
+    private void CheckAndApplyGiftEffect() {
+        // Kiểm tra owner có implement IGiftReceiver không
+        IGiftReceiver giftReceiver = owner.GetComponent<IGiftReceiver>();
+
+        if (giftReceiver != null && giftReceiver.HasGift()) {
+            // Scale từ bình thường lên Gift size
+            StartSmoothScaling(normalScale, giftScale);
+            Debug.Log($"{owner.name} has Gift! Projectile scaling up!");
+        }
+        else {
+            // Scale bình thường
+            transform.localScale = normalScale;
+        }
+    }
+
+    /// <summary>
+    /// Bắt đầu smooth scaling từ scale hiện tại đến scale mới
+    /// </summary>
+    private void StartSmoothScaling(Vector3 fromScale, Vector3 toScale) {
+        // Stop coroutine cũ nếu có
+        if (scaleCoroutine != null) {
+            StopCoroutine(scaleCoroutine);
+        }
+
+        // Set scale ban đầu
+        transform.localScale = fromScale;
+
+        // Start scaling
+        scaleCoroutine = StartCoroutine(SmoothScaleCoroutine(fromScale, toScale));
+    }
+
+    /// <summary>
+    /// Coroutine thực hiện smooth scaling
+    /// </summary>
+    private IEnumerator SmoothScaleCoroutine(Vector3 fromScale, Vector3 toScale) {
+        float elapsed = 0f;
+
+        while (elapsed < scaleUpDuration) {
+            elapsed += Time.deltaTime;
+            float t = elapsed / scaleUpDuration;
+            float smoothT = Mathf.SmoothStep(0f, 1f, t);
+
+            transform.localScale = Vector3.Lerp(fromScale, toScale, smoothT);
+
+            yield return null;
+        }
+
+        // Đảm bảo scale chính xác
+        transform.localScale = toScale;
+        scaleCoroutine = null;
+    }
+
+    /// <summary>
+    /// Update - xử lý thời gian tồn tại và rotation
+    /// </summary>
     void Update() {
         timer += Time.deltaTime;
         if (timer >= maxLifeTime) {
             Deactivate();
         }
 
+        // Xử lý rotation
         if (checkRotate) {
-            //transform.rotation = Quaternion.Euler(90f, 0f, 0f);
             transform.Rotate(0, 0, rotateSpeed * Time.deltaTime);
         }
         else {
@@ -148,54 +181,81 @@ public class WeaponProjectile : MonoBehaviour {
         }
     }
 
+    /// <summary>
+    /// FixedUpdate - di chuyển projectile
+    /// </summary>
     private void FixedUpdate() {
         _rigidbody.velocity = direction * weaponData.speed;
     }
 
+    /// <summary>
+    /// Xử lý khi trigger với collider khác
+    /// </summary>
     private void OnTriggerEnter(Collider other) {
         // Kiểm tra xem có phải target layer không
         if (((1 << other.gameObject.layer) & targetLayer) != 0) {
-            //Neu da trung target nay roi thi bo qua
+            // Nếu đã trúng target này rồi thì bỏ qua (cho gift)
             if (hitTargets.Contains(other.gameObject)) return;
             hitTargets.Add(other.gameObject);
 
+            // Xử lý theo tag của target
             if (other.CompareTag(Params.PlayerTag)) {
-                EnemyAI actor = owner.GetComponent<EnemyAI>();
-                SampleController.instance.spawnEnemy.canSpawn = false;
-                actor.AddCoin(5);
-                SFXManager.Instance.DeadSFX();
+                HandlePlayerHit(other);
             }
             else if (other.CompareTag(Params.BotTag)) {
-                // Lấy AI của mục tiêu bị bắn
-                EnemyAI targetEnemy = other.GetComponent<EnemyAI>();
-
-                // Lấy thông tin chủ bắn
-                PlayerController playerShooter = owner.GetComponent<PlayerController>();
-                EnemyAI enemyShooter = owner.GetComponent<EnemyAI>();
-
-                if (targetEnemy != null) {
-                    // Giết mục tiêu
-                    targetEnemy.Die();
-
-                    // Nếu chủ bắn là Player
-                    if (playerShooter != null) {
-                        playerShooter.AddCoin(5);
-                        Debug.Log($"Player coin: {playerShooter.GetCoin()}");
-                    }
-                    // Nếu chủ bắn là Enemy
-                    else if (enemyShooter != null) {
-                        enemyShooter.AddCoin(5);
-                        Debug.Log($"Enemy coin: {enemyShooter.GetCoin()}");
-                    }
-
-                    SFXManager.Instance.DeadSFX();
-                }
+                HandleEnemyHit(other);
             }
+
+            // Deactivate nếu không có gift (projectile thường)
             if (!hasGift) {
                 Deactivate();
             }
         }
     }
+
+    /// <summary>
+    /// Xử lý khi trúng player
+    /// </summary>
+    private void HandlePlayerHit(Collider other) {
+        EnemyAI actor = owner.GetComponent<EnemyAI>();
+        SampleController.instance.spawnEnemy.canSpawn = false;
+        actor.AddCoin(5);
+        SFXManager.Instance.DeadSFX();
+    }
+
+    /// <summary>
+    /// Xử lý khi trúng enemy
+    /// </summary>
+    private void HandleEnemyHit(Collider other) {
+        // Lấy AI của mục tiêu bị bắn
+        EnemyAI targetEnemy = other.GetComponent<EnemyAI>();
+
+        // Lấy thông tin chủ bắn
+        PlayerController playerShooter = owner.GetComponent<PlayerController>();
+        EnemyAI enemyShooter = owner.GetComponent<EnemyAI>();
+
+        if (targetEnemy != null) {
+            // Giết mục tiêu
+            targetEnemy.Die();
+
+            // Nếu chủ bắn là Player
+            if (playerShooter != null) {
+                playerShooter.AddCoin(5);
+                Debug.Log($"Player coin: {playerShooter.GetCoin()}");
+            }
+            // Nếu chủ bắn là Enemy
+            else if (enemyShooter != null) {
+                enemyShooter.AddCoin(5);
+                Debug.Log($"Enemy coin: {enemyShooter.GetCoin()}");
+            }
+
+            SFXManager.Instance.DeadSFX();
+        }
+    }
+
+    /// <summary>
+    /// Deactivate projectile và reset trạng thái
+    /// </summary>
     void Deactivate() {
         // Reset ignore collision trước khi deactivate
         if (shooterCollider != null && projectileCollider != null) {
@@ -205,8 +265,15 @@ public class WeaponProjectile : MonoBehaviour {
         // Stop tất cả coroutines
         StopAllCoroutines();
 
+        // Reset danh sách target đã trúng
+        hitTargets.Clear();
+
         gameObject.SetActive(false);
     }
+
+    /// <summary>
+    /// Đảm bảo reset collision khi object bị disable
+    /// </summary>
     private void OnDisable() {
         // Đảm bảo reset collision khi object bị disable
         if (shooterCollider != null && projectileCollider != null) {

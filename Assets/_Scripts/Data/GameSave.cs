@@ -49,6 +49,12 @@ public class GameSave {
     public bool isNoAds;
     public string heartTime;
 
+    [Space]
+    public int equippedWeapon;
+    public List<int> ownedWeapons = new List<int>();
+    public List<int> weaponMaterials = new List<int>();
+    public List<bool> weaponCustomModes = new List<bool>();
+    public List<string> weaponCustomColors = new List<string>();
     public GameSave() {
         // Legacy initialization
         idPant = "";
@@ -71,6 +77,13 @@ public class GameSave {
         selectedHairBtn = -1;
         selectedShieldBtn = -1;
         selectedSetFullBtn = -1;
+
+        // Weapon system initialization
+        equippedWeapon = 0; // default weapon
+        ownedWeapons = new List<int> { 0 }; // player owns weapon 0 by default
+        weaponMaterials = new List<int>();
+        weaponCustomModes = new List<bool>();
+        weaponCustomColors = new List<string>();
 
         isNew = true;
         level = 0;

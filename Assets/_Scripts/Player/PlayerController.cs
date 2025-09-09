@@ -277,7 +277,7 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
     }
     #endregion
 
-    #region Existing Methods (kept as they are)
+    #region Weapon Management - Updated with DataManager
     /// <summary>
     /// Kiểm tra vật cản xung quanh và làm trong suốt vật cản gần player
     /// </summary>
@@ -321,10 +321,17 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
     }
 
     /// <summary>
-    /// Lưu trạng thái xoay vũ khí gốc từ player prefs
+    /// Lưu trạng thái xoay vũ khí gốc từ DataManager
     /// </summary>
     private void SaveOriginalWeaponRotateState() {
-        int indexWp = PlayerPrefs.GetInt("LoadWeapon", 0);
+        // Kiểm tra DataManager có sẵn sàng không
+        if (DataManager.Ins == null || !DataManager.Ins.isLoaded) {
+            // Fallback về weapon 0 nếu DataManager chưa sẵn sàng
+            originalWeaponRotateState = false;
+            return;
+        }
+
+        int indexWp = DataManager.Ins.GetEquippedWeapon();
 
         for (int i = 0; i < listWeapon.weaponList.Length; i++) {
             if (indexWp == listWeapon.weaponList[i].index) {
@@ -335,11 +342,16 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
     }
 
     /// <summary>
-    /// Thay đổi vũ khí dựa trên player prefs và custom settings
+    /// Thay đổi vũ khí dựa trên DataManager và custom settings
     /// </summary>
     private void ChangeWeapon() {
-        int indexWp = PlayerPrefs.GetInt("LoadWeapon", 0);
-        int indMaterial = PlayerPrefs.GetInt("MaterialOfWp" + indexWp, 0);
+        // Kiểm tra DataManager có sẵn sàng không
+        if (DataManager.Ins == null || !DataManager.Ins.isLoaded) {
+            return; // Thoát sớm nếu DataManager chưa sẵn sàng
+        }
+
+        int indexWp = DataManager.Ins.GetEquippedWeapon();
+        int indMaterial = DataManager.Ins.GetWeaponMaterial(indexWp);
 
         if (indexWp < 0 || indexWp >= weaponData.listMaterials.Length) {
             Debug.LogError($"indexWp={indexWp} vượt quá giới hạn weaponData.listMaterials.Length={weaponData.listMaterials.Length}");
@@ -354,20 +366,28 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
         MeshRenderer meshRenderer = currentWeapon.GetComponent<MeshRenderer>();
         MeshRenderer meshProjectile = projectile.GetComponent<MeshRenderer>();
 
+        if (meshRenderer == null || meshProjectile == null) {
+            Debug.LogError("Không tìm thấy MeshRenderer trên weapon hoặc projectile!");
+            return;
+        }
+
         Material[] mats = meshRenderer.materials;
         Material[] matsOfBullet = meshProjectile.sharedMaterials;
 
         for (int i = 0; i < listWeapon.weaponList.Length; i++) {
             if (indexWp == listWeapon.weaponList[i].index) {
+                // Thay đổi mesh
                 currentWeapon.GetComponent<MeshFilter>().mesh = listWeapon.weaponList[i].meshWepon;
                 projectile.GetComponent<MeshFilter>().mesh = listWeapon.weaponList[i].meshWepon;
 
-                bool isCustomMode = PlayerPrefs.GetInt("IsCustomMode_" + indexWp, 0) == 1;
+                // Kiểm tra xem có phải custom mode không
+                bool isCustomMode = DataManager.Ins.GetWeaponCustomMode(indexWp);
 
                 if (isCustomMode) {
                     ApplyCustomColorToPlayerWeapon(indexWp, mats, matsOfBullet);
                 }
                 else {
+                    // Áp dụng material bình thường
                     Material[] srcMats = weaponData.listMaterials[indexWp].materialOfHammer[indMaterial].materials;
                     int matCount = Mathf.Min(mats.Length, matsOfBullet.Length, srcMats.Length);
 
@@ -382,18 +402,21 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
 
                 originalWeaponRotateState = listWeapon.weaponList[i].isRotate;
 
+                // Set rotate state dựa trên gift status
                 if (isGift) {
                     projectile.checkRotate = false;
                 }
                 else {
                     projectile.checkRotate = originalWeaponRotateState;
                 }
+
+                break;
             }
         }
     }
 
     /// <summary>
-    /// Áp dụng màu custom cho vũ khí từ player prefs
+    /// Áp dụng màu custom cho vũ khí từ DataManager
     /// </summary>
     private void ApplyCustomColorToPlayerWeapon(int weaponIndex, Material[] weaponMats, Material[] projectileMats) {
         if (weaponMats == null || projectileMats == null) {
@@ -401,6 +424,12 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
             return;
         }
 
+        if (DataManager.Ins == null || !DataManager.Ins.isLoaded) {
+            Debug.LogError("DataManager không sẵn sàng!");
+            return;
+        }
+
+        // Lấy default materials làm base
         Material[] defaultMats = null;
         if (weaponIndex < weaponData.listMaterials.Length &&
             weaponData.listMaterials[weaponIndex].materialOfHammer.Length > 0) {
@@ -412,37 +441,33 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
             return;
         }
 
+        // Áp dụng default materials trước
         int matCount = Mathf.Min(weaponMats.Length, projectileMats.Length, defaultMats.Length);
         for (int j = 0; j < matCount; j++) {
             if (defaultMats[j] != null) {
-                weaponMats[j] = defaultMats[j];
-                projectileMats[j] = defaultMats[j];
+                weaponMats[j] = new Material(defaultMats[j]);
+                projectileMats[j] = new Material(defaultMats[j]);
             }
         }
 
+        // Áp dụng custom colors
         bool hasCustomColors = false;
-
         for (int i = 0; i < weaponMats.Length; i++) {
-            string colorKey = "CustomColor_" + weaponIndex + "_" + i;
-            string colorHtml = PlayerPrefs.GetString(colorKey, "");
+            Color customColor;
+            if (DataManager.Ins.LoadWeaponCustomColor(weaponIndex, i, out customColor)) {
+                if (weaponMats[i] != null) {
+                    weaponMats[i].color = customColor;
+                    hasCustomColors = true;
+                }
 
-            if (!string.IsNullOrEmpty(colorHtml)) {
-                Color customColor;
-                if (ColorUtility.TryParseHtmlString("#" + colorHtml, out customColor)) {
-                    if (weaponMats[i] != null) {
-                        Material newWeaponMat = new Material(weaponMats[i]);
-                        newWeaponMat.color = customColor;
-                        weaponMats[i] = newWeaponMat;
-                        hasCustomColors = true;
-                    }
-
-                    if (i < projectileMats.Length && projectileMats[i] != null) {
-                        Material newProjectileMat = new Material(projectileMats[i]);
-                        newProjectileMat.color = customColor;
-                        projectileMats[i] = newProjectileMat;
-                    }
+                if (i < projectileMats.Length && projectileMats[i] != null) {
+                    projectileMats[i].color = customColor;
                 }
             }
+        }
+
+        if (!hasCustomColors) {
+            Debug.Log("Không tìm thấy custom colors cho weapon " + weaponIndex);
         }
     }
     #endregion

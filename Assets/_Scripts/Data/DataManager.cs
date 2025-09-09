@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class DataManager : MonoBehaviour {
@@ -233,6 +234,102 @@ public class DataManager : MonoBehaviour {
             SaveGame();
             return true;
         }
+        return false;
+    }
+
+    // Weapon System Methods
+    public int GetEquippedWeapon() {
+        return gameSave.equippedWeapon;
+    }
+
+    public void SetEquippedWeapon(int weaponIndex) {
+        gameSave.equippedWeapon = weaponIndex;
+        SaveGame();
+    }
+
+    public bool IsWeaponOwned(int weaponIndex) {
+        return gameSave.ownedWeapons.Contains(weaponIndex);
+    }
+
+    public void AddOwnedWeapon(int weaponIndex) {
+        if (!gameSave.ownedWeapons.Contains(weaponIndex)) {
+            gameSave.ownedWeapons.Add(weaponIndex);
+            SaveGame();
+        }
+    }
+
+    public List<int> GetOwnedWeapons() {
+        return new List<int>(gameSave.ownedWeapons);
+    }
+
+    public int GetWeaponMaterial(int weaponIndex) {
+        // Ensure lists are long enough
+        while (gameSave.weaponMaterials.Count <= weaponIndex) {
+            gameSave.weaponMaterials.Add(0);
+        }
+        return gameSave.weaponMaterials[weaponIndex];
+    }
+
+    public void SetWeaponMaterial(int weaponIndex, int materialIndex) {
+        // Ensure lists are long enough
+        while (gameSave.weaponMaterials.Count <= weaponIndex) {
+            gameSave.weaponMaterials.Add(0);
+        }
+        gameSave.weaponMaterials[weaponIndex] = materialIndex;
+        SaveGame();
+    }
+
+    public bool GetWeaponCustomMode(int weaponIndex) {
+        // Ensure lists are long enough
+        while (gameSave.weaponCustomModes.Count <= weaponIndex) {
+            gameSave.weaponCustomModes.Add(false);
+        }
+        return gameSave.weaponCustomModes[weaponIndex];
+    }
+
+    public void SetWeaponCustomMode(int weaponIndex, bool isCustom) {
+        // Ensure lists are long enough
+        while (gameSave.weaponCustomModes.Count <= weaponIndex) {
+            gameSave.weaponCustomModes.Add(false);
+        }
+        gameSave.weaponCustomModes[weaponIndex] = isCustom;
+        SaveGame();
+    }
+
+    public string GetWeaponCustomColors(int weaponIndex) {
+        // Ensure lists are long enough
+        while (gameSave.weaponCustomColors.Count <= weaponIndex) {
+            gameSave.weaponCustomColors.Add("");
+        }
+        return gameSave.weaponCustomColors[weaponIndex];
+    }
+
+    public void SetWeaponCustomColors(int weaponIndex, string colorsData) {
+        // Ensure lists are long enough
+        while (gameSave.weaponCustomColors.Count <= weaponIndex) {
+            gameSave.weaponCustomColors.Add("");
+        }
+        gameSave.weaponCustomColors[weaponIndex] = colorsData;
+        SaveGame();
+    }
+
+    // Helper method to save individual weapon custom color
+    public void SaveWeaponCustomColor(int weaponIndex, int materialIndex, Color color) {
+        string key = $"CustomColor_{weaponIndex}_{materialIndex}";
+        string colorValue = ColorUtility.ToHtmlStringRGBA(color);
+        PlayerPrefs.SetString(key, colorValue);
+    }
+
+    // Helper method to load individual weapon custom color
+    public bool LoadWeaponCustomColor(int weaponIndex, int materialIndex, out Color color) {
+        string key = $"CustomColor_{weaponIndex}_{materialIndex}";
+        string colorHtml = PlayerPrefs.GetString(key, "");
+
+        if (!string.IsNullOrEmpty(colorHtml)) {
+            return ColorUtility.TryParseHtmlString("#" + colorHtml, out color);
+        }
+
+        color = Color.white;
         return false;
     }
 }

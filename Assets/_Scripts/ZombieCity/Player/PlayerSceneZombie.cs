@@ -335,10 +335,15 @@ public class PlayerSceneZombie : MonoBehaviour {
     #endregion
 
     #region Existing Methods
-    // Đổi weapon theo PlayerPrefs
+    // Đổi weapon dựa trên DataManager và GameSave
     private void ChangeWeapon() {
-        int indexWp = PlayerPrefs.GetInt("LoadWeapon", 0);
-        int indMaterial = PlayerPrefs.GetInt("MaterialOfWp" + indexWp, 0);
+        // Kiểm tra DataManager có sẵn sàng không
+        if (DataManager.Ins == null || !DataManager.Ins.isLoaded) {
+            return; // Thoát sớm nếu DataManager chưa sẵn sàng
+        }
+
+        int indexWp = DataManager.Ins.GetEquippedWeapon();
+        int indMaterial = DataManager.Ins.GetWeaponMaterial(indexWp);
 
         if (indexWp < 0 || indexWp >= weaponData.listMaterials.Length) {
             Debug.LogError($"indexWp={indexWp} vượt quá giới hạn weaponData.listMaterials.Length={weaponData.listMaterials.Length}");
@@ -353,20 +358,35 @@ public class PlayerSceneZombie : MonoBehaviour {
         MeshRenderer meshRenderer = currentWeapon.GetComponent<MeshRenderer>();
         MeshRenderer meshProjectile = projectile.GetComponent<MeshRenderer>();
 
+        if (meshRenderer == null || meshProjectile == null) {
+            Debug.LogError("Không tìm thấy MeshRenderer trên weapon hoặc projectile!");
+            return;
+        }
+
         Material[] mats = meshRenderer.materials;
         Material[] matsOfBullet = meshProjectile.sharedMaterials;
 
         for (int i = 0; i < listWeapon.weaponList.Length; i++) {
             if (indexWp == listWeapon.weaponList[i].index) {
+                // Gán mesh
                 currentWeapon.GetComponent<MeshFilter>().mesh = listWeapon.weaponList[i].meshWepon;
                 projectile.GetComponent<MeshFilter>().mesh = listWeapon.weaponList[i].meshWepon;
 
-                Material[] srcMats = weaponData.listMaterials[indexWp].materialOfHammer[indMaterial].materials;
-                int matCount = Mathf.Min(mats.Length, matsOfBullet.Length, srcMats.Length);
+                // Kiểm tra custom mode
+                bool isCustomMode = DataManager.Ins.GetWeaponCustomMode(indexWp);
 
-                for (int j = 0; j < matCount; j++) {
-                    mats[j] = srcMats[j];
-                    matsOfBullet[j] = srcMats[j];
+                if (isCustomMode) {
+                    ApplyCustomColorToPlayerWeapon(indexWp, mats, matsOfBullet);
+                }
+                else {
+                    // Áp dụng material bình thường
+                    Material[] srcMats = weaponData.listMaterials[indexWp].materialOfHammer[indMaterial].materials;
+                    int matCount = Mathf.Min(mats.Length, matsOfBullet.Length, srcMats.Length);
+
+                    for (int j = 0; j < matCount; j++) {
+                        mats[j] = srcMats[j];
+                        matsOfBullet[j] = srcMats[j];
+                    }
                 }
 
                 meshRenderer.materials = mats;
@@ -377,6 +397,64 @@ public class PlayerSceneZombie : MonoBehaviour {
         }
     }
 
+    /// <summary>
+    /// Áp dụng màu custom cho vũ khí từ DataManager
+    /// </summary>
+    private void ApplyCustomColorToPlayerWeapon(int weaponIndex, Material[] weaponMats, Material[] projectileMats) {
+        if (weaponMats == null || projectileMats == null) {
+            Debug.LogError("Material arrays bị null!");
+            return;
+        }
+
+        if (DataManager.Ins == null || !DataManager.Ins.isLoaded) {
+            Debug.LogError("DataManager không sẵn sàng!");
+            return;
+        }
+
+        // Lấy default materials làm base
+        Material[] defaultMats = null;
+        if (weaponIndex < weaponData.listMaterials.Length &&
+            weaponData.listMaterials[weaponIndex].materialOfHammer.Length > 0) {
+            defaultMats = weaponData.listMaterials[weaponIndex].materialOfHammer[0].materials;
+        }
+
+        if (defaultMats == null) {
+            Debug.LogError("Không tìm thấy default materials cho weapon " + weaponIndex);
+            return;
+        }
+
+        // Áp dụng default materials trước
+        int matCount = Mathf.Min(weaponMats.Length, projectileMats.Length, defaultMats.Length);
+        for (int j = 0; j < matCount; j++) {
+            if (defaultMats[j] != null) {
+                weaponMats[j] = new Material(defaultMats[j]);
+                projectileMats[j] = new Material(defaultMats[j]);
+            }
+        }
+
+        // Áp dụng custom colors từ DataManager
+        bool hasCustomColors = false;
+        for (int i = 0; i < weaponMats.Length; i++) {
+            Color customColor;
+            if (DataManager.Ins.LoadWeaponCustomColor(weaponIndex, i, out customColor)) {
+                if (weaponMats[i] != null) {
+                    weaponMats[i].color = customColor;
+                    hasCustomColors = true;
+                }
+
+                if (i < projectileMats.Length && projectileMats[i] != null) {
+                    projectileMats[i].color = customColor;
+                }
+            }
+        }
+
+        if (!hasCustomColors) {
+            Debug.Log("Không tìm thấy custom colors cho weapon " + weaponIndex);
+        }
+    }
+    #endregion
+
+
     // Đổi pant theo PlayerPrefs
     public void GetPant() {
         int index = PlayerPrefs.GetInt("SelectedPant");
@@ -386,5 +464,4 @@ public class PlayerSceneZombie : MonoBehaviour {
             }
         }
     }
-    #endregion
 }

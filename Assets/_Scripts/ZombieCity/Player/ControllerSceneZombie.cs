@@ -124,8 +124,9 @@ public class ControllerSceneZombie : MonoBehaviour {
         // Handle countdown panel
         HandlePanelCountDown();
 
-        // Save coin
+        // SỬA: Lưu coin thông qua DataManager
         SaveCoin(player.GetCoin());
+
         player.UpdateDeadSceneCoin(player.GetCoin().ToString());
     }
 
@@ -256,16 +257,22 @@ public class ControllerSceneZombie : MonoBehaviour {
     }
 
     /// <summary>
-    /// Lưu coin vào PlayerPrefs
+    /// SỬA: Lưu coin thông qua DataManager thay vì PlayerPrefs
     /// </summary>
     /// <param name="coinEarned">Số coin kiếm được</param>
     public void SaveCoin(int coinEarned) {
-        int oldCoin = PlayerPrefs.GetInt("PlayerCoin", 0);
-        int totalCoin = oldCoin + coinEarned;
-        PlayerPrefs.SetInt("PlayerCoin", totalCoin);
-        PlayerPrefs.Save();
+        if (DataManager.Ins == null) {
+            Debug.LogError("DataManager không khả dụng!");
+            return;
+        }
 
-        Debug.Log($"Saved {coinEarned} coins. Total: {totalCoin}");
+        int oldCoin = DataManager.Ins.GetCoin();
+
+        // Cập nhật coin trong DataManager (sẽ tự động save)
+        DataManager.Ins.UpdateCoin(coinEarned);
+
+        int totalCoin = DataManager.Ins.GetCoin();
+        Debug.Log($"Saved {coinEarned} coins. Old: {oldCoin}, Total: {totalCoin}");
     }
 
     /// <summary>
@@ -276,12 +283,17 @@ public class ControllerSceneZombie : MonoBehaviour {
     }
 
     /// <summary>
-    /// Thêm coin cho player
+    /// SỬA: Thêm coin cho player thông qua DataManager
     /// </summary>
     /// <param name="amount">Số lượng coin</param>
     public void AddCoinsToPlayer(int amount) {
         if (player != null) {
             player.AddCoin(amount);
+        }
+
+        // Cập nhật coin trong DataManager
+        if (DataManager.Ins != null) {
+            DataManager.Ins.UpdateCoin(amount);
         }
     }
 
@@ -333,6 +345,47 @@ public class ControllerSceneZombie : MonoBehaviour {
             player.IncreaseRange(percent);
         }
     }
+
+    /// <summary>
+    /// THÊM MỚI: Set coin trực tiếp (dùng cho testing hoặc reward system)
+    /// </summary>
+    /// <param name="amount">Số coin cần set</param>
+    public void SetTotalCoin(int amount) {
+        if (DataManager.Ins != null) {
+            DataManager.Ins.SetCoin(amount);
+        }
+        if (player != null) {
+            player.SetCoin(amount);
+        }
+    }
+
+    /// <summary>
+    /// THÊM MỚI: Chi tiêu coin
+    /// </summary>
+    /// <param name="amount">Số coin cần chi tiêu</param>
+    /// <returns>True nếu chi tiêu thành công</returns>
+    public bool SpendCoin(int amount) {
+        if (DataManager.Ins != null) {
+            bool success = DataManager.Ins.SpendCoin(amount);
+            if (success && player != null) {
+                // Cập nhật coin trong player nếu chi tiêu thành công
+                player.SetCoin(DataManager.Ins.GetCoin());
+            }
+            return success;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// THÊM MỚI: Đồng bộ coin giữa player và DataManager
+    /// </summary>
+    public void SyncPlayerCoinWithDataManager() {
+        if (DataManager.Ins != null && player != null) {
+            int savedCoin = DataManager.Ins.GetCoin();
+            player.SetCoin(savedCoin);
+            Debug.Log($"Đồng bộ coin trong zombie scene: {savedCoin}");
+        }
+    }
     #endregion
 
     #region Game State Queries
@@ -345,10 +398,13 @@ public class ControllerSceneZombie : MonoBehaviour {
     }
 
     /// <summary>
-    /// Lấy số coin của player
+    /// SỬA: Lấy số coin từ DataManager thay vì từ player
     /// </summary>
     /// <returns>Số coin hiện tại</returns>
     public int GetPlayerCoin() {
+        if (DataManager.Ins != null) {
+            return DataManager.Ins.GetCoin();
+        }
         return player != null ? player.GetCoin() : 0;
     }
 

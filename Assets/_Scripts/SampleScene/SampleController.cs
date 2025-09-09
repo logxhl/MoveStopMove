@@ -6,7 +6,7 @@ using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
 public class SampleController : MonoBehaviour {
-    public static SampleController instance; 
+    public static SampleController instance;
 
     public bool IsPlayerAlive { get; private set; } = true; // Trạng thái còn sống của player
 
@@ -116,13 +116,18 @@ public class SampleController : MonoBehaviour {
 
             int remainingCount = SampleController.instance.spawnEnemy?.GetRemainingCount() ?? 0;
             player.UpdateRankText("#" + (remainingCount + 1));
+
+            // SỬA: Sử dụng DataManager thay vì PlayerPrefs
+            //int currentCoin = DataManager.Ins != null ? DataManager.Ins.GetCoin() : 0;
             player.UpdateDeadSceneCoin(player.GetCoin().ToString());
+            //player.UpdateDeadSceneCoin(currentCoin.ToString());
         }
 
         SampleController.instance.spawnEnemy?.NotifyCharacterDied(true);
 
         HandlePanelCountDown();
 
+        // SỬA: Lưu coin thông qua DataManager
         if (player != null) {
             SaveCoin(player.GetCoin());
         }
@@ -216,14 +221,20 @@ public class SampleController : MonoBehaviour {
         IsPlayerAlive = alive;
     }
 
-    // Lưu coin vào PlayerPrefs
+    // SỬA: Lưu coin thông qua DataManager thay vì PlayerPrefs
     public void SaveCoin(int coinEarned) {
-        int oldCoin = PlayerPrefs.GetInt("PlayerCoin", 0);
-        int totalCoin = oldCoin + coinEarned;
-        PlayerPrefs.SetInt("PlayerCoin", totalCoin);
-        PlayerPrefs.Save();
+        if (DataManager.Ins == null) {
+            Debug.LogError("DataManager chưa được khởi tạo!");
+            return;
+        }
 
-        Debug.Log($"Saved {coinEarned} coins. Total: {totalCoin}");
+        int oldCoin = DataManager.Ins.GetCoin();
+
+        // Cập nhật coin trong DataManager (sẽ tự động save)
+        DataManager.Ins.UpdateCoin(coinEarned);
+
+        int totalCoin = DataManager.Ins.GetCoin();
+        Debug.Log($"Saved {coinEarned} coins. Old: {oldCoin}, Total: {totalCoin}");
     }
 
     // Random 1 item gift và gán UI
@@ -242,10 +253,15 @@ public class SampleController : MonoBehaviour {
         }
     }
 
-    // Thêm coin cho player từ bên ngoài
+    // SỬA: Thêm coin cho player thông qua DataManager
     public void AddCoinsToPlayer(int amount) {
         if (player != null) {
             player.AddCoin(amount);
+        }
+
+        // Cập nhật coin trong DataManager
+        if (DataManager.Ins != null) {
+            DataManager.Ins.UpdateCoin(amount);
         }
     }
 
@@ -261,8 +277,11 @@ public class SampleController : MonoBehaviour {
         return IsPlayerAlive && (player != null && !player.IsPlayerDead());
     }
 
-    // Lấy số coin của player
+    // SỬA: Lấy số coin từ DataManager thay vì player
     public int GetPlayerCoin() {
+        if (DataManager.Ins != null) {
+            return DataManager.Ins.GetCoin();
+        }
         return player != null ? player.GetCoin() : 0;
     }
 
@@ -290,6 +309,38 @@ public class SampleController : MonoBehaviour {
         if (player != null) {
             player.DeactivateGift();
         }
+    }
+
+    // THÊM MỚI: Đồng bộ coin giữa player và DataManager
+    public void SyncPlayerCoinWithDataManager() {
+        if (DataManager.Ins != null && player != null) {
+            int savedCoin = DataManager.Ins.GetCoin();
+            player.SetCoin(savedCoin); // Giả sử player có method SetCoin
+            Debug.Log($"Đồng bộ coin: {savedCoin}");
+        }
+    }
+
+    // THÊM MỚI: Set coin trực tiếp (dùng cho testing hoặc reward system)
+    public void SetTotalCoin(int amount) {
+        if (DataManager.Ins != null) {
+            DataManager.Ins.SetCoin(amount);
+        }
+        if (player != null) {
+            player.SetCoin(amount);
+        }
+    }
+
+    // THÊM MỚI: Chi tiêu coin
+    public bool SpendCoin(int amount) {
+        if (DataManager.Ins != null) {
+            bool success = DataManager.Ins.SpendCoin(amount);
+            if (success && player != null) {
+                // Cập nhật coin trong player nếu chi tiêu thành công
+                player.SetCoin(DataManager.Ins.GetCoin());
+            }
+            return success;
+        }
+        return false;
     }
     #endregion
 

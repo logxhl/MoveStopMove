@@ -302,25 +302,7 @@ public class PlayerSceneZombie : MonoBehaviour {
             });
 
         levelUp.gameObject.SetActive(true);
-        weaponAttack.EnableDoubleThrow(true);
-    }
-    #endregion
-
-    #region Scaling Effects
-    // UpScale khi đủ điều kiện
-    public void UpScale() {
-        if (countUpCoin % 2 == 0 && countUpCoin != 0) {
-            particleUpScale.gameObject.SetActive(true);
-            particleUpScale.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            particleUpScale.Play();
-            transform.localScale += new Vector3(0.2f, 0.2f, 0.2f);
-            Invoke(nameof(DisUpScale), 2f);
-        }
-    }
-
-    // Tắt hiệu ứng UpScale
-    public void DisUpScale() {
-        particleUpScale.gameObject.SetActive(false);
+        weaponAttack.EnableTwinShot(true);
     }
     #endregion
 
@@ -392,14 +374,29 @@ public class PlayerSceneZombie : MonoBehaviour {
                 meshRenderer.materials = mats;
                 meshProjectile.materials = matsOfBullet;
 
-                projectile.checkRotate = listWeapon.weaponList[i].isRotate;
+                //projectile.checkRotate = listWeapon.weaponList[i].isRotate;
+                // Ưu tiên boomerang hơn rotate
+                if (listWeapon.weaponList[i].isBoome) {
+                    projectile.checkBoome = true;
+                    projectile.checkRotate = true;
+                    weaponAttack.EnableBoomerangThrow(listWeapon.weaponList[i].isBoome);
+                }
+                else if (listWeapon.weaponList[i].isRotate) {
+                    projectile.checkRotate = true;
+                    projectile.checkBoome = false;
+                }
+                else {
+                    projectile.checkRotate = false;
+                    projectile.checkBoome = false;
+                }
+
             }
         }
     }
 
     /// <summary>
     /// Áp dụng màu custom cho vũ khí từ DataManager
-    
+
     private void ApplyCustomColorToPlayerWeapon(int weaponIndex, Material[] weaponMats, Material[] projectileMats) {
         if (weaponMats == null || projectileMats == null) {
             Debug.LogError("Material arrays bị null!");

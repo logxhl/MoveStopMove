@@ -14,5 +14,9 @@ public class WeaponFollow : MonoBehaviour {
             transform.localPosition = new Vector3(-0.283f, -0.041f, -0.155f);
             transform.localScale = new Vector3(10, 10, 10);
         }
+        else {
+            transform.localPosition = new Vector3(39, 39, 39);
+            transform.localPosition = new Vector3(0, 0, 0);
+        }
     }
 }

@@ -32,11 +32,14 @@ public class WeaponAttack : MonoBehaviour {
     // ============ SKILLS ============
     private bool specialDoubleThrow = false;           // Skill ném đôi
     private bool specialTripleSpread = false;          // Skill ném ba
+    private bool specialBoomerang = false;
+    private bool specialTwinShot = false;      // Ném 2 viên cùng lúc
 
     // Khởi tạo - reset trạng thái và lấy references
     private void Awake() {
         specialDoubleThrow = false;
         specialTripleSpread = false;
+        specialBoomerang = false;
 
         if (throwOrigin != null) {
             defaultLocalPos = throwOrigin.localPosition;
@@ -124,6 +127,13 @@ public class WeaponAttack : MonoBehaviour {
     public void EnableTripleSpread(bool active) {
         specialTripleSpread = active;
     }
+    // Kích hoạt skill boomerang
+    public void EnableBoomerangThrow(bool active) {
+        specialBoomerang = active;
+    }
+    public void EnableTwinShot(bool active) {
+        specialTwinShot = active;
+    }
 
     // Thiết lập trạng thái chết
     public void SetDead(bool dead) {
@@ -159,6 +169,9 @@ public class WeaponAttack : MonoBehaviour {
         if (specialTripleSpread) {
             FireTripleSpread(dir);
         }
+        else if (specialTwinShot) {
+            FireTwinShot(dir);
+        }
         else {
             ThrowOneProjectile(dir, Vector3.zero);
             SFXManager.Instance.PlayAttack();
@@ -178,8 +191,45 @@ public class WeaponAttack : MonoBehaviour {
             weaponHandVisual.SetActive(true);
         }
     }
+    // Ném 2 viên cùng lúc, lệch sang trái – phải
+    private void FireTwinShot(Vector3 dir) {
+        float offsetDist = 0.5f; // khoảng cách lệch sang trái/phải
 
-    // Ném một projectile
+        // Tính vector ngang (vuông góc với hướng bắn)
+        Vector3 perpendicular = Vector3.Cross(Vector3.up, dir).normalized;
+
+        // Vị trí lệch trái – phải
+        Vector3 leftOffset = perpendicular * -offsetDist;
+        Vector3 rightOffset = perpendicular * offsetDist;
+
+        // Ném 2 projectile
+        ThrowOneProjectile(dir, leftOffset);
+        ThrowOneProjectile(dir, rightOffset);
+
+        SFXManager.Instance.PlayAttack();
+    }
+
+    private void ThrowBoomerangProjectile(Vector3 dir) {
+        var projectileObj = Instantiate(
+            currentWeapon.modelPrefab,
+            throwOrigin.position,
+            Quaternion.LookRotation(dir, Vector3.up),
+            weaponInstantiateTransform
+        );
+
+        var weaponProjectile = projectileObj.GetComponent<WeaponProjectile>();
+        if (weaponProjectile != null) {
+            weaponProjectile.checkBoome = true; // bật chế độ boomerang
+            weaponProjectile.Launch(dir, targetLayer, currentWeapon, playerTransform.gameObject);
+        }
+        else {
+            Debug.LogError("ModelPrefab không có WeaponProjectile!");
+        }
+
+        SFXManager.Instance.PlayAttack();
+    }
+
+    // Tạo projectile
     private void ThrowOneProjectile(Vector3 dir, Vector3 offset) {
         var projectile = Instantiate(
             currentWeapon.modelPrefab.GetComponent<WeaponProjectile>(),
@@ -187,9 +237,9 @@ public class WeaponAttack : MonoBehaviour {
             Quaternion.LookRotation(dir, Vector3.up),
             weaponInstantiateTransform
         );
-
         projectile.Launch(dir, targetLayer, currentWeapon, playerTransform.gameObject);
     }
+
 
     // Bắn ba projectile spread
     private void FireTripleSpread(Vector3 dir) {

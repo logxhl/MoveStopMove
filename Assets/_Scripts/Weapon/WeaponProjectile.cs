@@ -10,7 +10,7 @@ public class WeaponProjectile : MonoBehaviour {
 
     // ============ PROJECTILE SETTINGS ============
     [Header("-------------Projectile Settings-------------")]
-    public float maxLifeTime = 0.6f;                    // Thời gian tồn tại tối đa
+    public float maxLifeTime = 1f;                    // Thời gian tồn tại tối đa
     private Vector3 direction;                          // Hướng bay của projectile
     private float timer;                                // Bộ đếm thời gian
     public float rotateSpeed;                           // Tốc độ xoay (nếu có)
@@ -19,6 +19,7 @@ public class WeaponProjectile : MonoBehaviour {
     private Rigidbody _rigidbody;                       // Rigidbody component
     private GameObject owner;                           // Người sở hữu projectile
     public bool checkRotate;                            // Có xoay projectile hay không
+    public bool checkBoome;
 
     // ============ COLLISION SETTINGS ============
     private Collider shooterCollider;                   // Collider của người bắn
@@ -36,18 +37,20 @@ public class WeaponProjectile : MonoBehaviour {
     private HashSet<GameObject> hitTargets = new HashSet<GameObject>(); // Danh sách target đã trúng
 
     public MeshFilter mesh;
+    // ============ BOOMERANG SETTINGS ============
+    private bool returning = false;          // Đang quay về?
+    private Vector3 startPos;                // Vị trí bắt đầu ném
+    public float maxBoomerangDistance = 5f; // Khoảng cách tối đa
 
-    /// <summary>
-    /// Khởi tạo - lấy các component cần thiết
-    
+
     private void Awake() {
         mesh = GetComponent<MeshFilter>();
         _rigidbody = GetComponent<Rigidbody>();
         projectileCollider = GetComponent<Collider>();
     }
 
-    /// <summary>
-    /// Bắn projectile với hướng, layer mục tiêu, dữ liệu vũ khí và owner
+    
+    // Bắn projectile với hướng, layer mục tiêu, dữ liệu vũ khí và owner
     
     public void Launch(Vector3 direction, LayerMask targetLayer, WeaponData weaponData, GameObject owner) {
         this.direction = direction.normalized;
@@ -75,11 +78,17 @@ public class WeaponProjectile : MonoBehaviour {
 
         // Áp dụng hiệu ứng gift nếu có
         CheckAndApplyGiftEffect();
+
+        // --- Boomerang setup ---
+        if (checkBoome) {
+            maxLifeTime = 5f;
+            startPos = transform.position;
+            returning = false;
+        }
     }
 
-    /// <summary>
-    /// Thiết lập ignore collision tạm thời với shooter
     
+    // Thiết lập ignore collision tạm thời với shooter    
     private void SetupIgnoreCollision() {
         if (owner != null && projectileCollider != null) {
             // Lấy collider của người bắn
@@ -98,9 +107,8 @@ public class WeaponProjectile : MonoBehaviour {
         }
     }
 
-    /// <summary>
-    /// Kích hoạt lại collision sau delay
     
+    // Kích hoạt lại collision sau delay    
     private IEnumerator EnableCollisionAfterDelay() {
         yield return new WaitForSeconds(ignoreCollisionTime);
 
@@ -110,9 +118,8 @@ public class WeaponProjectile : MonoBehaviour {
         }
     }
 
-    /// <summary>
-    /// Kiểm tra và áp dụng hiệu ứng gift nếu owner có gift
     
+    // Kiểm tra và áp dụng hiệu ứng gift nếu owner có gift    
     private void CheckAndApplyGiftEffect() {
         // Kiểm tra owner có implement IGiftReceiver không
         IGiftReceiver giftReceiver = owner.GetComponent<IGiftReceiver>();
@@ -128,9 +135,8 @@ public class WeaponProjectile : MonoBehaviour {
         }
     }
 
-    /// <summary>
-    /// Bắt đầu smooth scaling từ scale hiện tại đến scale mới
     
+    // Bắt đầu smooth scaling từ scale hiện tại đến scale mới    
     private void StartSmoothScaling(Vector3 fromScale, Vector3 toScale) {
         // Stop coroutine cũ nếu có
         if (scaleCoroutine != null) {
@@ -144,8 +150,8 @@ public class WeaponProjectile : MonoBehaviour {
         scaleCoroutine = StartCoroutine(SmoothScaleCoroutine(fromScale, toScale));
     }
 
-    /// <summary>
-    /// Coroutine thực hiện smooth scaling    
+    
+    // Coroutine thực hiện smooth scaling    
     private IEnumerator SmoothScaleCoroutine(Vector3 fromScale, Vector3 toScale) {
         float elapsed = 0f;
 
@@ -164,9 +170,8 @@ public class WeaponProjectile : MonoBehaviour {
         scaleCoroutine = null;
     }
 
-    /// <summary>
-    /// Update - xử lý thời gian tồn tại và rotation
     
+    // Update - xử lý thời gian tồn tại và rotation    
     void Update() {
         if(mesh.mesh.name == "Plane Instance") {
             transform.localScale = new Vector3(10, 10, 10);
@@ -184,17 +189,33 @@ public class WeaponProjectile : MonoBehaviour {
             Quaternion offset = Quaternion.Euler(90f, 180f, 0f);
             transform.rotation = Quaternion.LookRotation(direction) * offset;
         }
+        // --- Boomerang logic ---
+        if (checkBoome) {
+            float traveled = Vector3.Distance(startPos, transform.position);
+
+            if (!returning && traveled >= maxBoomerangDistance) {
+                returning = true;
+            }
+
+            if (returning && owner != null) {
+                Vector3 dirBack = (owner.transform.position - transform.position).normalized;
+                direction = dirBack;
+
+                if (Vector3.Distance(transform.position, owner.transform.position) < 0.5f) {
+                    Deactivate(); // về tay thì biến mất
+                }
+            }
+        }
     }
 
-    /// <summary>
-    /// FixedUpdate - di chuyển projectile
     
+    // FixedUpdate - di chuyển projectile    
     private void FixedUpdate() {
         _rigidbody.velocity = direction * weaponData.speed;
     }
 
-    /// <summary>
-    /// Xử lý khi trigger với collider khác
+    
+    // Xử lý khi trigger với collider khác
     
     private void OnTriggerEnter(Collider other) {
         // Kiểm tra xem có phải target layer không
@@ -218,19 +239,16 @@ public class WeaponProjectile : MonoBehaviour {
         }
     }
 
-    /// <summary>
-    /// Xử lý khi trúng player
     
+    // Xử lý khi trúng player    
     private void HandlePlayerHit(Collider other) {
         EnemyAI actor = owner.GetComponent<EnemyAI>();
         SampleController.instance.spawnEnemy.canSpawn = false;
         actor.AddCoin(5);
         SFXManager.Instance.DeadSFX();
     }
-
-    /// <summary>
-    /// Xử lý khi trúng enemy
     
+    // Xử lý khi trúng enemy    
     private void HandleEnemyHit(Collider other) {
         // Lấy AI của mục tiêu bị bắn
         EnemyAI targetEnemy = other.GetComponent<EnemyAI>();
@@ -257,10 +275,8 @@ public class WeaponProjectile : MonoBehaviour {
             SFXManager.Instance.DeadSFX();
         }
     }
-
-    /// <summary>
-    /// Deactivate projectile và reset trạng thái
     
+    // Deactivate projectile và reset trạng thái    
     void Deactivate() {
         // Reset ignore collision trước khi deactivate
         if (shooterCollider != null && projectileCollider != null) {
@@ -275,10 +291,8 @@ public class WeaponProjectile : MonoBehaviour {
 
         gameObject.SetActive(false);
     }
-
-    /// <summary>
-    /// Đảm bảo reset collision khi object bị disable
-    
+        
+    // Đảm bảo reset collision khi object bị disable    
     private void OnDisable() {
         // Đảm bảo reset collision khi object bị disable
         if (shooterCollider != null && projectileCollider != null) {

@@ -236,7 +236,7 @@ public class SpawnZombie : MonoBehaviour {
     }
 
     // ============ UTILITY METHODS ============
-    // 
+
     // Lấy số zombie đã giết    
     public int GetZombiesKilled() {
         return zombiesKilled;

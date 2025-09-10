@@ -42,8 +42,7 @@ public class LevelManager : MonoBehaviour {
         Debug.Log("level: " + currentLevel);
         ShowLevel(currentLevel);
     }
-
-   
+       
     //  Load level từ DataManager    
     private void LoadCurrentLevel() {
         if (DataManager.Ins != null && DataManager.Ins.isLoaded) {
@@ -61,7 +60,6 @@ public class LevelManager : MonoBehaviour {
             Debug.LogWarning("DataManager chưa sẵn sàng, sử dụng PlayerPrefs tạm thời");
         }
     }
-
    
     //  Tăng level và lưu vào DataManager    
     public void NextLevel() {
@@ -77,8 +75,7 @@ public class LevelManager : MonoBehaviour {
             Debug.LogWarning("DataManager không khả dụng, lưu level vào PlayerPrefs");
         }
     }
-
-   
+    
     // Set level trực tiếp
     public void SetLevel(int level) {
         currentLevel = Mathf.Max(1, level); // Đảm bảo level >= 1

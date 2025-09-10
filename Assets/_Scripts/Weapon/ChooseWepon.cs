@@ -7,40 +7,40 @@ using UnityEngine;
 using UnityEngine.UI;
 
 public class ChooseWepon : MonoBehaviour {
-    public static ChooseWepon instance; // Singleton
+    public static ChooseWepon instance; // Singleton instance
 
     [Header("------------Weapon Data------------")]
-    public WeaponTableObject weaponData; // Data ScriptableObject chứa thông tin weapon
-    public GameObject[] wps;             // Danh sách weapon hiển thị trong UI
+    public WeaponTableObject weaponData; // ScriptableObject chứa dữ liệu vũ khí
+    public GameObject[] wps;             // Danh sách weapon UI objects
     public int count;                    // Index weapon hiện tại
-    public TextMeshProUGUI nameWeapon;   // Text tên vũ khí
-    public TextMeshProUGUI unLock;       // Text yêu cầu unlock
-    public TextMeshProUGUI damage;       // Text damage
-    public TextMeshProUGUI coin;         // Text số coin
+    public TextMeshProUGUI nameWeapon;   // Text hiển thị tên vũ khí
+    public TextMeshProUGUI unLock;       // Text điều kiện unlock
+    public TextMeshProUGUI damage;       // Text sát thương
+    public TextMeshProUGUI coin;         // Text giá coin
 
     [Header("------------Weapon Holder (Right Hand)------------")]
-    public Transform weaponHolder;       // Holder chứa weapon hiện tại
-    private GameObject currentWeapon;    // Weapon đang được trang bị
+    public Transform weaponHolder;       // Transform giữ weapon
+    private GameObject currentWeapon;    // Weapon đang trang bị
 
     [Header("------------UI Buy Button------------")]
-    public Button btnBuyCoin;            // Button mua weapon
-    public Image btnBuyCoinImg;          // Image của button
-    public TextMeshProUGUI textBuyCoin;  // Text trên button
-    public Color equipColor = Color.yellow * 0.8f; // Màu button khi đã equip
-    public Color buyColor = Color.green;           // Màu button khi mua
-    public Color ownedColor = Color.yellow;        // Màu button khi owned
+    public Button btnBuyCoin;            // Button mua/trang bị
+    public Image btnBuyCoinImg;          // Image button
+    public TextMeshProUGUI textBuyCoin;  // Text button
+    public Color equipColor = Color.yellow * 0.8f; // Màu khi đã equip
+    public Color buyColor = Color.green;           // Màu khi mua
+    public Color ownedColor = Color.yellow;        // Màu khi đã sở hữu
     public Image imgCoin;                // Icon coin
 
     [Header("------------UI Item Select------------")]
     public GameObject panelItemSelect;   // Panel chọn skin
-    public GameObject[] btnSelect;       // Danh sách nút chọn skin
+    public GameObject[] btnSelect;       // Nút chọn skin
     private bool isBought = false;       // Đã mua weapon chưa
-    public int indexWp;                  // Index weapon trong list
-    private int tempSelectedSkin = 0;    // Skin tạm thời đang chọn
+    public int indexWp;                  // Index weapon
+    private int tempSelectedSkin = 0;    // Skin tạm thời chọn
 
     [Header("------------Custom Color System------------")]
     public GameObject customColorPanel;  // Panel custom màu
-    public Transform colorButtonContainer; // Container chứa button màu
+    public Transform colorButtonContainer; // Container button màu
     public GameObject colorButtonPrefab; // Prefab button màu
     public Button btnSelectCustom;       // Button xác nhận custom
     public Color[] availableColors = new Color[] {
@@ -52,22 +52,21 @@ public class ChooseWepon : MonoBehaviour {
     };
 
     [Header("------------Material Selection------------")]
-    public Transform materialSelectionContainer;     // Container chứa button chọn material
-    public GameObject materialSelectionButtonPrefab; // Prefab button chọn material
+    public Transform materialSelectionContainer;     // Container button material
+    public GameObject materialSelectionButtonPrefab; // Prefab button material
 
     private List<Button> colorButtons = new List<Button>();   // Danh sách button màu
     private List<Button> materialButtons = new List<Button>(); // Danh sách button material
     private int selectedMaterialIndex = 0;            // Index material đang chọn
     private Color selectedCustomColor = Color.white;  // Màu custom đang chọn
-    private bool isCustomMode = false;                // Có đang custom mode không
+    private bool isCustomMode = false;                // Đang ở chế độ custom
 
     [Header("------------UI References------------")]
-    public Button btnWeapon;              // Nút chọn weapon chính
+    public Button btnWeapon;              // Nút weapon chính
 
     #region Unity Methods
-    /// <summary>
-    /// Khởi tạo instance + setup listener
-    
+
+    // Khởi tạo instance và setup listener
     private void Awake() {
         if (instance != null && instance != this) {
             Destroy(gameObject);
@@ -84,9 +83,7 @@ public class ChooseWepon : MonoBehaviour {
         }
     }
 
-    /// <summary>
-    /// Khởi tạo vũ khí sau khi DataManager đã load
-    
+    // Khởi tạo weapon sau khi DataManager load xong
     private void Start() {
         if (DataManager.Ins == null || !DataManager.Ins.isLoaded) {
             StartCoroutine(WaitForDataManager());
@@ -97,9 +94,8 @@ public class ChooseWepon : MonoBehaviour {
     #endregion
 
     #region Init Methods
-    /// <summary>
-    /// Chờ DataManager load xong
-    
+
+    // Chờ DataManager load hoàn tất
     private IEnumerator WaitForDataManager() {
         while (DataManager.Ins == null || !DataManager.Ins.isLoaded) {
             yield return null;
@@ -107,9 +103,7 @@ public class ChooseWepon : MonoBehaviour {
         InitializeWeapons();
     }
 
-    /// <summary>
-    /// Khởi tạo danh sách weapon và setup UI
-    
+    // Khởi tạo danh sách weapon và UI
     private void InitializeWeapons() {
         foreach (GameObject wp in wps)
             wp.SetActive(false);
@@ -117,7 +111,7 @@ public class ChooseWepon : MonoBehaviour {
         count = DataManager.Ins.GetEquippedWeapon();
         UpdateWeapon(count);
 
-        // Clear weapon cũ trong holder
+        // Xóa weapon cũ trong holder
         if (weaponHolder != null) {
             for (int i = weaponHolder.childCount - 1; i >= 0; i--) {
                 Destroy(weaponHolder.GetChild(i).gameObject);
@@ -154,6 +148,7 @@ public class ChooseWepon : MonoBehaviour {
     }
     #endregion
 
+    // Xử lý click nút weapon
     private void OnWeaponButtonClicked() {
         if (DataManager.Ins == null || !DataManager.Ins.isLoaded) return;
 
@@ -172,6 +167,7 @@ public class ChooseWepon : MonoBehaviour {
         }
     }
 
+    // Tải weapon hiện tại
     public void LoadCurrentWp() {
         if (DataManager.Ins == null || !DataManager.Ins.isLoaded) return;
 
@@ -184,6 +180,7 @@ public class ChooseWepon : MonoBehaviour {
         ApplySavedSkinToWeapon(wps[count], count);
     }
 
+    // Áp dụng skin đã lưu cho weapon
     private void ApplySavedSkinToWeapon(GameObject weaponObj, int weaponIndex) {
         if (weaponObj == null || DataManager.Ins == null) return;
 
@@ -197,6 +194,7 @@ public class ChooseWepon : MonoBehaviour {
         }
     }
 
+    // Áp dụng material đã lưu cho weapon
     private void ApplySavedMaterialToWeapon(GameObject weaponObj, int weaponIndex) {
         MeshRenderer meshRenderer = weaponObj.GetComponent<MeshRenderer>();
         if (meshRenderer == null || DataManager.Ins == null) return;
@@ -218,6 +216,7 @@ public class ChooseWepon : MonoBehaviour {
         }
     }
 
+    // Áp dụng màu custom đã lưu cho weapon
     private void ApplySavedCustomColorsToWeapon(GameObject weaponObj, int weaponIndex) {
         if (weaponObj == null || DataManager.Ins == null) return;
 
@@ -242,11 +241,13 @@ public class ChooseWepon : MonoBehaviour {
         }
     }
 
+    // Bật/tắt hiển thị weapon
     public void SetActiveWp(bool active) {
         foreach (GameObject wp in wps)
             wp.SetActive(active);
     }
 
+    // Chuyển đến weapon tiếp theo
     public void NextButton() {
         wps[count].SetActive(false);
         count++;
@@ -257,6 +258,7 @@ public class ChooseWepon : MonoBehaviour {
         UpdateWeapon(count);
     }
 
+    // Quay lại weapon trước đó
     public void BackButton() {
         wps[count].SetActive(false);
         count--;
@@ -267,6 +269,7 @@ public class ChooseWepon : MonoBehaviour {
         UpdateWeapon(count);
     }
 
+    // Cập nhật thông tin weapon UI
     public void UpdateWeapon(int count) {
         if (DataManager.Ins == null || !DataManager.Ins.isLoaded) return;
 
@@ -290,7 +293,6 @@ public class ChooseWepon : MonoBehaviour {
                 isCustomMode = true;
                 customColorPanel.SetActive(true);
                 ApplySavedCustomColorsToWeapon(wps[count], count);
-                Debug.Log("Tự động kích hoạt chế độ custom cho weapon: " + currentWp.nameWepon);
             }
             else {
                 isCustomMode = false;
@@ -307,6 +309,7 @@ public class ChooseWepon : MonoBehaviour {
         OnWeaponButtonClicked();
     }
 
+    // Thiết lập nút chọn skin
     private void SetupSkinButtons(Weapon currentWp) {
         int lastIndex = btnSelect.Length - 1;
 
@@ -340,6 +343,7 @@ public class ChooseWepon : MonoBehaviour {
         }
     }
 
+    // Thiết lập hệ thống custom màu
     private void SetupCustomColorSystem(Weapon weapon) {
         SetupMaterialSelectionButtons(weapon);
         SetupColorButtons();
@@ -350,6 +354,7 @@ public class ChooseWepon : MonoBehaviour {
         }
     }
 
+    // Thiết lập nút chọn material
     private void SetupMaterialSelectionButtons(Weapon weapon) {
         foreach (var btn in materialButtons) {
             if (btn != null) Destroy(btn.gameObject);
@@ -381,6 +386,7 @@ public class ChooseWepon : MonoBehaviour {
         UpdateMaterialButtonSelection();
     }
 
+    // Thiết lập nút chọn màu
     private void SetupColorButtons() {
         foreach (var btn in colorButtons) {
             if (btn != null) Destroy(btn.gameObject);
@@ -401,6 +407,7 @@ public class ChooseWepon : MonoBehaviour {
         }
     }
 
+    // Chọn chế độ custom
     private void OnSelectCustomMode() {
         isCustomMode = true;
         customColorPanel.SetActive(true);
@@ -413,22 +420,22 @@ public class ChooseWepon : MonoBehaviour {
         if (DataManager.Ins.GetEquippedWeapon() == count && currentWeapon != null) {
             ApplySkinToWeapon(currentWeapon, 0);
         }
-        Debug.Log("Đã vào custom mode cho weapon: " + weaponData.GetWeapon(count).nameWepon);
     }
 
+    // Chọn index material
     private void OnSelectMaterialIndex(int matIndex) {
         selectedMaterialIndex = matIndex;
-        Debug.Log("Đã chọn material index: " + matIndex);
         UpdateMaterialButtonSelection();
         PreviewCustomColor();
     }
 
+    // Chọn màu
     private void OnSelectColor(Color color) {
         selectedCustomColor = color;
-        Debug.Log("Đã chọn màu: " + color);
         PreviewCustomColor();
     }
 
+    // Xem trước màu custom
     private void PreviewCustomColor() {
         if (!isCustomMode) return;
 
@@ -436,6 +443,7 @@ public class ChooseWepon : MonoBehaviour {
         ApplyCustomColorToWeapon(weaponObj, selectedMaterialIndex, selectedCustomColor);
     }
 
+    // Áp dụng màu custom cho weapon
     private void ApplyCustomColorToWeapon(GameObject weaponObj, int materialIndex, Color color) {
         if (weaponObj == null) return;
 
@@ -451,10 +459,11 @@ public class ChooseWepon : MonoBehaviour {
         }
     }
 
+    // Áp dụng màu custom
     private void OnApplyCustomColor() {
         if (!isCustomMode || DataManager.Ins == null) return;
 
-        // Lưu custom colors sử dụng DataManager
+        // Lưu màu custom
         GameObject weaponObj = wps[count];
         MeshRenderer displayRenderer = weaponObj.GetComponent<MeshRenderer>();
         if (displayRenderer != null) {
@@ -469,7 +478,7 @@ public class ChooseWepon : MonoBehaviour {
         // Lưu flag custom mode
         DataManager.Ins.SetWeaponCustomMode(count, true);
 
-        // Equip weapon
+        // Trang bị weapon
         DataManager.Ins.SetEquippedWeapon(count);
 
         EquipWeapon(count);
@@ -479,9 +488,9 @@ public class ChooseWepon : MonoBehaviour {
         isCustomMode = false;
 
         UpdateBuyBtnUI();
-        Debug.Log("Đã apply custom color cho currentWeapon: " + weaponData.GetWeapon(count).nameWepon);
     }
 
+    // Áp dụng màu custom cho weapon đang trang bị
     private void ApplyCustomColorToEquippedWeapon() {
         if (currentWeapon == null || DataManager.Ins == null) return;
 
@@ -506,6 +515,7 @@ public class ChooseWepon : MonoBehaviour {
         }
     }
 
+    // Cập nhật selection button material
     private void UpdateMaterialButtonSelection() {
         for (int i = 0; i < materialButtons.Count; i++) {
             Transform outline = materialButtons[i].transform.Find("Outline");
@@ -515,6 +525,7 @@ public class ChooseWepon : MonoBehaviour {
         }
     }
 
+    // Thiết lập material cho weapon
     public void SetMaterial() {
         if (DataManager.Ins == null || !DataManager.Ins.isLoaded) return;
 
@@ -544,6 +555,7 @@ public class ChooseWepon : MonoBehaviour {
         }
     }
 
+    // Chọn skin
     private void OnSelectSkin(int spriteIndex, Weapon weapon) {
         if (DataManager.Ins == null) return;
 
@@ -579,17 +591,14 @@ public class ChooseWepon : MonoBehaviour {
             txt.text = "    SELECT";
     }
 
+    // Áp dụng skin cho weapon
     private void ApplySkinToWeapon(GameObject weaponObj, int skinIndex) {
         if (weaponObj == null) return;
 
         MeshRenderer meshRenderer = weaponObj.GetComponent<MeshRenderer>();
-        if (meshRenderer == null) {
-            Debug.LogError("Không tìm thấy MeshRenderer trên weapon: " + weaponObj.name);
-            return;
-        }
+        if (meshRenderer == null) return;
 
         if (skinIndex >= weaponData.listMaterials[count].materialOfHammer.Length) {
-            Debug.LogError("Skin index vượt quá số lượng material có sẵn!");
             return;
         }
 
@@ -605,6 +614,7 @@ public class ChooseWepon : MonoBehaviour {
         meshRenderer.materials = currentMaterials;
     }
 
+    // Trang bị weapon
     private void EquipWeapon(int index) {
         Weapon selectedWeapon = weaponData.GetWeapon(index);
         if (currentWeapon != null) {
@@ -613,10 +623,11 @@ public class ChooseWepon : MonoBehaviour {
         currentWeapon = Instantiate(selectedWeapon.weaponPrefab, weaponHolder);
     }
 
+    // Xử lý mua hoặc trang bị weapon
     public void OnBuyOrEquip() {
         if (DataManager.Ins == null || !DataManager.Ins.isLoaded) return;
 
-        if (DataManager.Ins.IsWeaponOwned(count)) // đã mua
+        if (DataManager.Ins.IsWeaponOwned(count)) // Đã mua
         {
             DataManager.Ins.SetEquippedWeapon(count);
 
@@ -632,7 +643,6 @@ public class ChooseWepon : MonoBehaviour {
             SetMaterial();
 
             UpdateBuyBtnUI();
-            Debug.Log("Đã trang bị weapon: " + weaponData.GetWeapon(count).nameWepon);
             return;
         }
 
@@ -653,7 +663,7 @@ public class ChooseWepon : MonoBehaviour {
             EquipWeapon(count);
             SetMaterial();
 
-            // Hiện item skin sau khi mua thành công
+            // Hiện panel skin sau khi mua
             panelItemSelect.SetActive(true);
             Weapon currentWp = weaponData.GetWeapon(count);
             SetupSkinButtons(currentWp);
@@ -671,19 +681,16 @@ public class ChooseWepon : MonoBehaviour {
             }
 
             UpdateBuyBtnUI();
-            Debug.Log("Mua thanh cong, coin con lai: " + DataManager.Ins.GetCoin());
-        }
-        else {
-            Debug.Log("Khong du xu de mua");
         }
     }
 
+    // Cập nhật UI button mua/trang bị
     private void UpdateBuyBtnUI() {
         if (DataManager.Ins == null || !DataManager.Ins.isLoaded) return;
 
         int equippedWeapon = DataManager.Ins.GetEquippedWeapon();
         if (equippedWeapon == count) {
-            // Vũ khí đã được trang bị
+            // Đã trang bị
             btnBuyCoinImg.color = equipColor;
             textBuyCoin.text = "    EQUIPPED";
             if (imgCoin != null) imgCoin.gameObject.SetActive(false);
@@ -697,7 +704,7 @@ public class ChooseWepon : MonoBehaviour {
             isBought = true;
         }
         else {
-            // Vũ khí chưa mua
+            // Chưa mua
             btnBuyCoinImg.color = Color.green;
             textBuyCoin.text = weaponData.GetWeapon(count).coin.ToString();
             if (imgCoin != null) imgCoin.gameObject.SetActive(true);

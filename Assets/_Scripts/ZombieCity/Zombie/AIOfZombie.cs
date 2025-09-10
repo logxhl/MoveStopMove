@@ -4,126 +4,114 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
-public class AIOfZombie : MonoBehaviour
-{
+public class AIOfZombie : MonoBehaviour {
     public static AIOfZombie instance;
+
+    // ============ REFERENCES ============
     [Header("------------References------------")]
-    public NavMeshAgent agent;
-    public Animator anim;
-    public Transform player;
+    public NavMeshAgent agent;                          // NavMeshAgent điều hướng
+    public Animator anim;                               // Animator điều khiển animation
+    public Transform player;                            // Transform của player
 
+    // ============ PATROL SETTINGS ============
     [Header("------------Patrol Settings------------")]
-    public Transform[] patrolPoints;
-    public float patrolTolerance = 0.5f;
-    public int patrolIndex = 0;
+    public Transform[] patrolPoints;                    // Các điểm patrol
+    public float patrolTolerance = 0.5f;                // Khoảng cách chấp nhận khi đến điểm patrol
+    public int patrolIndex = 0;                         // Index điểm patrol hiện tại
 
+    // ============ DETECTION SETTINGS ============
     [Header("------------Detection Settings------------")]
-    public float sightRange = 10f;
-    public LayerMask detectionLayers;
-    public GameObject effectDeadZombie;
-    //public GameObject levelUp;
-    public bool isBoss;
-    public bool isBossEnd;
-    private int countAttackIsBoss = 4;
-    private int countAttackIsBossEnd = 6;
+    public float sightRange = 10f;                      // Tầm nhìn phát hiện player
+    public LayerMask detectionLayers;                   // Layers có thể phát hiện
+    public GameObject effectDeadZombie;                 // Hiệu ứng khi zombie chết
+    public bool isBoss;                                 // Có phải boss không
+    public bool isBossEnd;                              // Có phải boss cuối không
 
-    private ZombieState state = ZombieState.Walk;
-    private void Reset()
-    {
+    // ============ PRIVATE VARIABLES ============
+    private int countAttackIsBoss = 4;                  // Số lần tấn công để giết boss
+    private int countAttackIsBossEnd = 6;               // Số lần tấn công để giết boss cuối
+    private ZombieState state = ZombieState.Walk;       // Trạng thái hiện tại của zombie
+
+    private void Reset() {
         agent = GetComponent<NavMeshAgent>();
     }
-
-    private void Awake()
-    {
+    private void Awake() {
         instance = this;
         if (!agent) agent = GetComponent<NavMeshAgent>();
-        if (!player)
-        {
+        if (!player) {
             GameObject p = GameObject.FindGameObjectWithTag("Player");
             if (p) player = p.transform;
         }
 
-        //Tu tim patrol point
-        if (patrolPoints == null || patrolPoints.Length == 0)
-        {
+        // Tự tìm patrol point nếu chưa gán
+        if (patrolPoints == null || patrolPoints.Length == 0) {
             GameObject pointsParent = GameObject.Find("PatrolPoints");
-            if (pointsParent != null)
-            {
+            if (pointsParent != null) {
                 List<Transform> list = new List<Transform>();
-                foreach (Transform t in pointsParent.GetComponentsInChildren<Transform>())
-                {
+                foreach (Transform t in pointsParent.GetComponentsInChildren<Transform>()) {
                     if (t != pointsParent.transform) list.Add(t);
                 }
                 patrolPoints = list.ToArray();
             }
         }
     }
-    private void Start()
-    {
-        if (patrolPoints != null && patrolPoints.Length > 0)
-        {
-            if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 2f, NavMesh.AllAreas))
-            {
+
+    // Bắt đầu - thiết lập patrol ban đầu
+    private void Start() {
+        if (patrolPoints != null && patrolPoints.Length > 0) {
+            if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 2f, NavMesh.AllAreas)) {
                 transform.position = hit.position;
                 agent.Warp(hit.position);
             }
             agent.SetDestination(patrolPoints[patrolIndex].position);
         }
     }
-    private void Update()
-    {
+
+    // Update - xử lý trạng thái và animation
+    private void Update() {
         if (!player) return;
-        switch (state)
-        {
+        switch (state) {
             case ZombieState.Walk:
                 Patrol();
-                //Debug.Log("Walk");
                 if (CanSeePlayer()) SwitchState(ZombieState.Run);
                 break;
             case ZombieState.Run:
                 ChasePlayer();
-                //Debug.Log("Run");
                 break;
             case ZombieState.Victory:
                 agent.ResetPath();
-                //Debug.Log("Victory");
                 break;
         }
 
-        if (anim)
-        {
+        // Cập nhật animation parameters
+        if (anim) {
             anim.SetBool("IsWalk", state == ZombieState.Walk);
-            //anim.SetBool("IsRun", state == ZombieState.Run);
             anim.SetBool("IsWin", state == ZombieState.Victory);
         }
-
     }
 
-    private void ChasePlayer()
-    {
-        if (player != null)
-        {
+    // Đuổi theo player
+    private void ChasePlayer() {
+        if (player != null) {
             agent.SetDestination(player.position);
         }
 
-        if (!CanSeePlayer() && patrolPoints.Length > 0)
-        {
+        // Quay lại patrol nếu không thấy player
+        if (!CanSeePlayer() && patrolPoints.Length > 0) {
             SwitchState(ZombieState.Walk);
         }
     }
 
-    public void SwitchState(ZombieState newState)
-    {
+    // Chuyển đổi trạng thái zombie
+    public void SwitchState(ZombieState newState) {
         state = newState;
     }
 
-    private bool CanSeePlayer()
-    {
+    // Kiểm tra có thể nhìn thấy player không
+    private bool CanSeePlayer() {
         Collider[] hits = Physics.OverlapSphere(transform.position, sightRange, detectionLayers);
-        foreach (var hit in hits)
-        {
-            if (hit.CompareTag("Player"))
-            {
+        foreach (var hit in hits) {
+            if (hit.CompareTag("Player")) {
                 player = hit.transform;
                 return true;
             }
@@ -131,29 +119,31 @@ public class AIOfZombie : MonoBehaviour
         return false;
     }
 
-    private void Patrol()
-    {
-        if (!agent.pathPending && agent.remainingDistance <= patrolTolerance)
-        {
+    // Patrol giữa các điểm
+    private void Patrol() {
+        if (!agent.pathPending && agent.remainingDistance <= patrolTolerance) {
             patrolIndex = (patrolIndex + 1) % patrolPoints.Length;
             agent.SetDestination(patrolPoints[patrolIndex].position);
         }
     }
 
+    // Xử lý khi trigger với collider khác
     private void OnTriggerEnter(Collider other) {
+        // Tấn công player khi ở trạng thái Run
         if (state == ZombieState.Run && other.CompareTag("Player")) {
             if (ControllerSceneZombie.instance.player != null) {
-                // Gọi trực tiếp tới controller để xử lý logic player bị hit
+                // Gọi controller để xử lý logic player bị hit
                 if (ControllerSceneZombie.instance != null) {
                     ControllerSceneZombie.instance.HandlePlayerHitByZombie(this);
                 }
                 else {
-                    // fallback: giết player ngay nếu chưa có controller
+                    // Fallback: giết player ngay nếu chưa có controller
                     ControllerSceneZombie.instance.player.ExecuteDeath();
                 }
             }
         }
 
+        // Xử lý khi bị hammer đánh trúng
         if (other.CompareTag("Hammer")) {
             if (isBoss) {
                 EffectHitZombie();
@@ -161,9 +151,6 @@ public class AIOfZombie : MonoBehaviour
                 countAttackIsBoss -= 1;
                 if (countAttackIsBoss <= 0) {
                     DieZombie();
-                }
-                else {
-                    // TODO: Hit zombie effect
                 }
             }
             else if (isBossEnd) {
@@ -179,6 +166,8 @@ public class AIOfZombie : MonoBehaviour
             }
         }
     }
+
+    // Hiệu ứng khi zombie bị đánh
     public void EffectHitZombie() {
         GameObject effect = Instantiate(effectDeadZombie);
         effect.transform.rotation = Quaternion.identity;
@@ -186,50 +175,54 @@ public class AIOfZombie : MonoBehaviour
         effect.GetComponent<ParticleSystem>().Play();
     }
 
-    private void DieZombie()
-    {
+    // Xử lý khi zombie chết
+    private void DieZombie() {
         DisablePhysics();
         SFXManager.Instance.DeadZombieSFX();
         EffectHitZombie();
 
+        // Thông báo cho spawn system
         ControllerSceneZombie.instance.spawnZombie?.NotifyCharacterDied(false);
-        //EnemyIndicatorManager.instance.UnregisterEnemy(transform);
 
-        Destroy(gameObject);
+        // Thưởng coin cho player
         ControllerSceneZombie.instance.player.AddCoin(5);
 
+        // Kiểm tra level up
         int coin = ControllerSceneZombie.instance.player.GetCoin();
-        if (coin == 10)
-        {
+        if (coin == 10) {
             ControllerSceneZombie.instance.player.levelUp.gameObject.SetActive(true);
             ControllerSceneZombie.instance.player.ShowLevelUp();
         }
-        if (ControllerSceneZombie.instance.spawnZombie.GetRemainingCount() == 0)
-        {
+
+        // Thưởng thêm coin nếu giết hết zombie
+        if (ControllerSceneZombie.instance.spawnZombie.GetRemainingCount() == 0) {
             int coinPlayer = ControllerSceneZombie.instance.player.GetCoin() + 100;
             ControllerSceneZombie.instance.SaveCoin(coinPlayer);
         }
 
         Debug.Log("Coin player: " + ControllerSceneZombie.instance.player.GetCoin());
+
+        // Hủy game object
+        Destroy(gameObject);
     }
-    private void OnDrawGizmosSelected()
-    {
+
+    // Vẽ gizmos để debug sight range
+    private void OnDrawGizmosSelected() {
         Gizmos.color = Color.yellow;
         Gizmos.DrawWireSphere(transform.position, sightRange);
     }
-    private void DisablePhysics()
-    {
+
+    // Vô hiệu hóa physics khi chết
+    private void DisablePhysics() {
         // Tắt tất cả Collider
         Collider[] cols = GetComponentsInChildren<Collider>();
-        foreach (Collider col in cols)
-        {
+        foreach (Collider col in cols) {
             col.enabled = false;
         }
 
         // Tắt tất cả Rigidbody
         Rigidbody[] rbs = GetComponentsInChildren<Rigidbody>();
-        foreach (Rigidbody rb in rbs)
-        {
+        foreach (Rigidbody rb in rbs) {
             rb.isKinematic = true;   // ngừng tính toán vật lý
             rb.detectCollisions = false; // ngừng va chạm
         }

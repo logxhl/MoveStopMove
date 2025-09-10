@@ -79,15 +79,15 @@ PrefabInstance:
     - target: {fileID: 2300000, guid: 90389cac50942cb4ca38583e6531094a, type: 3}
       propertyPath: m_Materials.Array.data[0]
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 2100000, guid: 2d0276baa687edd45a951c3cb5f61cf6, type: 2}
     - target: {fileID: 2300000, guid: 90389cac50942cb4ca38583e6531094a, type: 3}
       propertyPath: m_Materials.Array.data[1]
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 2100000, guid: 2d0276baa687edd45a951c3cb5f61cf6, type: 2}
     - target: {fileID: 2300000, guid: 90389cac50942cb4ca38583e6531094a, type: 3}
       propertyPath: m_Materials.Array.data[2]
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 2100000, guid: 2d0276baa687edd45a951c3cb5f61cf6, type: 2}
     - target: {fileID: 3300000, guid: 90389cac50942cb4ca38583e6531094a, type: 3}
       propertyPath: m_Mesh
       value: 
@@ -179,7 +179,7 @@ MonoBehaviour:
   maxLifeTime: 1
   rotateSpeed: 1000
   checkRotate: 1
-  checkBoome: 0
+  checkBoome: 1
   ignoreCollisionTime: 0.5
   scaleUpDuration: 0.3
   mesh: {fileID: 6468330766292935140}

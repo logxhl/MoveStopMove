@@ -62,18 +62,14 @@ public class SpawnZombie : MonoBehaviour {
         UpDateAliveUI();
         StartCoroutine(DelayedSpawn());
     }
-
-    /// <summary>
-    /// Delay spawn để đảm bảo PoolManager đã khởi tạo
     
+    // Delay spawn để đảm bảo PoolManager đã khởi tạo    
     private IEnumerator DelayedSpawn() {
         yield return null; // đợi 1 frame để PoolManager kịp Awake
         StartCoroutine(SpawnZombies());
     }
-
-    /// <summary>
-    /// Spawn zombies theo trình tự: cố định -> ngẫu nhiên -> boss
     
+    // Spawn zombies theo trình tự: cố định -> ngẫu nhiên -> boss    
     private IEnumerator SpawnZombies() {
         hasSpawned = true;
 
@@ -96,9 +92,8 @@ public class SpawnZombie : MonoBehaviour {
         }
     }
 
-    /// <summary>
-    /// Spawn zombie tại vị trí cụ thể với prefab được chọn
     
+    // Spawn zombie tại vị trí cụ thể với prefab được chọn    
     private Transform SpawnZombieAt(Vector3 pos, Quaternion rot, GameObject prefabZombie) {
         var zombie = PoolManager.instance.GetObj(prefabZombie, PoolManager.instance.enemyHolder, pos, rot);
         ApplyRandomColor(zombie, prefabZombie);
@@ -117,9 +112,8 @@ public class SpawnZombie : MonoBehaviour {
         return zombie.transform;
     }
 
-    /// <summary>
-    /// Áp dụng màu ngẫu nhiên cho zombie dựa trên loại prefab
     
+    // Áp dụng màu ngẫu nhiên cho zombie dựa trên loại prefab    
     private void ApplyRandomColor(GameObject zombie, GameObject prefabZombie) {
         Material[] materialsToUse = null;
 
@@ -151,17 +145,14 @@ public class SpawnZombie : MonoBehaviour {
             Debug.LogWarning($"Không tìm thấy Renderer trong enemy: {zombie.name}");
         }
     }
-
-    /// <summary>
-    /// Lấy số zombie còn sống
     
+    // Lấy số zombie còn sống    
     public int GetZombieAlive() {
         return zombiesAlive;
     }
 
-    /// <summary>
-    /// Lấy điểm ngẫu nhiên trên NavMesh
     
+    // Lấy điểm ngẫu nhiên trên NavMesh    
     private Vector3 GetRandomNavMeshPoint(Vector3 center, float radius) {
         for (int i = 0; i < 30; i++) {
             Vector3 randomPos = center + Random.insideUnitSphere * radius;
@@ -172,17 +163,14 @@ public class SpawnZombie : MonoBehaviour {
         }
         return center;
     }
-
-    /// <summary>
-    /// Thông báo character chết (player hoặc enemy)
     
+    // Thông báo character chết (player hoặc enemy)    
     public void NotifyCharacterDied(bool isPlayer = false) {
         NotifyEnemyKilled(isPlayer);
     }
 
-    /// <summary>
-    /// Xử lý khi enemy bị giết và kiểm tra spawn boss
     
+    // Xử lý khi enemy bị giết và kiểm tra spawn boss    
     public void NotifyEnemyKilled(bool isPlayer = false) {
         if (isPlayer) {
             if (playerAlive) {
@@ -212,10 +200,8 @@ public class SpawnZombie : MonoBehaviour {
 
         UpDateAliveUI();
     }
-
-    /// <summary>
-    /// Spawn boss level 1 sau delay
     
+    // Spawn boss level 1 sau delay    
     private IEnumerator SpawnBossLevel1() {
         yield return new WaitForSeconds(bossSpawnDelay);
 
@@ -224,10 +210,8 @@ public class SpawnZombie : MonoBehaviour {
 
         bossLv1Spawned++;
     }
-
-    /// <summary>
-    /// Spawn boss level 2 sau delay
     
+    // Spawn boss level 2 sau delay    
     private IEnumerator SpawnBossLevel2() {
         yield return new WaitForSeconds(bossSpawnDelay);
 
@@ -237,18 +221,14 @@ public class SpawnZombie : MonoBehaviour {
         bossLv2Spawned = true;
         Debug.Log("Boss Level 2 (Final Boss) spawned!");
     }
-
-    /// <summary>
-    /// Lấy số lượng enemy còn lại
-    
+        
+    // Lấy số lượng enemy còn lại    
     public int GetRemainingCount() {
         int remainingEnemies = Mathf.Max(0, totalZombiesToSpawn - diedCount);
         return remainingEnemies;
     }
-
-    /// <summary>
-    /// Cập nhật UI hiển thị số enemy còn sống
     
+    // Cập nhật UI hiển thị số enemy còn sống    
     private void UpDateAliveUI() {
         if (aliveCountText != null) {
             aliveCountText.text = $"Alive: {GetRemainingCount()}";
@@ -256,45 +236,31 @@ public class SpawnZombie : MonoBehaviour {
     }
 
     // ============ UTILITY METHODS ============
-
-    /// <summary>
-    /// Lấy số zombie đã giết
-    
+    // 
+    // Lấy số zombie đã giết    
     public int GetZombiesKilled() {
         return zombiesKilled;
     }
-
-    /// <summary>
-    /// Lấy số boss level 1 đã spawn
-    
+        
+    // Lấy số boss level 1 đã spawn    
     public int GetBossLevel1Count() {
         return bossLv1Spawned;
     }
-
-    /// <summary>
-    /// Kiểm tra boss level 2 đã spawn chưa
-    
+        
+    // Kiểm tra boss level 2 đã spawn chưa    
     public bool IsBossLevel2Spawned() {
         return bossLv2Spawned;
     }
-
-    /// <summary>
-    /// Kiểm tra tất cả enemy đã chết chưa
     
+    // Kiểm tra tất cả enemy đã chết chưa    
     public bool IsAllEnemiesDead() {
         return zombiesAlive <= 0;
-    }
-
-    /// <summary>
-    /// Kiểm tra đã spawn xong chưa
-    
+    }    
+    // Kiểm tra đã spawn xong chưa    
     public bool HasSpawned() {
         return hasSpawned;
-    }
-
-    /// <summary>
-    /// Reset trạng thái spawner
-    
+    }    
+    // Reset trạng thái spawner    
     public void ResetState() {
         zombiesKilled = 0;
         bossLv1Spawned = 0;

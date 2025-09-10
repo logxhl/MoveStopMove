@@ -25,7 +25,7 @@ public class AIOfZombie : MonoBehaviour
     public bool isBoss;
     public bool isBossEnd;
     private int countAttackIsBoss = 4;
-    private int countAttackIsBossEnd = 5;
+    private int countAttackIsBossEnd = 6;
 
     private ZombieState state = ZombieState.Walk;
     private void Reset()
@@ -156,6 +156,8 @@ public class AIOfZombie : MonoBehaviour
 
         if (other.CompareTag("Hammer")) {
             if (isBoss) {
+                EffectHitZombie();
+                transform.localScale -= new Vector3(0.3f, 0.3f, 0.3f);
                 countAttackIsBoss -= 1;
                 if (countAttackIsBoss <= 0) {
                     DieZombie();
@@ -165,6 +167,8 @@ public class AIOfZombie : MonoBehaviour
                 }
             }
             else if (isBossEnd) {
+                EffectHitZombie();
+                transform.localScale -= new Vector3(0.4f, 0.4f, 0.4f);
                 countAttackIsBossEnd -= 1;
                 if (countAttackIsBossEnd <= 0) {
                     DieZombie();
@@ -175,16 +179,18 @@ public class AIOfZombie : MonoBehaviour
             }
         }
     }
+    public void EffectHitZombie() {
+        GameObject effect = Instantiate(effectDeadZombie);
+        effect.transform.rotation = Quaternion.identity;
+        effect.transform.position = new Vector3(transform.position.x, 6f, transform.position.z);
+        effect.GetComponent<ParticleSystem>().Play();
+    }
 
     private void DieZombie()
     {
         DisablePhysics();
         SFXManager.Instance.DeadZombieSFX();
-
-        GameObject effect = Instantiate(effectDeadZombie);
-        effect.transform.rotation = Quaternion.identity;
-        effect.transform.position = new Vector3(transform.position.x, 6f, transform.position.z);
-        effect.GetComponent<ParticleSystem>().Play();
+        EffectHitZombie();
 
         ControllerSceneZombie.instance.spawnZombie?.NotifyCharacterDied(false);
         //EnemyIndicatorManager.instance.UnregisterEnemy(transform);

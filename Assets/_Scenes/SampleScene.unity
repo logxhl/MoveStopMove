@@ -12360,6 +12360,7 @@ GameObject:
   - component: {fileID: 2152978042789550729}
   - component: {fileID: 2152978042788223657}
   - component: {fileID: 2152978042787125353}
+  - component: {fileID: 2152978042789550730}
   m_Layer: 0
   m_Name: Hammer
   m_TagString: Untagged
@@ -12382,6 +12383,23 @@ Transform:
   m_Children: []
   m_Father: {fileID: 4976300705884348594}
   m_LocalEulerAnglesHint: {x: 99, y: 108, z: 44.657}
+--- !u!114 &2152978042789550730
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2152978042789054121}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04da12fe4a6d8a04b8ae104f52698401, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  mesh: {fileID: 2152978042788223657}
+  HandPlayer: {fileID: 4976300705884348594}
+  x: 0
+  y: 0
+  z: 0
 --- !u!222 &2186313193879737103
 CanvasRenderer:
   m_ObjectHideFlags: 0

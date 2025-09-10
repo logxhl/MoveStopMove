@@ -35,10 +35,13 @@ public class WeaponProjectile : MonoBehaviour {
     private bool hasGift;                               // Có gift active không
     private HashSet<GameObject> hitTargets = new HashSet<GameObject>(); // Danh sách target đã trúng
 
+    public MeshFilter mesh;
+
     /// <summary>
     /// Khởi tạo - lấy các component cần thiết
     
     private void Awake() {
+        mesh = GetComponent<MeshFilter>();
         _rigidbody = GetComponent<Rigidbody>();
         projectileCollider = GetComponent<Collider>();
     }
@@ -142,8 +145,7 @@ public class WeaponProjectile : MonoBehaviour {
     }
 
     /// <summary>
-    /// Coroutine thực hiện smooth scaling
-    
+    /// Coroutine thực hiện smooth scaling    
     private IEnumerator SmoothScaleCoroutine(Vector3 fromScale, Vector3 toScale) {
         float elapsed = 0f;
 
@@ -166,6 +168,9 @@ public class WeaponProjectile : MonoBehaviour {
     /// Update - xử lý thời gian tồn tại và rotation
     
     void Update() {
+        if(mesh.mesh.name == "Plane Instance") {
+            transform.localScale = new Vector3(10, 10, 10);
+        }
         timer += Time.deltaTime;
         if (timer >= maxLifeTime) {
             Deactivate();

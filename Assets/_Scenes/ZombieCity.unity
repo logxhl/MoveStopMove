@@ -15573,7 +15573,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2152978042789054121}
-  m_Mesh: {fileID: 4300000, guid: 90389cac50942cb4ca38583e6531094a, type: 3}
+  m_Mesh: {fileID: -462981019419857548, guid: 382a2b184a873874f928a0ce29b9579b, type: 3}
 --- !u!1 &2152978042789054121
 GameObject:
   m_ObjectHideFlags: 0
@@ -15585,6 +15585,7 @@ GameObject:
   - component: {fileID: 2152978042789550729}
   - component: {fileID: 2152978042788223657}
   - component: {fileID: 2152978042787125353}
+  - component: {fileID: 2152978042789550730}
   m_Layer: 0
   m_Name: Hammer
   m_TagString: Untagged
@@ -15600,13 +15601,30 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2152978042789054121}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.61305666, y: 0.31621376, z: -0.4240278, w: 0.5868312}
-  m_LocalPosition: {x: -0.172, y: 0.088, z: -0.039}
-  m_LocalScale: {x: 39, y: 39, z: 39}
-  m_ConstrainProportionsScale: 0
+  m_LocalRotation: {x: 0.71215886, y: 0.65675956, z: 0.22043881, w: 0.11359316}
+  m_LocalPosition: {x: -0.07697003, y: -0.17203876, z: -0.2896522}
+  m_LocalScale: {x: 10.000001, y: 10.000001, z: 10.000001}
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 4976300705884348594}
-  m_LocalEulerAnglesHint: {x: 99, y: 108, z: 44.657}
+  m_LocalEulerAnglesHint: {x: 187.34, y: -27.839996, z: -83.54401}
+--- !u!114 &2152978042789550730
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2152978042789054121}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04da12fe4a6d8a04b8ae104f52698401, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  mesh: {fileID: 2152978042788223657}
+  HandPlayer: {fileID: 4976300705884348594}
+  x: 0
+  y: 0
+  z: 0
 --- !u!222 &2186313193879737103
 CanvasRenderer:
   m_ObjectHideFlags: 0

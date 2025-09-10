@@ -136,8 +136,7 @@ public class LevelManager : MonoBehaviour {
     public void ResetLevel() {
         SetLevel(1);
     }
-
-   
+       
     // Kiểm tra có thể lên level tiếp theo không
     public bool CanAdvanceLevel() {
         // Có thể customize logic này tùy theo game design

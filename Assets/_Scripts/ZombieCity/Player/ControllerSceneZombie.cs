@@ -58,7 +58,7 @@ public class ControllerSceneZombie : MonoBehaviour {
 
     /// <summary>
     /// Kiểm tra điều kiện chiến thắng
-    /// </summary>
+    
     private void CheckWinCondition() {
         if (IsPlayerAlive && winScene != null) {
             if (spawnZombie != null &&
@@ -72,7 +72,7 @@ public class ControllerSceneZombie : MonoBehaviour {
     #region Player Event Handlers - Called directly by PlayerSceneZombie
     /// <summary>
     /// Xử lý khi player bị zombie tấn công
-    /// </summary>
+    
     /// <param name="zombie">Zombie tấn công</param>
     public void HandlePlayerHitByZombie(AIOfZombie zombie) {
         if (!IsPlayerAlive || player == null) return;
@@ -99,7 +99,7 @@ public class ControllerSceneZombie : MonoBehaviour {
 
     /// <summary>
     /// Xử lý khi player chết
-    /// </summary>
+    
     /// <param name="zombie">Zombie gây ra cái chết</param>
     private void HandlePlayerDeath(AIOfZombie zombie) {
         Debug.Log("Player Dead - handling death logic");
@@ -132,7 +132,7 @@ public class ControllerSceneZombie : MonoBehaviour {
 
     /// <summary>
     /// Xử lý khi coin thay đổi
-    /// </summary>
+    
     /// <param name="newCoinAmount">Số coin mới</param>
     public void HandleCoinChanged(int newCoinAmount) {
         Debug.Log($"Coin changed to: {newCoinAmount}");
@@ -143,7 +143,7 @@ public class ControllerSceneZombie : MonoBehaviour {
 
     /// <summary>
     /// Kiểm tra các mốc coin quan trọng
-    /// </summary>
+    
     /// <param name="coinAmount">Số coin hiện tại</param>
     private void CheckCoinMilestones(int coinAmount) {
         if (coinAmount >= 100 && coinAmount % 100 == 0) {
@@ -156,7 +156,7 @@ public class ControllerSceneZombie : MonoBehaviour {
     #region Death Handling
     /// <summary>
     /// Xử lý hiển thị panel countdown khi chết
-    /// </summary>
+    
     private void HandlePanelCountDown() {
         if (panelCountDownInstance == null) {
             if (panelCountDown != null && parentCanvas != null) {
@@ -172,7 +172,7 @@ public class ControllerSceneZombie : MonoBehaviour {
     #region Win Handling
     /// <summary>
     /// Xử lý khi player chiến thắng
-    /// </summary>
+    
     private void HandleWin() {
         Debug.Log("Player won!");
 
@@ -186,7 +186,7 @@ public class ControllerSceneZombie : MonoBehaviour {
     #region Scene Management
     /// <summary>
     /// Load scene game chính
-    /// </summary>
+    
     public void LoadScene() {
         Time.timeScale = 1f;
         SceneManager.LoadScene(1);
@@ -194,7 +194,7 @@ public class ControllerSceneZombie : MonoBehaviour {
 
     /// <summary>
     /// Load scene menu chính
-    /// </summary>
+    
     public void LoadSceneMenu() {
         Time.timeScale = 1f;
         panelLoad.SetActive(true);
@@ -203,7 +203,7 @@ public class ControllerSceneZombie : MonoBehaviour {
 
     /// <summary>
     /// Coroutine delay load scene
-    /// </summary>
+    
     private IEnumerator DelayLoadScene() {
         yield return new WaitForSeconds(3f);
         SceneManager.LoadScene(0);
@@ -211,7 +211,7 @@ public class ControllerSceneZombie : MonoBehaviour {
 
     /// <summary>
     /// Load scene zombie city
-    /// </summary>
+    
     public void LoadSceneZombieCity() {
         if (spawnZombie != null) {
             spawnZombie.ResetState();
@@ -223,7 +223,7 @@ public class ControllerSceneZombie : MonoBehaviour {
 
     /// <summary>
     /// Thoát game
-    /// </summary>
+    
     public void ExitGame() {
 #if UNITY_EDITOR
         EditorApplication.isPlaying = false;
@@ -234,14 +234,14 @@ public class ControllerSceneZombie : MonoBehaviour {
 
     /// <summary>
     /// Tạm dừng game
-    /// </summary>
+    
     public void PauseGame() {
         Time.timeScale = 0f;
     }
 
     /// <summary>
     /// Tiếp tục game
-    /// </summary>
+    
     public void UnPause() {
         Time.timeScale = 1f;
     }
@@ -250,7 +250,7 @@ public class ControllerSceneZombie : MonoBehaviour {
     #region Public API
     /// <summary>
     /// Thiết lập trạng thái sống/chết của player
-    /// </summary>
+    
     /// <param name="alive">Trạng thái sống</param>
     public void SetPlayerAlive(bool alive) {
         IsPlayerAlive = alive;
@@ -258,7 +258,7 @@ public class ControllerSceneZombie : MonoBehaviour {
 
     /// <summary>
     /// SỬA: Lưu coin thông qua DataManager thay vì PlayerPrefs
-    /// </summary>
+    
     /// <param name="coinEarned">Số coin kiếm được</param>
     public void SaveCoin(int coinEarned) {
         if (DataManager.Ins == null) {
@@ -277,14 +277,14 @@ public class ControllerSceneZombie : MonoBehaviour {
 
     /// <summary>
     /// Lưu weapon (chưa implement)
-    /// </summary>
+    
     public void SaveWeapon() {
         // Implement weapon saving logic
     }
 
     /// <summary>
     /// SỬA: Thêm coin cho player thông qua DataManager
-    /// </summary>
+    
     /// <param name="amount">Số lượng coin</param>
     public void AddCoinsToPlayer(int amount) {
         if (player != null) {
@@ -299,7 +299,7 @@ public class ControllerSceneZombie : MonoBehaviour {
 
     /// <summary>
     /// Thêm shield cho player
-    /// </summary>
+    
     /// <param name="amount">Số lượng shield</param>
     public void AddShieldsToPlayer(int amount) {
         if (player != null) {
@@ -309,7 +309,7 @@ public class ControllerSceneZombie : MonoBehaviour {
 
     /// <summary>
     /// Áp dụng skill cho player
-    /// </summary>
+    
     /// <param name="skill">Skill cần áp dụng</param>
     public void ApplySkillToPlayer(Skill skill) {
         if (player != null) {
@@ -319,7 +319,7 @@ public class ControllerSceneZombie : MonoBehaviour {
 
     /// <summary>
     /// Hiển thị hiệu ứng level up cho player
-    /// </summary>
+    
     public void ShowPlayerLevelUp() {
         if (player != null) {
             player.ShowLevelUp();
@@ -328,7 +328,7 @@ public class ControllerSceneZombie : MonoBehaviour {
 
     /// <summary>
     /// Tăng tốc độ cho player
-    /// </summary>
+    
     /// <param name="percent">Phần trăm tăng</param>
     public void IncreasePlayerSpeed(float percent) {
         if (player != null) {
@@ -338,7 +338,7 @@ public class ControllerSceneZombie : MonoBehaviour {
 
     /// <summary>
     /// Tăng tầm đánh cho player
-    /// </summary>
+    
     /// <param name="percent">Phần trăm tăng</param>
     public void IncreasePlayerRange(float percent) {
         if (player != null) {
@@ -348,7 +348,7 @@ public class ControllerSceneZombie : MonoBehaviour {
 
     /// <summary>
     /// THÊM MỚI: Set coin trực tiếp (dùng cho testing hoặc reward system)
-    /// </summary>
+    
     /// <param name="amount">Số coin cần set</param>
     public void SetTotalCoin(int amount) {
         if (DataManager.Ins != null) {
@@ -361,7 +361,7 @@ public class ControllerSceneZombie : MonoBehaviour {
 
     /// <summary>
     /// THÊM MỚI: Chi tiêu coin
-    /// </summary>
+    
     /// <param name="amount">Số coin cần chi tiêu</param>
     /// <returns>True nếu chi tiêu thành công</returns>
     public bool SpendCoin(int amount) {
@@ -378,7 +378,7 @@ public class ControllerSceneZombie : MonoBehaviour {
 
     /// <summary>
     /// THÊM MỚI: Đồng bộ coin giữa player và DataManager
-    /// </summary>
+    
     public void SyncPlayerCoinWithDataManager() {
         if (DataManager.Ins != null && player != null) {
             int savedCoin = DataManager.Ins.GetCoin();
@@ -391,7 +391,7 @@ public class ControllerSceneZombie : MonoBehaviour {
     #region Game State Queries
     /// <summary>
     /// Kiểm tra player có đang sống không
-    /// </summary>
+    
     /// <returns>True nếu player sống</returns>
     public bool IsPlayerCurrentlyAlive() {
         return IsPlayerAlive && (player != null && !player.IsPlayerDead());
@@ -399,7 +399,7 @@ public class ControllerSceneZombie : MonoBehaviour {
 
     /// <summary>
     /// SỬA: Lấy số coin từ DataManager thay vì từ player
-    /// </summary>
+    
     /// <returns>Số coin hiện tại</returns>
     public int GetPlayerCoin() {
         if (DataManager.Ins != null) {
@@ -410,7 +410,7 @@ public class ControllerSceneZombie : MonoBehaviour {
 
     /// <summary>
     /// Lấy số shield của player
-    /// </summary>
+    
     /// <returns>Số shield hiện tại</returns>
     public int GetPlayerShieldCount() {
         return player != null ? player.GetShieldCount() : 0;
@@ -418,7 +418,7 @@ public class ControllerSceneZombie : MonoBehaviour {
 
     /// <summary>
     /// Kiểm tra shield có đang active không
-    /// </summary>
+    
     /// <returns>True nếu shield active</returns>
     public bool IsPlayerShieldActive() {
         return player != null ? player.HasActiveShield() : false;
@@ -426,7 +426,7 @@ public class ControllerSceneZombie : MonoBehaviour {
 
     /// <summary>
     /// Lấy trạng thái hiện tại của player
-    /// </summary>
+    
     /// <returns>PlayerState hiện tại</returns>
     public PlayerState GetCurrentPlayerState() {
         return player != null ? player.GetPlayerState() : PlayerState.Die;
@@ -434,7 +434,7 @@ public class ControllerSceneZombie : MonoBehaviour {
 
     /// <summary>
     /// Lấy vị trí của player
-    /// </summary>
+    
     /// <returns>Vector3 position</returns>
     public Vector3 GetPlayerPosition() {
         return player != null ? player.transform.position : Vector3.zero;
@@ -442,7 +442,7 @@ public class ControllerSceneZombie : MonoBehaviour {
 
     /// <summary>
     /// Lấy skill đang active của player
-    /// </summary>
+    
     /// <returns>Skill hiện tại</returns>
     public Skill GetPlayerActiveSkill() {
         return player != null ? player.GetActiveSkill() : null;
@@ -450,7 +450,7 @@ public class ControllerSceneZombie : MonoBehaviour {
 
     /// <summary>
     /// Ép player chết (dùng cho testing hoặc scenario đặc biệt)
-    /// </summary>
+    
     public void ForcePlayerDeath() {
         if (IsPlayerAlive && player != null) {
             // Create a dummy zombie for the death handler
@@ -463,7 +463,7 @@ public class ControllerSceneZombie : MonoBehaviour {
 
     /// <summary>
     /// Reset trạng thái player
-    /// </summary>
+    
     public void ResetPlayerState() {
         if (player != null) {
             player.SetDefault();

@@ -5,7 +5,7 @@ using UnityEngine.UI;
 /// <summary>
 /// ShopSetFullManager
 /// Manages preview, purchase, and equip of full set (hair, shield, tail, wing, pant, body).
-/// </summary>
+
 public class ShopSetFullManager : MonoBehaviour {
     [Header("------------UI Setup------------")]
     public List<Button> list_setFullBtns; // Danh sách nút chọn fullset
@@ -59,7 +59,7 @@ public class ShopSetFullManager : MonoBehaviour {
 
     /// <summary>
     /// Preview một fullset theo index
-    /// </summary>
+    
     private void PreviewSetFull(int ind) {
         previewInd = ind;
 
@@ -97,7 +97,7 @@ public class ShopSetFullManager : MonoBehaviour {
 
     /// <summary>
     /// Xoá toàn bộ prefab đang preview
-    /// </summary>
+    
     private void ClearPreview() {
         if (currentHair) Destroy(currentHair);
         if (currentShield) Destroy(currentShield);
@@ -109,7 +109,7 @@ public class ShopSetFullManager : MonoBehaviour {
 
     /// <summary>
     /// Mua fullset đang preview
-    /// </summary>
+    
     private void BuySetFull() {
         if (previewInd < 0) return;
 
@@ -131,7 +131,7 @@ public class ShopSetFullManager : MonoBehaviour {
 
     /// <summary>
     /// Highlight nút fullset đang chọn
-    /// </summary>
+    
     private void HighlightSetFull(int ind) {
         for (int i = 0; i < list_setFullBtns.Count; i++) {
             Outline outline = list_setFullBtns[i].GetComponent<Outline>();

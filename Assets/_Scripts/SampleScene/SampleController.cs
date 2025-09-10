@@ -38,7 +38,11 @@ public class SampleController : MonoBehaviour {
     public EnemyIndicatorManager enemyIndi;                 // Quản lý chỉ báo enemy
     public PoolManager poolManager;                         // Quản lý Pool
 
-    private int int_currentLevel;                               // Level hiện tại
+    [Header("----------Level Management----------")]
+    public bool autoAdvanceLevel = true;                    // Tự động tăng level khi thắng
+    public float levelUpDelay = 1f;                         // Delay trước khi tăng level
+    private int int_currentLevel;                           // Level hiện tại
+    private bool hasWon = false;
 
     #region Unity Lifecycle
     private void Awake() {
@@ -49,11 +53,14 @@ public class SampleController : MonoBehaviour {
     private void Start() {
         instance = this;
         InitializeGame();
+        SyncCurrentLevel();
     }
 
     private void Update() {
         CheckWinCondition();
-        player.HandleUpdatePlayer();
+        if(!hasWon) {
+            player.HandleUpdatePlayer();
+        }        
     }
     #endregion
 
@@ -67,20 +74,40 @@ public class SampleController : MonoBehaviour {
             PanelCountDown.instance.isCount = true;
         }
     }
+
+    // Đồng bộ level hiện tại với DataManager và LevelManager
+    private void SyncCurrentLevel() {
+        if (DataManager.Ins != null && DataManager.Ins.isLoaded) {
+            int_currentLevel = DataManager.Ins.GetLevel();
+        }
+        else if (LevelManager.instance != null) {
+            int_currentLevel = LevelManager.instance.GetCurrentLevel();
+        }
+        else {
+            int_currentLevel = 1;
+        }
+
+        Debug.Log($"Current level synced: {int_currentLevel}");
+    }
     #endregion
 
     #region Win Condition
     // Kiểm tra điều kiện thắng
     private void CheckWinCondition() {
-        if (IsPlayerAlive && obj_winScene != null) {
-            if (spawnEnemy.GetRemainingCount() == 1) {
-                HandleWin();
-            }
+        // guard checks để tránh null ref và tránh gọi nhiều lần
+        if (hasWon || !IsPlayerAlive || obj_winScene == null || spawnEnemy == null) return;
+
+        if (spawnEnemy.GetRemainingCount() == 1) {
+            hasWon = true;   // chặn các lần gọi tiếp theo
+            HandleWin();
         }
     }
 
+
     // Xử lý khi người chơi thắng
     private void HandleWin() {
+        if (hasWon == false) hasWon = true; // thêm guard an toàn
+        IsPlayerAlive = false;              // nếu muốn chặn việc xử lý "còn sống" nữa
         Debug.Log("Player won!");
 
         CameraFollow.instance.WinCam();
@@ -94,6 +121,32 @@ public class SampleController : MonoBehaviour {
             else {
                 Debug.LogError("Chưa gán WinScenePrefab hoặc Canvas trong GameController!");
             }
+        }
+
+        if (autoAdvanceLevel) {
+            StartCoroutine(HandleLevelAdvancement());
+        }
+    }
+    
+    //  Xử lý tăng level với delay    
+    private IEnumerator HandleLevelAdvancement() {
+        yield return new WaitForSeconds(levelUpDelay);
+
+        AdvanceLevel();
+    }
+
+    
+    //  Tăng level lên 1    
+    public void AdvanceLevel() {
+        // Tăng level trong LevelManager
+        if (LevelManager.instance != null && LevelManager.instance.CanAdvanceLevel()) {
+            LevelManager.instance.NextLevel();
+            int_currentLevel = LevelManager.instance.GetCurrentLevel();
+
+            Debug.Log($"Level advanced to: {int_currentLevel}");
+        }
+        else {
+            Debug.LogError("LevelManager không khả dụng hoặc không thể tăng level!");
         }
     }
     #endregion
@@ -117,7 +170,7 @@ public class SampleController : MonoBehaviour {
             int remainingCount = SampleController.instance.spawnEnemy?.GetRemainingCount() ?? 0;
             player.UpdateRankText("#" + (remainingCount + 1));
 
-            // SỬA: Sử dụng DataManager thay vì PlayerPrefs
+            //  Sử dụng DataManager thay vì PlayerPrefs
             //int currentCoin = DataManager.Ins != null ? DataManager.Ins.GetCoin() : 0;
             player.UpdateDeadSceneCoin(player.GetCoin().ToString());
             //player.UpdateDeadSceneCoin(currentCoin.ToString());
@@ -127,7 +180,7 @@ public class SampleController : MonoBehaviour {
 
         HandlePanelCountDown();
 
-        // SỬA: Lưu coin thông qua DataManager
+        //  Lưu coin thông qua DataManager
         if (player != null) {
             SaveCoin(player.GetCoin());
         }
@@ -221,7 +274,7 @@ public class SampleController : MonoBehaviour {
         IsPlayerAlive = alive;
     }
 
-    // SỬA: Lưu coin thông qua DataManager thay vì PlayerPrefs
+    //  Lưu coin thông qua DataManager thay vì PlayerPrefs
     public void SaveCoin(int coinEarned) {
         if (DataManager.Ins == null) {
             Debug.LogError("DataManager chưa được khởi tạo!");
@@ -246,14 +299,14 @@ public class SampleController : MonoBehaviour {
         }
     }
 
-    // Test: Trigger gift cho player
+    //  Trigger gift cho player
     public void TriggerGiftForPlayer() {
         if (player != null) {
             HandleGiftActivated();
         }
     }
 
-    // SỬA: Thêm coin cho player thông qua DataManager
+    //  Thêm coin cho player thông qua DataManager
     public void AddCoinsToPlayer(int amount) {
         if (player != null) {
             player.AddCoin(amount);
@@ -277,7 +330,7 @@ public class SampleController : MonoBehaviour {
         return IsPlayerAlive && (player != null && !player.IsPlayerDead());
     }
 
-    // SỬA: Lấy số coin từ DataManager thay vì player
+    //  Lấy số coin từ DataManager thay vì player
     public int GetPlayerCoin() {
         if (DataManager.Ins != null) {
             return DataManager.Ins.GetCoin();
@@ -311,7 +364,7 @@ public class SampleController : MonoBehaviour {
         }
     }
 
-    // THÊM MỚI: Đồng bộ coin giữa player và DataManager
+    //  Đồng bộ coin giữa player và DataManager
     public void SyncPlayerCoinWithDataManager() {
         if (DataManager.Ins != null && player != null) {
             int savedCoin = DataManager.Ins.GetCoin();
@@ -320,7 +373,7 @@ public class SampleController : MonoBehaviour {
         }
     }
 
-    // THÊM MỚI: Set coin trực tiếp (dùng cho testing hoặc reward system)
+    //  Set coin trực tiếp (dùng cho testing hoặc reward system)
     public void SetTotalCoin(int amount) {
         if (DataManager.Ins != null) {
             DataManager.Ins.SetCoin(amount);
@@ -330,7 +383,7 @@ public class SampleController : MonoBehaviour {
         }
     }
 
-    // THÊM MỚI: Chi tiêu coin
+    //  Chi tiêu coin
     public bool SpendCoin(int amount) {
         if (DataManager.Ins != null) {
             bool success = DataManager.Ins.SpendCoin(amount);
@@ -341,6 +394,35 @@ public class SampleController : MonoBehaviour {
             return success;
         }
         return false;
+    }
+    
+    //  Lấy level hiện tại    
+    public int GetCurrentLevel() {
+        return int_currentLevel;
+    }
+
+    
+    //  Set level trực tiếp (dùng cho testing)    
+    public void SetLevel(int level) {
+        if (LevelManager.instance != null) {
+            LevelManager.instance.SetLevel(level);
+            int_currentLevel = level;
+        }
+    }
+
+    
+    //  Reset level về 1    
+    public void ResetLevel() {
+        if (LevelManager.instance != null) {
+            LevelManager.instance.ResetLevel();
+            int_currentLevel = 1;
+        }
+    }
+
+    
+    //  Tăng level thủ công (không cần thắng)    
+    public void ForceAdvanceLevel() {
+        AdvanceLevel();
     }
     #endregion
 

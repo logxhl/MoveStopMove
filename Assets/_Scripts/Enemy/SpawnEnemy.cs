@@ -46,7 +46,7 @@ public class SpawnEnemy : MonoBehaviour {
 
     /// <summary>
     /// Spawn enemy prefab tại vị trí ngẫu nhiên trong khu vực spawn
-    /// </summary>
+    
     void SpawnEnemyPrefab() {
         if (!canSpawn) { return; }
 
@@ -86,7 +86,7 @@ public class SpawnEnemy : MonoBehaviour {
 
     /// <summary>
     /// Áp dụng màu ngẫu nhiên cho enemy từ danh sách materials
-    /// </summary>
+    
     /// <param name="enemy">GameObject enemy cần áp dụng màu</param>
     /// <returns>Material đã được áp dụng</returns>
     private Material ApplyRandomColor(GameObject enemy) {
@@ -110,7 +110,7 @@ public class SpawnEnemy : MonoBehaviour {
 
     /// <summary>
     /// Lấy vị trí ngẫu nhiên trong khu vực spawn được xác định
-    /// </summary>
+    
     /// <returns>Vector3 vị trí spawn ngẫu nhiên</returns>
     Vector3 GetRandomPosition() {
         float x = Random.Range(spawnAreaMin.x, spawnAreaMax.x);
@@ -120,7 +120,7 @@ public class SpawnEnemy : MonoBehaviour {
 
     /// <summary>
     /// Thông báo khi một character chết (player hoặc enemy)
-    /// </summary>
+    
     /// <param name="isPlayer">Có phải là player không</param>
     public void NotifyCharacterDied(bool isPlayer = false) {
         if (isPlayer) {
@@ -136,7 +136,7 @@ public class SpawnEnemy : MonoBehaviour {
 
     /// <summary>
     /// Lấy số lượng character còn sống (bao gồm cả player nếu được tính)
-    /// </summary>
+    
     /// <returns>Số character còn sống</returns>
     public int GetRemainingCount() {
         int remainingEnemies = Mathf.Max(0, totalEnemiesToSpawn - diedCount);
@@ -146,7 +146,7 @@ public class SpawnEnemy : MonoBehaviour {
 
     /// <summary>
     /// Cập nhật UI hiển thị số character còn sống
-    /// </summary>
+    
     private void UpDateAliveUI() {
         if (aliveCountText != null) {
             aliveCountText.text = $"Alive: {GetRemainingCount()}";

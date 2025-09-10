@@ -37,7 +37,7 @@ public class WeaponProjectile : MonoBehaviour {
 
     /// <summary>
     /// Khởi tạo - lấy các component cần thiết
-    /// </summary>
+    
     private void Awake() {
         _rigidbody = GetComponent<Rigidbody>();
         projectileCollider = GetComponent<Collider>();
@@ -45,7 +45,7 @@ public class WeaponProjectile : MonoBehaviour {
 
     /// <summary>
     /// Bắn projectile với hướng, layer mục tiêu, dữ liệu vũ khí và owner
-    /// </summary>
+    
     public void Launch(Vector3 direction, LayerMask targetLayer, WeaponData weaponData, GameObject owner) {
         this.direction = direction.normalized;
         this.targetLayer = targetLayer;
@@ -76,7 +76,7 @@ public class WeaponProjectile : MonoBehaviour {
 
     /// <summary>
     /// Thiết lập ignore collision tạm thời với shooter
-    /// </summary>
+    
     private void SetupIgnoreCollision() {
         if (owner != null && projectileCollider != null) {
             // Lấy collider của người bắn
@@ -97,7 +97,7 @@ public class WeaponProjectile : MonoBehaviour {
 
     /// <summary>
     /// Kích hoạt lại collision sau delay
-    /// </summary>
+    
     private IEnumerator EnableCollisionAfterDelay() {
         yield return new WaitForSeconds(ignoreCollisionTime);
 
@@ -109,7 +109,7 @@ public class WeaponProjectile : MonoBehaviour {
 
     /// <summary>
     /// Kiểm tra và áp dụng hiệu ứng gift nếu owner có gift
-    /// </summary>
+    
     private void CheckAndApplyGiftEffect() {
         // Kiểm tra owner có implement IGiftReceiver không
         IGiftReceiver giftReceiver = owner.GetComponent<IGiftReceiver>();
@@ -127,7 +127,7 @@ public class WeaponProjectile : MonoBehaviour {
 
     /// <summary>
     /// Bắt đầu smooth scaling từ scale hiện tại đến scale mới
-    /// </summary>
+    
     private void StartSmoothScaling(Vector3 fromScale, Vector3 toScale) {
         // Stop coroutine cũ nếu có
         if (scaleCoroutine != null) {
@@ -143,7 +143,7 @@ public class WeaponProjectile : MonoBehaviour {
 
     /// <summary>
     /// Coroutine thực hiện smooth scaling
-    /// </summary>
+    
     private IEnumerator SmoothScaleCoroutine(Vector3 fromScale, Vector3 toScale) {
         float elapsed = 0f;
 
@@ -164,7 +164,7 @@ public class WeaponProjectile : MonoBehaviour {
 
     /// <summary>
     /// Update - xử lý thời gian tồn tại và rotation
-    /// </summary>
+    
     void Update() {
         timer += Time.deltaTime;
         if (timer >= maxLifeTime) {
@@ -183,14 +183,14 @@ public class WeaponProjectile : MonoBehaviour {
 
     /// <summary>
     /// FixedUpdate - di chuyển projectile
-    /// </summary>
+    
     private void FixedUpdate() {
         _rigidbody.velocity = direction * weaponData.speed;
     }
 
     /// <summary>
     /// Xử lý khi trigger với collider khác
-    /// </summary>
+    
     private void OnTriggerEnter(Collider other) {
         // Kiểm tra xem có phải target layer không
         if (((1 << other.gameObject.layer) & targetLayer) != 0) {
@@ -215,7 +215,7 @@ public class WeaponProjectile : MonoBehaviour {
 
     /// <summary>
     /// Xử lý khi trúng player
-    /// </summary>
+    
     private void HandlePlayerHit(Collider other) {
         EnemyAI actor = owner.GetComponent<EnemyAI>();
         SampleController.instance.spawnEnemy.canSpawn = false;
@@ -225,7 +225,7 @@ public class WeaponProjectile : MonoBehaviour {
 
     /// <summary>
     /// Xử lý khi trúng enemy
-    /// </summary>
+    
     private void HandleEnemyHit(Collider other) {
         // Lấy AI của mục tiêu bị bắn
         EnemyAI targetEnemy = other.GetComponent<EnemyAI>();
@@ -255,7 +255,7 @@ public class WeaponProjectile : MonoBehaviour {
 
     /// <summary>
     /// Deactivate projectile và reset trạng thái
-    /// </summary>
+    
     void Deactivate() {
         // Reset ignore collision trước khi deactivate
         if (shooterCollider != null && projectileCollider != null) {
@@ -273,7 +273,7 @@ public class WeaponProjectile : MonoBehaviour {
 
     /// <summary>
     /// Đảm bảo reset collision khi object bị disable
-    /// </summary>
+    
     private void OnDisable() {
         // Đảm bảo reset collision khi object bị disable
         if (shooterCollider != null && projectileCollider != null) {

@@ -5,7 +5,7 @@ using UnityEngine;
 /// <summary>
 /// ObjectPool
 /// Manages pooling system for gifts (reuse objects instead of creating/destroying repeatedly).
-/// </summary>
+
 public class ObjectPool : MonoBehaviour {
     public GameObject giftPrefab; // Prefab quà
     public int int_poolSize = 10;     // Kích thước pool ban đầu
@@ -29,7 +29,7 @@ public class ObjectPool : MonoBehaviour {
 
     /// <summary>
     /// Lấy object từ pool (hoặc tạo mới nếu hết)
-    /// </summary>
+    
     public GameObject GetFromPool() {
         if (pool.Count > 0) {
             GameObject obj = pool.Dequeue();
@@ -50,7 +50,7 @@ public class ObjectPool : MonoBehaviour {
 
     /// <summary>
     /// Trả object về pool để tái sử dụng
-    /// </summary>
+    
     public void ReturnToPool(GameObject obj) {
         obj.SetActive(false);
         obj.transform.SetParent(SampleController.instance.poolManager.giftHolder, false); // trả về holder

@@ -47,7 +47,7 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
 
     /// <summary>
     /// Áp dụng tất cả vật phẩm đã được trang bị từ DataManager
-    /// </summary>
+    
     public void ApplyEquippedItems() {
         int equippedHair = DataManager.Ins.GetEquippedHair();
         int equippedShield = DataManager.Ins.GetEquippedShield();
@@ -75,7 +75,7 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
 
     /// <summary>
     /// Lưu trạng thái hiện tại vào biến tạm
-    /// </summary>
+    
     public void SaveCurrentState() {
         // Kiểm tra DataManager đã sẵn sàng chưa
         if (DataManager.Ins == null || !DataManager.Ins.isLoaded) return;
@@ -86,7 +86,7 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
 
     /// <summary>
     /// Khôi phục trạng thái đã lưu trước đó
-    /// </summary>
+    
     public void RestoreSavedState() {
         ShowHair(savedHair);
         ShowShield(savedShield);
@@ -101,7 +101,7 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
 
     /// <summary>
     /// Hiển thị set full theo index
-    /// </summary>
+    
     /// <param name="equippedSetFull">Index của set full (-1 để ẩn set full)</param>
     public void ShowFullSet(int equippedSetFull) {
         ClearFullSetSpawnedItems();
@@ -125,7 +125,7 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
 
     /// <summary>
     /// Tạo các vật phẩm từ set full
-    /// </summary>
+    
     /// <param name="setIndex">Index của set full</param>
     private void SpawnFullSetItems(int setIndex) {
         FullSetInfo setInfo = list_fullSets[setIndex];
@@ -153,7 +153,7 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
 
     /// <summary>
     /// Xóa tất cả vật phẩm đã tạo từ set full
-    /// </summary>
+    
     private void ClearFullSetSpawnedItems() {
         if (currentFullSetHair != null) {
             Destroy(currentFullSetHair);
@@ -178,7 +178,7 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
 
     /// <summary>
     /// Hiển thị quần theo index
-    /// </summary>
+    
     /// <param name="index">Index của quần (-1 để ẩn quần)</param>
     private void ShowPant(int index) {
         if (pantRenderer != null && index >= 0 && index < list_pantMaterials.Count) {
@@ -188,7 +188,7 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
 
     /// <summary>
     /// Hiển thị tóc theo index
-    /// </summary>
+    
     /// <param name="index">Index của tóc (-1 để ẩn tóc)</param>
     private void ShowHair(int index) {
         if (obj_currentHair != null) {
@@ -203,7 +203,7 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
 
     /// <summary>
     /// Hiển thị khiên theo index
-    /// </summary>
+    
     /// <param name="index">Index của khiên (-1 để ẩn khiên)</param>
     private void ShowShield(int index) {
         if (obj_currentShield != null) {
@@ -218,7 +218,7 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
 
     /// <summary>
     /// Xóa tất cả vật phẩm đang trang bị (tóc và khiên)
-    /// </summary>
+    
     public void ClearEquippedItems() {
         if (obj_currentHair != null) {
             Destroy(obj_currentHair);
@@ -232,7 +232,7 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
 
     /// <summary>
     /// Ẩn tất cả vật phẩm đơn lẻ (tóc, khiên, quần)
-    /// </summary>
+    
     public void HideAllSingleItems() {
         ClearEquippedItems();
         ShowPant(-1);

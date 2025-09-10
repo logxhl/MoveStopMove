@@ -5,7 +5,7 @@ using UnityEngine;
 /// <summary>
 /// GiftSpawner
 /// Controls automatic spawning of gifts at intervals using ObjectPool.
-/// </summary>
+
 public class GiftSpawner : MonoBehaviour {
     public ObjectPool giftPool;        // Pool chứa gift
     public float spawnInterval = 20f;  // Thời gian giữa các lần spawn
@@ -25,7 +25,7 @@ public class GiftSpawner : MonoBehaviour {
 
     /// <summary>
     /// Spawn một gift tại vị trí random
-    /// </summary>
+    
     private void SpawnGift() {
         GameObject gift = giftPool.GetFromPool();
 

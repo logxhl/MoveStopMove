@@ -6,7 +6,7 @@ using UnityEngine.UI;
 /// <summary>
 /// EnemyIndicatorManager
 /// Quản lý UI indicator để chỉ hướng enemy khi nằm ngoài màn hình.
-/// </summary>
+
 public class EnemyIndicatorManager : MonoBehaviour {
     [Header("------------ Setup ------------")]
     public Camera mainCam;                   // Camera chính
@@ -28,7 +28,7 @@ public class EnemyIndicatorManager : MonoBehaviour {
 
     /// <summary>
     /// Xóa toàn bộ indicator
-    /// </summary>
+    
     public void ClearAllIndicators() {
         foreach (var kvp in enemyIndi) {
             if (kvp.Value.indicatorUI != null) {
@@ -40,7 +40,7 @@ public class EnemyIndicatorManager : MonoBehaviour {
 
     /// <summary>
     /// Đăng ký enemy mới để tạo indicator
-    /// </summary>
+    
     public void RegisterEnemy(EnemyAI enemy) {
         if (enemyIndi.ContainsKey(enemy.transform)) return;
 
@@ -61,7 +61,7 @@ public class EnemyIndicatorManager : MonoBehaviour {
 
     /// <summary>
     /// Update màu của indicator enemy
-    /// </summary>
+    
     public void UpdateEnemyColor(Transform enemyTransform, Color newColor) {
         if (enemyIndi.ContainsKey(enemyTransform)) {
             IndicatorData data = enemyIndi[enemyTransform];
@@ -74,7 +74,7 @@ public class EnemyIndicatorManager : MonoBehaviour {
 
     /// <summary>
     /// Gán màu cho indicator
-    /// </summary>
+    
     private void ApplyColorToIndicator(IndicatorData data, Color enemyColor) {
         if (data.indica != null) {
             data.indica.color = enemyColor;
@@ -87,7 +87,7 @@ public class EnemyIndicatorManager : MonoBehaviour {
 
     /// <summary>
     /// Xóa indicator của 1 enemy
-    /// </summary>
+    
     public void UnregisterEnemy(Transform enemy) {
         if (!enemyIndi.ContainsKey(enemy)) return;
         Destroy(enemyIndi[enemy].indicatorUI.gameObject);

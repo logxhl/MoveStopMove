@@ -47,7 +47,7 @@ public class PriceManager : MonoBehaviour {
 
     /// <summary>
     /// Xử lý sự kiện khi người dùng click vào một item trong shop
-    /// </summary>
+    
     /// <param name="index">Index của item được click</param>
     /// <param name="price">Giá tiền của item được click</param>
     private void OnItemClick(int index, int price) {
@@ -60,7 +60,7 @@ public class PriceManager : MonoBehaviour {
     /// <summary>
     /// Xử lý sự kiện khi người dùng click nút Buy
     /// Kiểm tra đủ tiền và thực hiện giao dịch mua item
-    /// </summary>
+    
     public void OnBuyBtnClick() {
         if (currentPrice <= 0) {
             Debug.Log("Chua chon item nao");
@@ -81,7 +81,7 @@ public class PriceManager : MonoBehaviour {
 
     /// <summary>
     /// Thiết lập trạng thái mặc định của các nút dựa trên trạng thái mua hàng
-    /// </summary>
+    
     /// <param name="ind">Index của item cần kiểm tra</param>
     public void SetDefaulBtn(int ind) {
         bool isPurchased = DataManager.Ins.IsPurchased("hair", ind);
@@ -100,7 +100,7 @@ public class PriceManager : MonoBehaviour {
     /// <summary>
     /// Xử lý sự kiện khi người dùng click nút Select/Equip
     /// Thiết lập item được chọn làm item đang trang bị
-    /// </summary>
+    
     public void ButtonSelect() {
         if (txtSelect.text == "SELECT") {
             DataManager.Ins.SetSelectedHairBtn(int_layerBtn);

@@ -5,7 +5,7 @@ using UnityEngine.UI;
 /// <summary>
 /// ShopPantManagerPlayerPrefs - Quản lý shop quần (Pant Shop)
 /// Xử lý preview, mua và highlight quần.
-/// </summary>
+
 public class ShopPantManagerPlayerPrefs : MonoBehaviour {
     // ==================== UI ELEMENTS ====================
     [Header("------------UI Buttons------------")]
@@ -43,7 +43,7 @@ public class ShopPantManagerPlayerPrefs : MonoBehaviour {
 
     /// <summary>
     /// Mua và trang bị pant đang preview
-    /// </summary>
+    
     private void BuyPant() {
         if (previewInd < 0) return;
 
@@ -57,7 +57,7 @@ public class ShopPantManagerPlayerPrefs : MonoBehaviour {
 
     /// <summary>
     /// Hiển thị preview pant được chọn
-    /// </summary>
+    
     private void PreviewPant(int ind) {
         PlayerVisualManagerPlayerPrefs.instance.ShowFullSet(-1);
         previewInd = ind;
@@ -69,7 +69,7 @@ public class ShopPantManagerPlayerPrefs : MonoBehaviour {
 
     /// <summary>
     /// Hiển thị pant bằng cách đổi material
-    /// </summary>
+    
     private void ShowPant(int ind) {
         if (pantRenderer != null && ind >= 0 && ind < list_pantMaterials.Count) {
             pantRenderer.material = list_pantMaterials[ind];
@@ -78,7 +78,7 @@ public class ShopPantManagerPlayerPrefs : MonoBehaviour {
 
     /// <summary>
     /// Highlight nút pant đang chọn
-    /// </summary>
+    
     private void HighlightPant(int ind) {
         for (int i = 0; i < list_pantBtns.Count; i++) {
             Outline outline = list_pantBtns[i].GetComponent<Outline>();

@@ -67,7 +67,7 @@ public class ChooseWepon : MonoBehaviour {
     #region Unity Methods
     /// <summary>
     /// Khởi tạo instance + setup listener
-    /// </summary>
+    
     private void Awake() {
         if (instance != null && instance != this) {
             Destroy(gameObject);
@@ -86,7 +86,7 @@ public class ChooseWepon : MonoBehaviour {
 
     /// <summary>
     /// Khởi tạo vũ khí sau khi DataManager đã load
-    /// </summary>
+    
     private void Start() {
         if (DataManager.Ins == null || !DataManager.Ins.isLoaded) {
             StartCoroutine(WaitForDataManager());
@@ -99,7 +99,7 @@ public class ChooseWepon : MonoBehaviour {
     #region Init Methods
     /// <summary>
     /// Chờ DataManager load xong
-    /// </summary>
+    
     private IEnumerator WaitForDataManager() {
         while (DataManager.Ins == null || !DataManager.Ins.isLoaded) {
             yield return null;
@@ -109,7 +109,7 @@ public class ChooseWepon : MonoBehaviour {
 
     /// <summary>
     /// Khởi tạo danh sách weapon và setup UI
-    /// </summary>
+    
     private void InitializeWeapons() {
         foreach (GameObject wp in wps)
             wp.SetActive(false);

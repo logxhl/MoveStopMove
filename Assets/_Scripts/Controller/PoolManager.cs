@@ -6,7 +6,7 @@ using UnityEngine;
 /// PoolManager
 /// Quản lý pool dùng chung cho nhiều loại prefab (weapon, enemy, gift).
 /// Sử dụng Dictionary để gom nhóm object theo prefab.
-/// </summary>
+
 public class PoolManager : MonoBehaviour {
     public static PoolManager instance;
 
@@ -29,7 +29,7 @@ public class PoolManager : MonoBehaviour {
 
     /// <summary>
     /// Lấy object từ pool (hoặc tạo mới nếu chưa có)
-    /// </summary>
+    
     /// <param name="prefab">Prefab để tạo object</param>
     /// <param name="parent">Holder chứa object (nếu null thì PoolManager là parent)</param>
     /// <param name="pos">Vị trí spawn (optional)</param>

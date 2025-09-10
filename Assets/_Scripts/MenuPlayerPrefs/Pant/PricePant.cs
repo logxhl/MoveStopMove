@@ -6,7 +6,7 @@ using UnityEngine.UI;
 /// <summary>
 /// PricePant - Quản lý shop quần (Pant Shop)
 /// Xử lý hiển thị giá, mua và chọn quần để trang bị
-/// </summary>
+
 public class PricePant : MonoBehaviour {
     // ==================== SHOP UI ELEMENTS ====================
     [Header("------------Pant Buttons & Prices------------")]
@@ -56,7 +56,7 @@ public class PricePant : MonoBehaviour {
 
     /// <summary>
     /// Xử lý khi người dùng click vào một item trong shop
-    /// </summary>
+    
     /// <param name="index">Index của item</param>
     /// <param name="price">Giá tiền của item</param>
     private void OnItemClick(int index, int price) {
@@ -69,7 +69,7 @@ public class PricePant : MonoBehaviour {
     /// <summary>
     /// Xử lý khi người dùng click nút Buy
     /// Kiểm tra coin và thực hiện giao dịch mua
-    /// </summary>
+    
     public void OnBuyBtnClick() {
         if (int_currentPrice <= 0) {
             Debug.Log("Chưa chọn item nào");
@@ -94,7 +94,7 @@ public class PricePant : MonoBehaviour {
     /// <summary>
     /// Thiết lập trạng thái mặc định của các nút
     /// (Buy/Select/Ads) dựa trên việc đã mua hay chưa
-    /// </summary>
+    
     /// <param name="ind">Index quần</param>
     public void SetDefaulBtn(int ind) {
         bool isPurchased = DataManager.Ins.IsPurchased("pant", ind);
@@ -114,7 +114,7 @@ public class PricePant : MonoBehaviour {
     /// <summary>
     /// Xử lý khi người dùng click nút Select/Equip
     /// Thiết lập quần làm trang bị hiện tại
-    /// </summary>
+    
     public void ButtonSelect() {
         if (txtSelect.text == "SELECT") {
             DataManager.Ins.SetSelectedPantBtn(int_layerBtn);

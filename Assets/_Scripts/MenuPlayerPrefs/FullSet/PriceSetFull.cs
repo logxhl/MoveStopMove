@@ -27,14 +27,14 @@ public class PriceSetFull : MonoBehaviour {
 
     /// <summary>
     /// Khởi tạo component - lấy reference đến text của nút Select
-    /// </summary>
+    
     private void Awake() {
         txtSelect = btnSelect.GetComponentInChildren<TextMeshProUGUI>();
     }
 
     /// <summary>
     /// Thiết lập sự kiện click cho tất cả các nút set full trong shop
-    /// </summary>
+    
     private void Start() {
         for (int i = 0; i < list_shopButtons.Count; i++) {
             int price = arrint_prices[i];
@@ -45,7 +45,7 @@ public class PriceSetFull : MonoBehaviour {
 
     /// <summary>
     /// Cập nhật trạng thái nút Select/Equip dựa trên set full đang được chọn
-    /// </summary>
+    
     private void Update() {
         int indBtn = DataManager.Ins.GetSelectedSetFullBtn();
         if (int_layerBtn == indBtn) {
@@ -60,7 +60,7 @@ public class PriceSetFull : MonoBehaviour {
 
     /// <summary>
     /// Xử lý sự kiện khi người dùng click vào một set full trong shop
-    /// </summary>
+    
     /// <param name="ind">Index của set full được click</param>
     /// <param name="price">Giá tiền của set full được click</param>
     private void OnItemClick(int ind, int price) {
@@ -73,7 +73,7 @@ public class PriceSetFull : MonoBehaviour {
     /// <summary>
     /// Xử lý sự kiện khi người dùng click nút Buy
     /// Kiểm tra đủ tiền và thực hiện giao dịch mua set full
-    /// </summary>
+    
     public void OnBuyBtnClick() {
         if (int_currentPrice <= 0) {
             Debug.Log("Chua chon item nao");
@@ -94,7 +94,7 @@ public class PriceSetFull : MonoBehaviour {
 
     /// <summary>
     /// Thiết lập trạng thái mặc định của các nút dựa trên trạng thái mua hàng của set full
-    /// </summary>
+    
     /// <param name="layerBtn">Index của set full cần kiểm tra</param>
     private void SetDefaulBtn(int layerBtn) {
         bool isPurchased = DataManager.Ins.IsPurchased("setfull", layerBtn);
@@ -113,7 +113,7 @@ public class PriceSetFull : MonoBehaviour {
     /// <summary>
     /// Xử lý sự kiện khi người dùng click nút Select/Equip
     /// Thiết lập set full được chọn làm set đang trang bị
-    /// </summary>
+    
     public void ButtonSelect() {
         if (txtSelect.text == "SELECT") {
             DataManager.Ins.SetSelectedSetFullBtn(int_layerBtn);

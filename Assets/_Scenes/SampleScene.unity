@@ -1135,7 +1135,7 @@ MonoBehaviour:
   spawnAreaMax: {x: 10, y: 10}
   spawnY: 3
   canSpawn: 1
-  totalEnemiesToSpawn: 4
+  totalEnemiesToSpawn: 1
   includePlayerInCount: 1
   aliveCountText: {fileID: 1865601685}
   colorMaterials:
@@ -1459,6 +1459,7 @@ MonoBehaviour:
   giftPool: {fileID: 764287860}
   spawnInterval: 5
   spawnRangeX: {x: -10, y: 10}
+  spawnRangeZ: {x: -10, y: 10}
   spawnHeight: 10
 --- !u!4 &407328842
 Transform:
@@ -9502,6 +9503,8 @@ MonoBehaviour:
   spawnEnemy: {fileID: 302175405}
   enemyIndi: {fileID: 440677450}
   poolManager: {fileID: 110621238}
+  autoAdvanceLevel: 1
+  levelUpDelay: 1
 --- !u!1 &1354521043
 GameObject:
   m_ObjectHideFlags: 0

@@ -6,7 +6,7 @@ using UnityEngine.UI;
 /// <summary>
 /// PriceShield - Quản lý shop khiên (Shield Shop)
 /// Xử lý hiển thị giá, mua, và chọn shield để trang bị
-/// </summary>
+
 public class PriceShield : MonoBehaviour {
     // ==================== SHOP UI ELEMENTS ====================
     [Header("------------Shield Buttons & Prices------------")]
@@ -56,7 +56,7 @@ public class PriceShield : MonoBehaviour {
 
     /// <summary>
     /// Xử lý khi người dùng click vào một shield trong shop
-    /// </summary>
+    
     /// <param name="index">Index của shield</param>
     /// <param name="price">Giá của shield</param>
     private void OnItemClick(int index, int price) {
@@ -69,7 +69,7 @@ public class PriceShield : MonoBehaviour {
     /// <summary>
     /// Xử lý khi người dùng click nút Buy
     /// Kiểm tra coin và thực hiện giao dịch mua
-    /// </summary>
+    
     public void OnBuyBtnClick() {
         if (int_currentPrice <= 0) {
             Debug.Log("Chưa chọn item nào");
@@ -92,7 +92,7 @@ public class PriceShield : MonoBehaviour {
     /// <summary>
     /// Thiết lập trạng thái mặc định của các nút
     /// (Buy/Select/Ads) dựa trên việc đã mua hay chưa
-    /// </summary>
+    
     /// <param name="ind">Index shield</param>
     private void SetDefaulBtn(int ind) {
         bool isPurchased = DataManager.Ins.IsPurchased("shield", ind);
@@ -112,7 +112,7 @@ public class PriceShield : MonoBehaviour {
     /// <summary>
     /// Xử lý khi người dùng click nút Select/Equip
     /// Thiết lập shield làm trang bị hiện tại
-    /// </summary>
+    
     public void ButtonSelect() {
         if (txtSelect.text == "SELECT") {
             DataManager.Ins.SetSelectedShieldBtn(int_layerBtn);

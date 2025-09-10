@@ -399,7 +399,7 @@ public class PlayerSceneZombie : MonoBehaviour {
 
     /// <summary>
     /// Áp dụng màu custom cho vũ khí từ DataManager
-    /// </summary>
+    
     private void ApplyCustomColorToPlayerWeapon(int weaponIndex, Material[] weaponMats, Material[] projectileMats) {
         if (weaponMats == null || projectileMats == null) {
             Debug.LogError("Material arrays bị null!");

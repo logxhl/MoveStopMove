@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fbb3c66d0e6fbc4793bfb644b6b5b10, type: 3}
   m_Name: NemVuKhi
   m_EditorClassIdentifier: 
-  soundName: 7
+  soundName: 6
   audioClip: {fileID: 8300000, guid: 45e189f419a53844b9f77828cf042567, type: 3}
   volume: 1
   loop: 0

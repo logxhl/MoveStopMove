@@ -12,9 +12,6 @@ public class UIManager : MonoBehaviour {
 
     [Header("--------DeadScene Settings----------")]
     public GameObject deadScene;
-    //public Canvas parentCanvas;
-    //private GameObject deadSceneInstance;
-
     public bool isDead = false;
 
     private void Start() {

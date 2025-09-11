@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fbb3c66d0e6fbc4793bfb644b6b5b10, type: 3}
   m_Name: CharacterDie
   m_EditorClassIdentifier: 
-  soundName: 6
+  soundName: 5
   audioClip: {fileID: 8300000, guid: b064ef2440de6c44799c19af6a6b6232, type: 3}
   volume: 1
   loop: 0

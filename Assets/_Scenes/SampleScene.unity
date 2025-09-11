@@ -9595,7 +9595,6 @@ MonoBehaviour:
   fixedJoyStick: {fileID: 812913333}
   topUI: {fileID: 626262643}
   coinText: {fileID: 893028358}
-  coinDeadScene: {fileID: 0}
   particleUpScale: {fileID: 1074730662}
   weaponData: {fileID: 11400000, guid: 8dc3f182f5357c8478988eeee1045894, type: 2}
   listWeapon: {fileID: 11400000, guid: 773a2a5daf8ef38459a05016d31397a5, type: 2}
@@ -11855,7 +11854,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: dc57abf75f228d04fb672c5fc34518b0, type: 2}
+  - {fileID: 2100000, guid: 1101891f85eb9584c91da7286ae7a679, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

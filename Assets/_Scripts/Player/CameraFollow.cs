@@ -56,7 +56,7 @@ public class CameraFollow : MonoBehaviour
         Vector3 desiredPosition = target.position + dynamicOffset;
         transform.position = Vector3.SmoothDamp(transform.position, desiredPosition, ref _velocity, smoothTime);
 
-        // ===== Giữ rotation cố định (top-down / isometric) =====
+        // ===== Giữ rotation cố định =====
         transform.rotation = Quaternion.Euler(45f, 0f, 0f);
         // chỉnh góc X để camera nghiêng nhiều hay ít
         // Y = 0f => nhìn thẳng trục Z, có thể đổi nếu muốn lệch góc

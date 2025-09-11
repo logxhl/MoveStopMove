@@ -192,7 +192,7 @@ public class AIOfZombie : MonoBehaviour {
 
         // Kiểm tra level up
         int coin = ControllerSceneZombie.instance.player.GetCoin();
-        if (coin == 10) {
+        if (coin == 50) {
             ControllerSceneZombie.instance.player.levelUp.gameObject.SetActive(true);
             ControllerSceneZombie.instance.player.ShowLevelUp();
         }

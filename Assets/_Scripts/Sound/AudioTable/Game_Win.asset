@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fbb3c66d0e6fbc4793bfb644b6b5b10, type: 3}
   m_Name: Game_Win
   m_EditorClassIdentifier: 
-  soundName: 4
+  soundName: 3
   audioClip: {fileID: 8300000, guid: 3f9df24e23a9cfc4bbcb24d35f881833, type: 3}
   volume: 1
   loop: 0

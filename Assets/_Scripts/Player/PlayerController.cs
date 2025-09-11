@@ -16,9 +16,9 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
     [Header("------------UI References------------")]
     public GameObject fixedJoyStick;                 // Joystick cố định trên UI
     public GameObject topUI;                         // UI panel phía trên
-    public TextMeshProUGUI textRank;                 // Text hiển thị rank
+    //public TextMeshProUGUI textRank;                 // Text hiển thị rank
     public TextMeshProUGUI coinText;                 // Text hiển thị coin
-    public TextMeshProUGUI coinDeadScene;            // Text hiển thị coin ở scene chết
+    //public TextMeshProUGUI coinDeadScene;            // Text hiển thị coin ở scene chết
     public ParticleSystem particleUpScale;           // Hiệu ứng particle khi up scale
 
     [Header("------------Data------------")]
@@ -46,12 +46,12 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
     private Dictionary<GameObject, Material> originalMats = new Dictionary<GameObject, Material>(); // Lưu materials gốc
     public bool isDeadPlayer = false;                // Trạng thái player đã chết
     public CircleAroundPlayer circle;                // Vòng tròn xung quanh player
-    
+
     public void Init() {
         rigid = GetComponent<Rigidbody>();
         SaveOriginalWeaponRotateState();
     }
-    
+
     // Xử lý update cho player - được gọi mỗi frame từ controller    
     public void HandleUpdatePlayer() {
         if (isDeadPlayer) return; // Không xử lý gì khi đã chết
@@ -60,7 +60,7 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
         ChangeWeapon();
         HandleMovement();
     }
-    
+
     // Xử lý di chuyển của player dựa trên input từ joystick    
     private void HandleMovement() {
         dir = joystick.inputDir;
@@ -88,9 +88,9 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
     }
 
     #region Trigger Events - Chỉ thông báo cho Controller
-    
+
     // Xử lý khi trigger enter - thông báo cho controller chính
-    
+
     private void OnTriggerEnter(Collider other) {
         if (other.CompareTag("Hammer")) {
             // Gọi trực tiếp đến SampleController
@@ -100,9 +100,9 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
         }
     }
 
-    
+
     // Xử lý khi collision enter - thông báo cho controller chính
-    
+
     private void OnCollisionEnter(Collision collision) {
         if (collision.gameObject.CompareTag("Gift")) {
             // Gọi trực tiếp đến SampleController
@@ -114,9 +114,9 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
     #endregion
 
     #region Public Methods for Controller
-    
+
     // Thực hiện animation và xử lý khi player chết
-    
+
     public void ExecuteDeath() {
         if (isDeadPlayer) return;
 
@@ -130,31 +130,15 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
         Invoke(nameof(SetDeactiveGameObj), 2);
     }
 
-    
+
     // Bật/tắt UI elements của player
-    
+
     public void SetUIElements(bool active) {
         fixedJoyStick.SetActive(active);
         topUI.SetActive(active);
     }
 
-    
-    // Cập nhật text rank hiển thị
-    
-    public void UpdateRankText(string rank) {
-        textRank.text = rank;
-    }
-
-    
-    // Cập nhật text coin ở scene chết
-    
-    public void UpdateDeadSceneCoin(string coinAmount) {
-        coinDeadScene.text = coinAmount;
-    }
-
-    
     // Thêm coin và xử lý up scale nếu đủ điều kiện
-    
     public void AddCoin(int amount) {
         coin += amount;
         coinText.text = coin.ToString();
@@ -174,7 +158,7 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
     #endregion
 
     #region Gift System
-    
+
     // Kích hoạt gift - tăng sức mạnh và kích thước    
     public void ActivateGift() {
         if (!isGift) {
@@ -193,7 +177,7 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
             CameraFollow.instance.ShiftUp(3f);
         }
     }
-        
+
     // Vô hiệu hóa gift - trở về trạng thái ban đầu    
     public void DeactivateGift() {
         if (isGift) {
@@ -222,9 +206,9 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
     #endregion
 
     #region Scaling Effects
-    
+
     // Tăng kích thước player và hiệu ứng particle sau mỗi 2 coin
-    
+
     public void UpScale() {
         if (countUpCoin % 2 == 0 && countUpCoin != 0) {
             particleUpScale.gameObject.SetActive(true);
@@ -239,37 +223,37 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
         }
     }
 
-    
+
     // Tắt hiệu ứng particle up scale
-    
+
     public void DisUpScale() {
         particleUpScale.gameObject.SetActive(false);
     }
     #endregion
 
     #region Helper Methods
-    
+
     // Vô hiệu hóa game object sau khi chết
-    
+
     void SetDeactiveGameObj() => gameObject.SetActive(false);
 
-    
+
     // Lấy scale projectile khi có gift
-    
+
     public Vector3 GetGiftProjectileScale() {
         return new Vector3(50, 50, 50);
     }
 
-    
+
     // Lấy scale projectile bình thường
-    
+
     public Vector3 GetNormalProjectileScale() {
         return new Vector3(20, 20, 20);
     }
     #endregion
 
     #region Weapon Management - Updated with DataManager
-    
+
     // Kiểm tra vật cản xung quanh và làm trong suốt vật cản gần player    
     private void CheckObstacle() {
         Collider[] hitColliders = Physics.OverlapSphere(transform.position, checkRadius, checkLayer);
@@ -309,7 +293,7 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
             originalMats.Remove(obj);
         }
     }
-    
+
     // Lưu trạng thái xoay vũ khí gốc từ DataManager    
     private void SaveOriginalWeaponRotateState() {
         // Kiểm tra DataManager có sẵn sàng không
@@ -328,7 +312,7 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
             }
         }
     }
-    
+
     // Thay đổi vũ khí dựa trên DataManager và custom settings    
     private void ChangeWeapon() {
         // Kiểm tra DataManager có sẵn sàng không
@@ -400,7 +384,7 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
             }
         }
     }
-        
+
     // Áp dụng màu custom cho vũ khí từ DataManager    
     private void ApplyCustomColorToPlayerWeapon(int weaponIndex, Material[] weaponMats, Material[] projectileMats) {
         if (weaponMats == null || projectileMats == null) {

@@ -1,5 +1,5 @@
+﻿using System;
 using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,7 +8,6 @@ public class PanelCountDown : MonoBehaviour {
     public GameObject panelCountDown;
     public TextMeshProUGUI countdownText;
     public Image circleImg;
-    //public float countdownTime;
     public float rotationSpeed = 100f;
     public float currentTime;
 
@@ -16,17 +15,27 @@ public class PanelCountDown : MonoBehaviour {
 
     public static PanelCountDown instance;
     public bool isCount = true;
+    public bool finished = false;
+    public Button exit;
 
     private void Awake() {
         instance = this;
         currentTime = 5;
         isCount = true;
+        finished = false;
+        if(exit != null ) {
+            exit.onClick.AddListener(FinishFunction);
+        }
     }
 
+    private void FinishFunction() {
+        finished = true;
+    }
 
     private void Update() {
-        Load();
-
+        if (isCount) {
+            Load();
+        }
     }
 
     public void UpdateShield(int count) {
@@ -40,14 +49,15 @@ public class PanelCountDown : MonoBehaviour {
         }
 
         countdownText.text = Mathf.CeilToInt(currentTime).ToString();
-
         circleImg.transform.Rotate(0, 0, -rotationSpeed * Time.deltaTime);
 
         if (currentTime <= 0) {
             panelCountDown.SetActive(false);
             isCount = false;
+            finished = true;  
         }
     }
+
     public void SetIsCount(bool isCount) {
         this.isCount = isCount;
     }

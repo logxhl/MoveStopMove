@@ -22,11 +22,11 @@ public class UIManager : MonoBehaviour {
     }
 
 
-    private void Update() {
-        if (PanelCountDown.instance != null && !PanelCountDown.instance.isCount) {
-            deadScene.SetActive(true);
-        }
-    }
+    //private void Update() {
+    //    if (PanelCountDown.instance != null && !PanelCountDown.instance.isCount) {
+    //        deadScene.SetActive(true);
+    //    }
+    //}
 
 
     public void UpdateShield(int count) {

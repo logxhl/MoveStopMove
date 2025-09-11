@@ -4944,6 +4944,26 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 13
       objectReference: {fileID: 0}
+    - target: {fileID: 7265629934322722877, guid: 61afdf2bd3fe1994987d107a63664656, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.13
+      objectReference: {fileID: 0}
+    - target: {fileID: 7265629934322722877, guid: 61afdf2bd3fe1994987d107a63664656, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.27
+      objectReference: {fileID: 0}
+    - target: {fileID: 7265629934322722877, guid: 61afdf2bd3fe1994987d107a63664656, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7265629934322722877, guid: 61afdf2bd3fe1994987d107a63664656, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.01
+      objectReference: {fileID: 0}
+    - target: {fileID: 7265629934322722877, guid: 61afdf2bd3fe1994987d107a63664656, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7281270476063379103, guid: 61afdf2bd3fe1994987d107a63664656, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 8
@@ -10312,11 +10332,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 580135453d8e6e44d9ec6eee6bad7466, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  attackSFX: {fileID: 8300000, guid: 45e189f419a53844b9f77828cf042567, type: 3}
-  deadSFX: {fileID: 8300000, guid: 919de2e922c8eac4e8146fd9a08c08c7, type: 3}
-  deadZombieSFX: {fileID: 8300000, guid: ed590b8024b001c45b2c6b594621c47b, type: 3}
-  clickSFX: {fileID: 8300000, guid: 5d4dd3bece804aa4299aa76d529c9394, type: 3}
-  loseSFX: {fileID: 8300000, guid: b0ecab52e9a553142a999ebe0df5bfa6, type: 3}
 --- !u!4 &1392654284
 Transform:
   m_ObjectHideFlags: 0
@@ -16932,7 +16947,7 @@ Transform:
   m_GameObject: {fileID: 7305280942703842754}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -15.35, y: 4, z: -54.48}
+  m_LocalPosition: {x: -1.95, y: 4, z: -66.82}
   m_LocalScale: {x: 0.7, y: 0.7, z: 0.7}
   m_ConstrainProportionsScale: 0
   m_Children:

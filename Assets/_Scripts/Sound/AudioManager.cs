@@ -3,16 +3,16 @@ using System.Collections.Generic;
 using UnityEngine;
 
 public class AudioManager : MonoBehaviour {
-    public static AudioManager Ins { get; private set; }
-    public List<SoundController> soundList;
-    public List<SoundController> musicList;
+    public static AudioManager Ins { get; private set; } // Singleton instance
+    public List<SoundController> soundList;              // Danh sách sound controllers
+    public List<SoundController> musicList;              // Danh sách music controllers
 
     [Header("--------------------Data---------------")]
-    public List<SoundData> soundDatas;
-    public SoundController music;
-    public SoundController soundButtonClick;
-    public bool isChangeTempVolume;
-    Dictionary<SoundData.SoundName, float> lastPlayTimeDic;
+    public List<SoundData> soundDatas;                   // Danh sách sound data
+    public SoundController music;                        // Music controller chính
+    public SoundController soundButtonClick;             // Sound controller cho button click
+    public bool isChangeTempVolume;                      // Đang thay đổi volume tạm thời
+    Dictionary<SoundData.SoundName, float> lastPlayTimeDic; // Dictionary lưu thời gian play cuối
 
     void Awake() {
         if (Ins != null && Ins != this) {
@@ -25,6 +25,7 @@ public class AudioManager : MonoBehaviour {
         lastPlayTimeDic = new Dictionary<SoundData.SoundName, float>();
     }
 
+    // Kiểm tra có thể play sound không (tránh spam)
     public bool CanPlaySound(SoundData.SoundName soundName) {
         if (lastPlayTimeDic.ContainsKey(soundName)) {
             if (Time.time >= lastPlayTimeDic[soundName]) {
@@ -37,6 +38,7 @@ public class AudioManager : MonoBehaviour {
         return true;
     }
 
+    // Thêm sound controller vào danh sách
     public void AddSoundList(SoundController soundController) {
         if (soundController.isMusic && !musicList.Contains(soundController)) {
             musicList.Add(soundController);
@@ -45,6 +47,7 @@ public class AudioManager : MonoBehaviour {
             soundList.Add(soundController);
     }
 
+    // Play nhạc nền
     public void PlayMusic(SoundData.SoundName soundName) {
         SoundData data = GetSoundData(soundName);
 
@@ -56,13 +59,12 @@ public class AudioManager : MonoBehaviour {
         music.PlaySound(soundName);
     }
 
-
+    // Play sound button click
     public void PlaySound_ButtonClick() {
         soundButtonClick.PlaySound(SoundData.SoundName.Button_Click);
-        //if (DataManager.Ins != null && DataManager.Ins.gameSave.vibrateAmount > 0)
-        //    Vibration.VibrateButton();
     }
 
+    // Tạm dừng tất cả sound
     public void PauseAllSound() {
         for (int i = soundList.Count - 1; i >= 0; i--) {
             if (soundList[i] == null) {
@@ -73,8 +75,7 @@ public class AudioManager : MonoBehaviour {
         }
     }
 
-    //Hàm giảm âm lượng music game theo thời gian
-    //Nếu < 0 thì tắt lun
+    // Giảm âm lượng music theo thời gian
     public void DelayMusic(float timeDelay) {
         music.audioSource.volume = music.audioSource.volume / 2;
         isChangeTempVolume = true;
@@ -88,6 +89,7 @@ public class AudioManager : MonoBehaviour {
             isChangeTempVolume = false;
     }
 
+    // Cập nhật volume cho tất cả sound và music
     public void UpdateVolume() {
         for (int i = soundList.Count - 1; i >= 0; i--) {
             if (soundList[i] == null) {
@@ -105,6 +107,7 @@ public class AudioManager : MonoBehaviour {
         }
     }
 
+    // Lấy sound data theo tên
     public SoundData GetSoundData(SoundData.SoundName soundName) {
         foreach (SoundData soundData in soundDatas) {
             if (soundData.soundName == soundName)
@@ -113,21 +116,23 @@ public class AudioManager : MonoBehaviour {
         Debug.LogWarning("Don't have sound " + soundName);
         return soundDatas[0];
     }
+
+    // Play sound effect
     public void PlaySound(SoundData.SoundName soundName) {
         // Kiểm tra cooldown
         if (!CanPlaySound(soundName)) return;
-
         // Tạo SoundController mới để phát SFX
         SoundController sc = new GameObject("Sound_" + soundName).AddComponent<SoundController>();
         sc.transform.SetParent(this.transform);
         sc.PlaySound(soundName);
     }
+
+    // Play sound và dừng nhạc nền
     public void PlaySound_StopMusic(SoundData.SoundName soundName) {
         // Dừng nhạc nền nếu đang phát
         if (music != null && music.audioSource.isPlaying) {
             music.audioSource.Stop();
         }
-
         // Phát SFX bình thường
         PlaySound(soundName);
     }

@@ -13,22 +13,22 @@ public class SoundData : ScriptableObject
     public enum SoundName
     {
         Music_Main,//Nhạc chín
-        Button_Click,//Âm thanh click
-        Confetti,//Âm thanh pháo hoa
+        Button_Click,//Âm thanh click        
         GameFail,//Âm thanh thua
         GameWin,//Âm thanh thắng
         ZombieDie, //Am thanh zombie die
-        CharacterDie,
-        NemVuKhi,
-        BreakTile,
-        Clear,
-        AddGrid,
-        Print,
-        Twist,
-        UnlockSlot,
-        WoolInvalid,
-        WoolUp,
-        Magnet,
-        CoinFly,
+        CharacterDie, //Am thanh charactor die
+        NemVuKhi, //Am thanh nem vu khi
+        //BreakTile,
+        //Clear,
+        //AddGrid,
+        //Print,
+        //Twist,
+        //UnlockSlot,
+        //WoolInvalid,
+        //WoolUp,
+        //Magnet,
+        //CoinFly,
+        //Confetti,//Âm thanh pháo hoa
     }
 }

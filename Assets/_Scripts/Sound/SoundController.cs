@@ -4,15 +4,16 @@ using UnityEngine;
 
 [RequireComponent(typeof(AudioSource))]
 public class SoundController : MonoBehaviour {
-    public AudioSource audioSource;
-    public bool isMusic;//Có phải là âm nhạc hay không
-    public SoundData soundData { get; private set; }
+    public AudioSource audioSource;      // AudioSource component
+    public bool isMusic;                 // Có phải là âm nhạc hay không
+    public SoundData soundData { get; private set; } // Sound data hiện tại
 
     private void Start() {
         audioSource = GetComponent<AudioSource>();
         audioSource.playOnAwake = false;
     }
 
+    // Phát sound với tên cụ thể
     public void PlaySound(SoundData.SoundName soundName) {
         if (AudioManager.Ins == null || !AudioManager.Ins.CanPlaySound(soundName)) return;
         soundData = AudioManager.Ins.GetSoundData(soundName);
@@ -30,18 +31,20 @@ public class SoundController : MonoBehaviour {
             AudioManager.Ins.AddSoundList(this);
     }
 
+    // Tạm dừng sound
     public void PauseSound() {
         if (audioSource != null && audioSource.isPlaying)
             audioSource.Pause();
     }
 
+    // Kiểm tra sound có đang phát không
     public bool IsSoundPlay() {
         if (audioSource == null) audioSource = GetComponent<AudioSource>();
         if (audioSource.clip == null) return false;
         return audioSource.isPlaying;
-
     }
 
+    // Cập nhật volume theo settings
     public void UpdateVolume() {
         if (audioSource == null) audioSource = GetComponent<AudioSource>();
         audioSource.volume = soundData.volume * (isMusic ? DataManager.Ins.gameSave.musicVolume : DataManager.Ins.gameSave.soundVolume);

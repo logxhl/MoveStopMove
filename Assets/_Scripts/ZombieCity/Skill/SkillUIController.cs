@@ -26,6 +26,9 @@ public class SkillUIController : MonoBehaviour
     }
     public void LoadRandomSkill()
     {
+        if (AudioManager.Ins != null) {
+            AudioManager.Ins.PlaySound_ButtonClick();
+        }
         Skill newSkill;
         do
         {
@@ -39,6 +42,9 @@ public class SkillUIController : MonoBehaviour
     }
     public void OnSelectSkill()
     {
+        if (AudioManager.Ins != null) {
+            AudioManager.Ins.PlaySound_ButtonClick();
+        }
         Debug.Log("Select skill: " + currentSkill.skillName);
         ControllerSceneZombie.instance.player.SetSkill(currentSkill);
         skillPanel.SetActive(false);

@@ -174,7 +174,10 @@ public class WeaponAttack : MonoBehaviour {
         }
         else {
             ThrowOneProjectile(dir, Vector3.zero);
-            SFXManager.Instance.PlayAttack();
+            //Play SFX nem vu khi
+            if (AudioManager.Ins != null) {
+                AudioManager.Ins.PlaySound(SoundData.SoundName.NemVuKhi);
+            }
 
             if (specialDoubleThrow) {
                 StartCoroutine(ThrowSecondProjectileAfterDelay(dir, 0.1f));
@@ -206,7 +209,10 @@ public class WeaponAttack : MonoBehaviour {
         ThrowOneProjectile(dir, leftOffset);
         ThrowOneProjectile(dir, rightOffset);
 
-        SFXManager.Instance.PlayAttack();
+        //Play SFX nem vu khi
+        if (AudioManager.Ins != null) {
+            AudioManager.Ins.PlaySound(SoundData.SoundName.NemVuKhi);
+        }
     }
 
     private void ThrowBoomerangProjectile(Vector3 dir) {
@@ -226,7 +232,10 @@ public class WeaponAttack : MonoBehaviour {
             Debug.LogError("ModelPrefab không có WeaponProjectile!");
         }
 
-        SFXManager.Instance.PlayAttack();
+        //Play SFX nem vu khi
+        if (AudioManager.Ins != null) {
+            AudioManager.Ins.PlaySound(SoundData.SoundName.NemVuKhi);
+        }
     }
 
     // Tạo projectile
@@ -252,7 +261,9 @@ public class WeaponAttack : MonoBehaviour {
         Vector3 rightDir = Quaternion.Euler(0, spreadAngle, 0) * dir;
         ThrowOneProjectile(rightDir, Vector3.zero);
 
-        SFXManager.Instance.PlayAttack();
+        if (AudioManager.Ins != null) {
+            AudioManager.Ins.PlaySound(SoundData.SoundName.NemVuKhi);
+        }
     }
 
     // Ném projectile thứ hai sau delay (double throw)
@@ -260,7 +271,9 @@ public class WeaponAttack : MonoBehaviour {
         yield return new WaitForSeconds(delay);
         Vector3 offset = new Vector3(0.3f, 0, 0);
         ThrowOneProjectile(dir, offset);
-        SFXManager.Instance.PlayAttack();
+        if (AudioManager.Ins != null) {
+            AudioManager.Ins.PlaySound(SoundData.SoundName.NemVuKhi);
+        }
     }
 
     // Vẽ gizmos để debug attack radius

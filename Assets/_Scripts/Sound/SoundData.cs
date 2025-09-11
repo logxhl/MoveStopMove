@@ -17,6 +17,9 @@ public class SoundData : ScriptableObject
         Confetti,//Âm thanh pháo hoa
         GameFail,//Âm thanh thua
         GameWin,//Âm thanh thắng
+        ZombieDie, //Am thanh zombie die
+        CharacterDie,
+        NemVuKhi,
         BreakTile,
         Clear,
         AddGrid,

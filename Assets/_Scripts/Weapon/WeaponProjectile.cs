@@ -245,7 +245,10 @@ public class WeaponProjectile : MonoBehaviour {
         EnemyAI actor = owner.GetComponent<EnemyAI>();
         SampleController.instance.spawnEnemy.canSpawn = false;
         actor.AddCoin(5);
-        SFXManager.Instance.DeadSFX();
+        if (AudioManager.Ins != null) {
+            AudioManager.Ins.PlaySound(SoundData.SoundName.CharacterDie);
+            AudioManager.Ins.PlaySound(SoundData.SoundName.GameFail);
+        }
     }
     
     // Xử lý khi trúng enemy    
@@ -272,7 +275,10 @@ public class WeaponProjectile : MonoBehaviour {
                 Debug.Log($"Enemy coin: {enemyShooter.GetCoin()}");
             }
 
-            SFXManager.Instance.DeadSFX();
+            //Play SFX Die
+            if (AudioManager.Ins != null) {
+                AudioManager.Ins.PlaySound(SoundData.SoundName.CharacterDie);
+            }
         }
     }
     

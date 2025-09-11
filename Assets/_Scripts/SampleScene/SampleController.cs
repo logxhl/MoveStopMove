@@ -58,15 +58,18 @@ public class SampleController : MonoBehaviour {
 
     private void Update() {
         CheckWinCondition();
-        if(!hasWon) {
+        if (!hasWon) {
             player.HandleUpdatePlayer();
-        }        
+        }
     }
     #endregion
 
     #region Initialization
     // Khởi tạo game (set skin, tắt deadScene, bật countDown)
     private void InitializeGame() {
+        if (AudioManager.Ins != null) {
+            AudioManager.Ins.PlayMusic(SoundData.SoundName.Music_Main);
+        }
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
         obj_deadScene.SetActive(false);
 
@@ -100,6 +103,7 @@ public class SampleController : MonoBehaviour {
         if (spawnEnemy.GetRemainingCount() == 1) {
             hasWon = true;   // chặn các lần gọi tiếp theo
             HandleWin();
+            AudioManager.Ins.PlaySound_StopMusic(SoundData.SoundName.GameWin);
         }
     }
 
@@ -127,7 +131,7 @@ public class SampleController : MonoBehaviour {
             StartCoroutine(HandleLevelAdvancement());
         }
     }
-    
+
     //  Xử lý tăng level với delay    
     private IEnumerator HandleLevelAdvancement() {
         yield return new WaitForSeconds(levelUpDelay);
@@ -135,7 +139,7 @@ public class SampleController : MonoBehaviour {
         AdvanceLevel();
     }
 
-    
+
     //  Tăng level lên 1    
     public void AdvanceLevel() {
         // Tăng level trong LevelManager
@@ -160,8 +164,11 @@ public class SampleController : MonoBehaviour {
 
         SetPlayerAlive(false);
 
-        SFXManager.Instance.DeadSFX();
-        SFXManager.Instance.LoseSFX();
+        // Phát âm thanh thua game
+        if (AudioManager.Ins != null) {
+            AudioManager.Ins.PlaySound_StopMusic(SoundData.SoundName.CharacterDie);
+            AudioManager.Ins.PlaySound_StopMusic(SoundData.SoundName.GameFail);
+        }
 
         if (player != null) {
             player.ExecuteDeath();
@@ -234,22 +241,34 @@ public class SampleController : MonoBehaviour {
     public void LoadScene() {
         Time.timeScale = 1f;
         SceneManager.LoadScene(1);
+        if (AudioManager.Ins != null) {
+            AudioManager.Ins.PlaySound_ButtonClick();
+        }
     }
 
     // Load scene menu
     public void LoadSceneMenu() {
         Time.timeScale = 1f;
         SceneManager.LoadScene(0);
+        if (AudioManager.Ins != null) {
+            AudioManager.Ins.PlaySound_StopMusic(SoundData.SoundName.Button_Click);
+        }
     }
 
     // Load scene Zombie City
     public void LoadSceneZombieCity() {
         Time.timeScale = 1f;
         SceneManager.LoadScene(2);
+        if (AudioManager.Ins != null) {
+            AudioManager.Ins.PlaySound_ButtonClick();
+        }
     }
 
     // Thoát game
     public void ExitGame() {
+        if (AudioManager.Ins != null) {
+            AudioManager.Ins.PlaySound_ButtonClick();
+        }
 #if UNITY_EDITOR
         EditorApplication.isPlaying = false;
 #else
@@ -260,11 +279,17 @@ public class SampleController : MonoBehaviour {
     // Dừng game
     public void PauseGame() {
         Time.timeScale = 0f;
+        if (AudioManager.Ins != null) {
+            AudioManager.Ins.PlaySound_ButtonClick();
+        }
     }
 
     // Bỏ dừng game
     public void UnPause() {
         Time.timeScale = 1f;
+        if (AudioManager.Ins != null) {
+            AudioManager.Ins.PlaySound_ButtonClick();
+        }
     }
     #endregion
 
@@ -395,13 +420,13 @@ public class SampleController : MonoBehaviour {
         }
         return false;
     }
-    
+
     //  Lấy level hiện tại    
     public int GetCurrentLevel() {
         return int_currentLevel;
     }
 
-    
+
     //  Set level trực tiếp (dùng cho testing)    
     public void SetLevel(int level) {
         if (LevelManager.instance != null) {
@@ -410,7 +435,7 @@ public class SampleController : MonoBehaviour {
         }
     }
 
-    
+
     //  Reset level về 1    
     public void ResetLevel() {
         if (LevelManager.instance != null) {
@@ -419,7 +444,7 @@ public class SampleController : MonoBehaviour {
         }
     }
 
-    
+
     //  Tăng level thủ công (không cần thắng)    
     public void ForceAdvanceLevel() {
         AdvanceLevel();

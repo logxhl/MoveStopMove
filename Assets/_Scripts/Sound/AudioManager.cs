@@ -46,15 +46,22 @@ public class AudioManager : MonoBehaviour {
     }
 
     public void PlayMusic(SoundData.SoundName soundName) {
-        if ((music.soundData != null && music.soundData.soundName == soundName) || (music.audioSource.clip != null && music.audioSource.clip.name == GetSoundData(soundName).audioClip.name)) return;
+        SoundData data = GetSoundData(soundName);
+
+        // Nếu đang phát đúng nhạc rồi thì bỏ qua
+        if (music.soundData != null &&
+            music.soundData.soundName == soundName &&
+            music.audioSource.isPlaying) return;
+
         music.PlaySound(soundName);
     }
 
-    //public void PlaySound_ButtonClick() {
-    //    soundButtonClick.PlaySound(SoundData.SoundName.Button_Click);
-    //    if (DataManager.Ins != null && DataManager.Ins.gameSave.vibrateAmount > 0)
-    //        Vibration.VibrateButton();
-    //}
+
+    public void PlaySound_ButtonClick() {
+        soundButtonClick.PlaySound(SoundData.SoundName.Button_Click);
+        //if (DataManager.Ins != null && DataManager.Ins.gameSave.vibrateAmount > 0)
+        //    Vibration.VibrateButton();
+    }
 
     public void PauseAllSound() {
         for (int i = soundList.Count - 1; i >= 0; i--) {
@@ -105,5 +112,23 @@ public class AudioManager : MonoBehaviour {
         }
         Debug.LogWarning("Don't have sound " + soundName);
         return soundDatas[0];
+    }
+    public void PlaySound(SoundData.SoundName soundName) {
+        // Kiểm tra cooldown
+        if (!CanPlaySound(soundName)) return;
+
+        // Tạo SoundController mới để phát SFX
+        SoundController sc = new GameObject("Sound_" + soundName).AddComponent<SoundController>();
+        sc.transform.SetParent(this.transform);
+        sc.PlaySound(soundName);
+    }
+    public void PlaySound_StopMusic(SoundData.SoundName soundName) {
+        // Dừng nhạc nền nếu đang phát
+        if (music != null && music.audioSource.isPlaying) {
+            music.audioSource.Stop();
+        }
+
+        // Phát SFX bình thường
+        PlaySound(soundName);
     }
 }

@@ -41,6 +41,9 @@ public class ControllerSceneZombie : MonoBehaviour {
         InitializeGame();
     }
     private void InitializeGame() {
+        if (AudioManager.Ins != null) {
+            AudioManager.Ins.PlayMusic(SoundData.SoundName.Music_Main);
+        }
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
         instance = this;
         winScene.SetActive(false);
@@ -50,6 +53,8 @@ public class ControllerSceneZombie : MonoBehaviour {
         }
         if (PanelCountDown.instance != null)
             PanelCountDown.instance.isCount = true;
+
+        
     }
 
     void Update() {
@@ -63,6 +68,7 @@ public class ControllerSceneZombie : MonoBehaviour {
                 spawnZombie.HasSpawned() &&
                 spawnZombie.GetRemainingCount() == 0) {
                 HandleWin();
+                AudioManager.Ins.PlaySound_StopMusic(SoundData.SoundName.GameWin);
             }
         }
     }
@@ -93,11 +99,14 @@ public class ControllerSceneZombie : MonoBehaviour {
 
     // Xử lý khi player chết
     private void HandlePlayerDeath(AIOfZombie zombie) {
+        if (AudioManager.Ins != null) {
+            AudioManager.Ins.PlaySound_StopMusic(SoundData.SoundName.CharacterDie);
+            AudioManager.Ins.PlaySound_StopMusic(SoundData.SoundName.GameFail);
+
+        }
         Debug.Log("Player Dead - handling death logic");
         SetPlayerAlive(false);
         zombie.SwitchState(ZombieState.Victory);
-        SFXManager.Instance.DeadSFX();
-        SFXManager.Instance.LoseSFX();
         player.ExecuteDeath();
         player.SetUIElements(false);
         spawnZombie?.NotifyCharacterDied(true);
@@ -159,6 +168,9 @@ public class ControllerSceneZombie : MonoBehaviour {
     public void LoadScene() {
         Time.timeScale = 1f;
         SceneManager.LoadScene(1);
+        if (AudioManager.Ins != null) {
+            AudioManager.Ins.PlaySound_ButtonClick();
+        }
     }
 
     // Load scene menu chính
@@ -166,6 +178,9 @@ public class ControllerSceneZombie : MonoBehaviour {
         Time.timeScale = 1f;
         panelLoad.SetActive(true);
         StartCoroutine(DelayLoadScene());
+        if (AudioManager.Ins != null) {
+            AudioManager.Ins.PlaySound_StopMusic(SoundData.SoundName.Button_Click);
+        }
     }
 
     // Coroutine delay load scene
@@ -182,6 +197,9 @@ public class ControllerSceneZombie : MonoBehaviour {
         winScene.SetActive(false);
         Time.timeScale = 1f;
         SceneManager.LoadScene(2);
+        if (AudioManager.Ins != null) {
+            AudioManager.Ins.PlaySound_ButtonClick();
+        }
     }
 
     // Thoát game
@@ -196,10 +214,16 @@ public class ControllerSceneZombie : MonoBehaviour {
     // Tạm dừng game
     public void PauseGame() {
         Time.timeScale = 0f;
+        if (AudioManager.Ins != null) {
+            AudioManager.Ins.PlaySound_ButtonClick();
+        }
     }
     // Tiếp tục game
     public void UnPause() {
         Time.timeScale = 1f;
+        if (AudioManager.Ins != null) {
+            AudioManager.Ins.PlaySound_ButtonClick();
+        }
     }
     #endregion
 

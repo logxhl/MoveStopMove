@@ -178,7 +178,10 @@ public class AIOfZombie : MonoBehaviour {
     // Xử lý khi zombie chết
     private void DieZombie() {
         DisablePhysics();
-        SFXManager.Instance.DeadZombieSFX();
+        //SFXManager.Instance.DeadZombieSFX();
+        if (AudioManager.Ins != null) {
+            AudioManager.Ins.PlaySound(SoundData.SoundName.ZombieDie);
+        }
         EffectHitZombie();
 
         // Thông báo cho spawn system

@@ -5497,7 +5497,7 @@ MonoBehaviour:
   - {fileID: 1829927761}
   navMeshCheckDistance: 2
   spawnDelay: 2
-  bossSpawnDelay: 3
+  bossSpawnDelay: 1
   aliveCountText: {fileID: 1865601685}
   player: {fileID: 5997329703631710161}
 --- !u!4 &685680006

@@ -3,24 +3,28 @@ using System.Collections.Generic;
 using UnityEngine;
 
 public class DataManager : MonoBehaviour {
-    public static DataManager Ins;
-    public bool isLoaded = false;
-    public GameSave gameSave;
-    public GameSave gameSave_BackUp;
+    public static DataManager Ins;                          // Singleton instance
+    public bool isLoaded = false;                           // Đã load data chưa
+    public GameSave gameSave;                               // Data game hiện tại
+    public GameSave gameSave_BackUp;                        // Backup data
 
+    // Lưu game khi ứng dụng pause
     void OnApplicationPause(bool pause) {
         if (pause == true)
             SaveGame();
     }
 
+    // Lưu game khi ứng dụng quit
     void OnApplicationQuit() {
         SaveGame();
     }
 
+    // Reset data khi reset component
     void Reset() {
         gameSave.isNew = true;
     }
 
+    // Khởi tạo DataManager
     public void Init() {
         if (Ins == null) {
             Ins = this;
@@ -32,6 +36,7 @@ public class DataManager : MonoBehaviour {
         }
     }
 
+    // Load data
     public void LoadData() {
         if (isLoaded == false) {
             if (PlayerPrefs.HasKey("GameSave"))
@@ -43,6 +48,7 @@ public class DataManager : MonoBehaviour {
         }
     }
 
+    // Lưu game
     public void SaveGame() {
         try {
             if (!isLoaded)
@@ -66,84 +72,234 @@ public class DataManager : MonoBehaviour {
         }
     }
 
+    // Khởi tạo data mới
     void InitData() {
         gameSave = new GameSave();
         gameSave.isNew = false;
     }
 
-    // Original methods
+    // ============ ORIGINAL METHODS ============
+
+    // Lấy level hiện tại
     public int GetLevel() {
         return gameSave.level;
     }
 
+    // Lưu level
     public void SaveLevel(int level) {
         gameSave.level = level;
         SaveGame();
     }
 
+    // Cập nhật volume sound
     public void UpdateSoundVolume(float volume) {
         gameSave.soundVolume = volume;
         SaveGame();
     }
 
+    // Cập nhật volume music
     public void UpdateMusicVolume(float volume) {
         gameSave.musicVolume = volume;
         SaveGame();
     }
 
+    // Cập nhật độ rung
     public void UpdateVibrateAmount(float amount) {
         gameSave.vibrateAmount = amount;
         SaveGame();
     }
 
+    // Cập nhật coin
     public void UpdateCoin(int coin) {
         gameSave.coin += coin;
         SaveGame();
     }
 
+    // Lấy ID level
     public int GetLevelId() {
         int levelCur = GetLevel();
         return levelCur;
+    }    
+
+    // ============ COIN METHODS ============
+
+    // Lấy số coin hiện tại
+    public int GetCoin() {
+        return gameSave.coin;
     }
 
-    // Equipment System Methods
+    // Thiết lập số coin
+    public void SetCoin(int coin) {
+        gameSave.coin = coin;
+        SaveGame();
+    }
+
+    // Tiêu coin
+    public bool SpendCoin(int amount) {
+        if (gameSave.coin >= amount) {
+            gameSave.coin -= amount;
+            SaveGame();
+            return true;
+        }
+        return false;
+    }
+
+    // ============ WEAPON SYSTEM METHODS ============
+
+    // Lấy weapon đang trang bị
+    public int GetEquippedWeapon() {
+        return gameSave.equippedWeapon;
+    }
+
+    // Thiết lập weapon trang bị
+    public void SetEquippedWeapon(int weaponIndex) {
+        gameSave.equippedWeapon = weaponIndex;
+        SaveGame();
+    }
+
+    // Kiểm tra weapon đã sở hữu chưa
+    public bool IsWeaponOwned(int weaponIndex) {
+        return gameSave.ownedWeapons.Contains(weaponIndex);
+    }
+
+    // Thêm weapon đã sở hữu
+    public void AddOwnedWeapon(int weaponIndex) {
+        if (!gameSave.ownedWeapons.Contains(weaponIndex)) {
+            gameSave.ownedWeapons.Add(weaponIndex);
+            SaveGame();
+        }
+    }
+
+    // Lấy danh sách weapon đã sở hữu
+    public List<int> GetOwnedWeapons() {
+        return new List<int>(gameSave.ownedWeapons);
+    }
+
+    // Lấy material index của weapon
+    public int GetWeaponMaterial(int weaponIndex) {
+        // Ensure lists are long enough
+        while (gameSave.weaponMaterials.Count <= weaponIndex) {
+            gameSave.weaponMaterials.Add(0);
+        }
+        return gameSave.weaponMaterials[weaponIndex];
+    }
+
+    // Thiết lập material index cho weapon
+    public void SetWeaponMaterial(int weaponIndex, int materialIndex) {
+        // Ensure lists are long enough
+        while (gameSave.weaponMaterials.Count <= weaponIndex) {
+            gameSave.weaponMaterials.Add(0);
+        }
+        gameSave.weaponMaterials[weaponIndex] = materialIndex;
+        SaveGame();
+    }
+
+    // Kiểm tra weapon có đang custom mode không
+    public bool GetWeaponCustomMode(int weaponIndex) {
+        // Ensure lists are long enough
+        while (gameSave.weaponCustomModes.Count <= weaponIndex) {
+            gameSave.weaponCustomModes.Add(false);
+        }
+        return gameSave.weaponCustomModes[weaponIndex];
+    }
+
+    // Thiết lập custom mode cho weapon
+    public void SetWeaponCustomMode(int weaponIndex, bool isCustom) {
+        // Ensure lists are long enough
+        while (gameSave.weaponCustomModes.Count <= weaponIndex) {
+            gameSave.weaponCustomModes.Add(false);
+        }
+        gameSave.weaponCustomModes[weaponIndex] = isCustom;
+        SaveGame();
+    }
+
+    // Lấy custom colors của weapon
+    public string GetWeaponCustomColors(int weaponIndex) {
+        // Ensure lists are long enough
+        while (gameSave.weaponCustomColors.Count <= weaponIndex) {
+            gameSave.weaponCustomColors.Add("");
+        }
+        return gameSave.weaponCustomColors[weaponIndex];
+    }
+
+    // Thiết lập custom colors cho weapon
+    public void SetWeaponCustomColors(int weaponIndex, string colorsData) {
+        // Ensure lists are long enough
+        while (gameSave.weaponCustomColors.Count <= weaponIndex) {
+            gameSave.weaponCustomColors.Add("");
+        }
+        gameSave.weaponCustomColors[weaponIndex] = colorsData;
+        SaveGame();
+    }
+
+    // Lưu màu custom cho weapon material
+    public void SaveWeaponCustomColor(int weaponIndex, int materialIndex, Color color) {
+        string key = $"CustomColor_{weaponIndex}_{materialIndex}";
+        string colorValue = ColorUtility.ToHtmlStringRGBA(color);
+        PlayerPrefs.SetString(key, colorValue);
+    }
+
+    // Load màu custom cho weapon material
+    public bool LoadWeaponCustomColor(int weaponIndex, int materialIndex, out Color color) {
+        string key = $"CustomColor_{weaponIndex}_{materialIndex}";
+        string colorHtml = PlayerPrefs.GetString(key, "");
+
+        if (!string.IsNullOrEmpty(colorHtml)) {
+            return ColorUtility.TryParseHtmlString("#" + colorHtml, out color);
+        }
+
+        color = Color.white;
+        return false;
+    }
+    // ============ EQUIPMENT SYSTEM METHODS ============
+
+    // Lấy hair đang trang bị
     public int GetEquippedHair() {
         return gameSave.equippedHair;
     }
 
+    // Lấy pant đang trang bị
     public int GetEquippedPant() {
         return gameSave.equippedPant;
     }
 
+    // Lấy shield đang trang bị
     public int GetEquippedShield() {
         return gameSave.equippedShield;
     }
 
+    // Lấy set full đang trang bị
     public int GetEquippedSetFull() {
         return gameSave.equippedSetFull;
     }
 
+    // Thiết lập hair trang bị
     public void SetEquippedHair(int index) {
         gameSave.equippedHair = index;
         SaveGame();
     }
 
+    // Thiết lập pant trang bị
     public void SetEquippedPant(int index) {
         gameSave.equippedPant = index;
         SaveGame();
     }
 
+    // Thiết lập shield trang bị
     public void SetEquippedShield(int index) {
         gameSave.equippedShield = index;
         SaveGame();
     }
 
+    // Thiết lập set full trang bị
     public void SetEquippedSetFull(int index) {
         gameSave.equippedSetFull = index;
         SaveGame();
     }
 
-    // Purchase Methods
+    // ============ PURCHASE METHODS ============
+
+    // Kiểm tra item đã mua chưa
     public bool IsPurchased(string itemType, int index) {
         switch (itemType.ToLower()) {
             case "hair":
@@ -159,6 +315,7 @@ public class DataManager : MonoBehaviour {
         }
     }
 
+    // Đánh dấu item đã mua
     public void SetPurchased(string itemType, int index) {
         switch (itemType.ToLower()) {
             case "hair":
@@ -181,155 +338,49 @@ public class DataManager : MonoBehaviour {
         SaveGame();
     }
 
-    // UI Selection Methods
+    // ============ UI SELECTION METHODS ============
+
+    // Lấy nút pant đang chọn
     public int GetSelectedPantBtn() {
         return gameSave.selectedPantBtn;
     }
 
+    // Thiết lập nút pant chọn
     public void SetSelectedPantBtn(int index) {
         gameSave.selectedPantBtn = index;
         SaveGame();
     }
 
+    // Lấy nút hair đang chọn
     public int GetSelectedHairBtn() {
         return gameSave.selectedHairBtn;
     }
 
+    // Thiết lập nút hair chọn
     public void SetSelectedHairBtn(int index) {
         gameSave.selectedHairBtn = index;
         SaveGame();
     }
 
+    // Lấy nút shield đang chọn
     public int GetSelectedShieldBtn() {
         return gameSave.selectedShieldBtn;
     }
 
+    // Thiết lập nút shield chọn
     public void SetSelectedShieldBtn(int index) {
         gameSave.selectedShieldBtn = index;
         SaveGame();
     }
 
+    // Lấy nút set full đang chọn
     public int GetSelectedSetFullBtn() {
         return gameSave.selectedSetFullBtn;
     }
 
+    // Thiết lập nút set full chọn
     public void SetSelectedSetFullBtn(int index) {
         gameSave.selectedSetFullBtn = index;
         SaveGame();
-    }
-
-    // Coin Methods
-    public int GetCoin() {
-        return gameSave.coin;
-    }
-
-    public void SetCoin(int coin) {
-        gameSave.coin = coin;
-        SaveGame();
-    }
-
-    public bool SpendCoin(int amount) {
-        if (gameSave.coin >= amount) {
-            gameSave.coin -= amount;
-            SaveGame();
-            return true;
-        }
-        return false;
-    }
-
-    // Weapon System Methods
-    public int GetEquippedWeapon() {
-        return gameSave.equippedWeapon;
-    }
-
-    public void SetEquippedWeapon(int weaponIndex) {
-        gameSave.equippedWeapon = weaponIndex;
-        SaveGame();
-    }
-
-    public bool IsWeaponOwned(int weaponIndex) {
-        return gameSave.ownedWeapons.Contains(weaponIndex);
-    }
-
-    public void AddOwnedWeapon(int weaponIndex) {
-        if (!gameSave.ownedWeapons.Contains(weaponIndex)) {
-            gameSave.ownedWeapons.Add(weaponIndex);
-            SaveGame();
-        }
-    }
-
-    public List<int> GetOwnedWeapons() {
-        return new List<int>(gameSave.ownedWeapons);
-    }
-
-    public int GetWeaponMaterial(int weaponIndex) {
-        // Ensure lists are long enough
-        while (gameSave.weaponMaterials.Count <= weaponIndex) {
-            gameSave.weaponMaterials.Add(0);
-        }
-        return gameSave.weaponMaterials[weaponIndex];
-    }
-
-    public void SetWeaponMaterial(int weaponIndex, int materialIndex) {
-        // Ensure lists are long enough
-        while (gameSave.weaponMaterials.Count <= weaponIndex) {
-            gameSave.weaponMaterials.Add(0);
-        }
-        gameSave.weaponMaterials[weaponIndex] = materialIndex;
-        SaveGame();
-    }
-
-    public bool GetWeaponCustomMode(int weaponIndex) {
-        // Ensure lists are long enough
-        while (gameSave.weaponCustomModes.Count <= weaponIndex) {
-            gameSave.weaponCustomModes.Add(false);
-        }
-        return gameSave.weaponCustomModes[weaponIndex];
-    }
-
-    public void SetWeaponCustomMode(int weaponIndex, bool isCustom) {
-        // Ensure lists are long enough
-        while (gameSave.weaponCustomModes.Count <= weaponIndex) {
-            gameSave.weaponCustomModes.Add(false);
-        }
-        gameSave.weaponCustomModes[weaponIndex] = isCustom;
-        SaveGame();
-    }
-
-    public string GetWeaponCustomColors(int weaponIndex) {
-        // Ensure lists are long enough
-        while (gameSave.weaponCustomColors.Count <= weaponIndex) {
-            gameSave.weaponCustomColors.Add("");
-        }
-        return gameSave.weaponCustomColors[weaponIndex];
-    }
-
-    public void SetWeaponCustomColors(int weaponIndex, string colorsData) {
-        // Ensure lists are long enough
-        while (gameSave.weaponCustomColors.Count <= weaponIndex) {
-            gameSave.weaponCustomColors.Add("");
-        }
-        gameSave.weaponCustomColors[weaponIndex] = colorsData;
-        SaveGame();
-    }
-
-    // Helper method to save individual weapon custom color
-    public void SaveWeaponCustomColor(int weaponIndex, int materialIndex, Color color) {
-        string key = $"CustomColor_{weaponIndex}_{materialIndex}";
-        string colorValue = ColorUtility.ToHtmlStringRGBA(color);
-        PlayerPrefs.SetString(key, colorValue);
-    }
-
-    // Helper method to load individual weapon custom color
-    public bool LoadWeaponCustomColor(int weaponIndex, int materialIndex, out Color color) {
-        string key = $"CustomColor_{weaponIndex}_{materialIndex}";
-        string colorHtml = PlayerPrefs.GetString(key, "");
-
-        if (!string.IsNullOrEmpty(colorHtml)) {
-            return ColorUtility.TryParseHtmlString("#" + colorHtml, out color);
-        }
-
-        color = Color.white;
-        return false;
     }
 }

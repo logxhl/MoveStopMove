@@ -25214,7 +25214,7 @@ MonoBehaviour:
   isLoaded: 0
   gameSave:
     isNew: 0
-    coin: 10360
+    coin: 10245
     heart: 0
     amountBoosterAddSlotTemp: 1
     amountBoosterEmptySlotTemp: 1

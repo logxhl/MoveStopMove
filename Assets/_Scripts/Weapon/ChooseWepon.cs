@@ -23,7 +23,7 @@ public class ChooseWepon : MonoBehaviour {
     private GameObject currentWeapon;    // Weapon đang trang bị
 
     [Header("------------UI Buy Button------------")]
-    public Button btnBuyCoin;            // Button mua/trang bị
+    public Button btnBuyCoin;            // Button trang bị
     public Image btnBuyCoinImg;          // Image button
     public TextMeshProUGUI textBuyCoin;  // Text button
     public Color equipColor = Color.yellow * 0.8f; // Màu khi đã equip
@@ -62,11 +62,9 @@ public class ChooseWepon : MonoBehaviour {
     private bool isCustomMode = false;                // Đang ở chế độ custom
 
     [Header("------------UI References------------")]
-    public Button btnWeapon;              // Nút weapon chính
+    public Button btnWeapon;              // Nút weapon chính(Nút nhấn vào để hiện popup shop weapon)
 
     #region Unity Methods
-
-    // Khởi tạo instance và setup listener
     private void Awake() {
         if (instance != null && instance != this) {
             Destroy(gameObject);
@@ -83,7 +81,6 @@ public class ChooseWepon : MonoBehaviour {
         }
     }
 
-    // Khởi tạo weapon sau khi DataManager load xong
     private void Start() {
         if (DataManager.Ins == null || !DataManager.Ins.isLoaded) {
             StartCoroutine(WaitForDataManager());
@@ -118,6 +115,7 @@ public class ChooseWepon : MonoBehaviour {
             }
         }
 
+        // Trang bị weapon
         EquipWeapon(count);
         SetMaterial();
 

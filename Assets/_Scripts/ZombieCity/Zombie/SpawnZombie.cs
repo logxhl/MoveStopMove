@@ -101,7 +101,7 @@ public class SpawnZombie : MonoBehaviour {
         // Quay về hướng Player
         if (player != null) {
             Vector3 dir = (player.position - pos).normalized;
-            if (dir != Vector3.zero) {
+            if (dir.sqrMagnitude > 1e-6f) {
                 zombie.transform.rotation = Quaternion.LookRotation(new Vector3(dir.x, 0, dir.z));
             }
         }

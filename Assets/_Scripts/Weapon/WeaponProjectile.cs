@@ -63,7 +63,7 @@ public class WeaponProjectile : MonoBehaviour {
         SetupIgnoreCollision();
 
         // Thiết lập rotation ban đầu
-        if (!checkRotate && this.direction != Vector3.zero) {
+        if (!checkRotate && this.direction.sqrMagnitude > 1e-6f) {
             transform.rotation = Quaternion.LookRotation(this.direction);
         }
         else if (checkRotate) {

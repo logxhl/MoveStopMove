@@ -5,56 +5,70 @@ using UnityEngine;
 
 [Serializable]
 public class GameSave {
-    public bool isNew;
-    public int coin;
-    public int heart;
+    // ============ BASIC GAME DATA ============
+    [Header("------------Basic Game Data------------")]
+    public bool isNew;                          // Đánh dấu save mới
+    public int coin;                            // Số xu của người chơi
+    public int heart;                           // Số mạng/HP của người chơi
     public int amountBoosterAddSlotTemp, amountBoosterEmptySlotTemp, amountBoosterHammerBreak, amountBoosterMagnet;
-    public bool isDoneTutGameplay;
+    // Số lượng booster hiện có
+    public bool isDoneTutGameplay;              // Đã hoàn thành tutorial gameplay chưa
     public bool isUnlockBoosterAddSlotTemp, isUnlockBoosterEmptySlotTemp, isUnlockBoosterHammerBreak, isUnlockBoosterMagnet;
-    public int level;
-    public int levelStart;
-    public int levelEnd;
+    // Trạng thái mở khóa booster
+    public int level;                           // Level hiện tại
+    public int levelStart;                      // Level bắt đầu
+    public int levelEnd;                        // Level kết thúc
 
     [Space]
-    // Shop Equipment Data
-    public int equippedHair = -1;
-    public int equippedPant = -1;
-    public int equippedShield = -1;
-    public int equippedSetFull = -1;
+    // ============ SHOP EQUIPMENT DATA ============
+    [Header("------------Shop Equipment Data------------")]
+    public int equippedHair = -1;               // ID tóc đang trang bị
+    public int equippedPant = -1;               // ID quần đang trang bị
+    public int equippedShield = -1;             // ID khiên đang trang bị
+    public int equippedSetFull = -1;            // ID set full đang trang bị
 
-    // Purchased Items
-    public List<int> purchasedHairs = new List<int>();
-    public List<int> purchasedPants = new List<int>();
-    public List<int> purchasedShields = new List<int>();
-    public List<int> purchasedSetFulls = new List<int>();
+    // ============ PURCHASED ITEMS ============
+    [Header("------------Purchased Items------------")]
+    public List<int> purchasedHairs = new List<int>();       // Danh sách tóc đã mua
+    public List<int> purchasedPants = new List<int>();       // Danh sách quần đã mua
+    public List<int> purchasedShields = new List<int>();     // Danh sách khiên đã mua
+    public List<int> purchasedSetFulls = new List<int>();    // Danh sách set full đã mua
 
-    // Legacy fields (keep for backward compatibility)
-    public string idPant;
-    public string idHat;
-    public string idShield;
-    public List<string> objectsBought;
-
-    [Space]
-    // UI Selection (for shop preview)
-    public int selectedPantBtn = -1;
-    public int selectedHairBtn = -1;
-    public int selectedShieldBtn = -1;
-    public int selectedSetFullBtn = -1;
-
-    public float soundVolume;
-    public float musicVolume;
-    public float vibrateAmount;
-    public int daysPlayed;
-    public int sessionStart;
-    public bool isNoAds;
-    public string heartTime;
+    // ============ LEGACY FIELDS ============
+    [Header("------------Legacy Fields------------")]
+    public string idPant;                       // Legacy - ID quần
+    public string idHat;                        // Legacy - ID mũ
+    public string idShield;                     // Legacy - ID khiên
+    public List<string> objectsBought;          // Legacy - Danh sách object đã mua
 
     [Space]
-    public int equippedWeapon;
-    public List<int> ownedWeapons = new List<int>();
-    public List<int> weaponMaterials = new List<int>();
-    public List<bool> weaponCustomModes = new List<bool>();
-    public List<string> weaponCustomColors = new List<string>();
+    // ============ UI SELECTION ============
+    [Header("------------UI Selection------------")]
+    public int selectedPantBtn = -1;            // Nút preview quần
+    public int selectedHairBtn = -1;            // Nút preview tóc
+    public int selectedShieldBtn = -1;          // Nút preview khiên
+    public int selectedSetFullBtn = -1;         // Nút preview set full
+
+    // ============ SETTINGS ============
+    [Header("------------Settings------------")]
+    public float soundVolume;                   // Âm lượng hiệu ứng
+    public float musicVolume;                   // Âm lượng nhạc nền
+    public float vibrateAmount;                 // Độ rung
+    public int daysPlayed;                      // Số ngày đã chơi
+    public int sessionStart;                    // Session bắt đầu
+    public bool isNoAds;                        // Đã mua No Ads chưa
+    public string heartTime;                    // Thời gian hồi tim
+
+    [Space]
+    // ============ WEAPON SYSTEM ============
+    [Header("------------Weapon System------------")]
+    public int equippedWeapon;                  // Vũ khí đang trang bị
+    public List<int> ownedWeapons = new List<int>();        // Danh sách vũ khí đã sở hữu
+    public List<int> weaponMaterials = new List<int>();     // Danh sách materials vũ khí
+    public List<bool> weaponCustomModes = new List<bool>(); // Danh sách chế độ custom
+    public List<string> weaponCustomColors = new List<string>(); // Danh sách màu custom
+
+    // ===== Constructor =====
     public GameSave() {
         // Legacy initialization
         idPant = "";
@@ -62,7 +76,7 @@ public class GameSave {
         idShield = "";
         objectsBought = new List<string>();
 
-        // New equipment system initialization
+        // Khởi tạo hệ thống equipment mới
         equippedHair = -1;
         equippedPant = -1;
         equippedShield = -1;
@@ -78,13 +92,14 @@ public class GameSave {
         selectedShieldBtn = -1;
         selectedSetFullBtn = -1;
 
-        // Weapon system initialization
-        equippedWeapon = 0; // default weapon
-        ownedWeapons = new List<int> { 0 }; // player owns weapon 0 by default
+        // Khởi tạo hệ thống vũ khí
+        equippedWeapon = 0;                     // Vũ khí mặc định
+        ownedWeapons = new List<int> { 0 };     // Mặc định sở hữu vũ khí 0
         weaponMaterials = new List<int>();
         weaponCustomModes = new List<bool>();
         weaponCustomColors = new List<string>();
 
+        // Khởi tạo dữ liệu cơ bản
         isNew = true;
         level = 0;
         levelStart = -1;
@@ -96,6 +111,8 @@ public class GameSave {
         isNoAds = false;
         sessionStart = 0;
         daysPlayed = 0;
+
+        // Booster mặc định = 1
         amountBoosterAddSlotTemp = amountBoosterEmptySlotTemp = amountBoosterHammerBreak = amountBoosterMagnet = 1;
     }
 }

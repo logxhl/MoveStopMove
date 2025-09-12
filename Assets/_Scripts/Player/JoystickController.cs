@@ -2,26 +2,22 @@
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class JoystickController : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
-{
-    public RectTransform joystickBG;     
+public class JoystickController : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler {
+    public RectTransform joystickBG;
     public RectTransform joystickHandle;
-    public float joystickRadius = 60f;   
+    public float joystickRadius = 60f;
     [HideInInspector] public Vector2 inputDir; // Hướng đầu ra (-1..1)
 
-    private void Start()
-    {
+    private void Start() {
         if (joystickBG == null) joystickBG = GetComponent<RectTransform>();
         ResetHandle();
     }
 
-    public void OnPointerDown(PointerEventData eventData)
-    {
+    public void OnPointerDown(PointerEventData eventData) {
         OnDrag(eventData); // Khi nhấn vào joystick, tính luôn vị trí kéo
     }
 
-    public void OnDrag(PointerEventData eventData)
-    {
+    public void OnDrag(PointerEventData eventData) {
         Vector2 pos;
         RectTransformUtility.ScreenPointToLocalPointInRectangle(
             joystickBG, eventData.position, eventData.pressEventCamera, out pos);
@@ -31,16 +27,14 @@ public class JoystickController : MonoBehaviour, IPointerDownHandler, IDragHandl
             dir = dir.normalized * joystickRadius;
 
         joystickHandle.anchoredPosition = dir;
-        inputDir = dir / joystickRadius; // (-1..1)
+        inputDir = dir / joystickRadius;
     }
 
-    public void OnPointerUp(PointerEventData eventData)
-    {
+    public void OnPointerUp(PointerEventData eventData) {
         ResetHandle();
     }
 
-    void ResetHandle()
-    {
+    void ResetHandle() {
         joystickHandle.anchoredPosition = Vector2.zero;
         inputDir = Vector2.zero;
     }

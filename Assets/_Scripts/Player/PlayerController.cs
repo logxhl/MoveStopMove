@@ -66,14 +66,14 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
         dir = joystick.inputDir;
         move = new Vector3(dir.x, 0, dir.y);
 
-        if (move != Vector3.zero)
+        if (move.sqrMagnitude > 1e-6f)
             if (!animationController.IsPlayingUnStopAnimation)
                 animationController.OnSpecialAnimationEnd();
 
         if (!animationController.IsPlayingSpecialAnimation && !animationController.IsPlayingUnStopAnimation) {
             transform.Translate(move.normalized * moveSpeed * Time.deltaTime, Space.World);
 
-            if (move != Vector3.zero) {
+            if (move.sqrMagnitude > 1e-6f) {
                 playerState = PlayerState.Run;
                 transform.forward = move.normalized;
                 animationController.SetRunAnimation();

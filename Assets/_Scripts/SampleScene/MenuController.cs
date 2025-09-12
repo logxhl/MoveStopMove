@@ -13,9 +13,7 @@ public class MenuController : MonoBehaviour {
     [Header("---------UI References-----------")]
     public TextMeshProUGUI textCoin;
     private int int_coin = 0;
-
     private int currentLevel;
-
 
     private void Awake() {
         if (instance == null) {
@@ -73,19 +71,5 @@ public class MenuController : MonoBehaviour {
     }
     public void SetPlayerAlive(bool alive) {
         IsPlayerAlive = alive;
-    }
-    public void SaveCoin(int coinEarned) {
-        // Lấy coin cũ từ PlayerPrefs (nếu chưa có thì mặc định = 0)
-        int oldCoin = PlayerPrefs.GetInt("PlayerCoin", 0);
-
-        // Cộng coin mới vào coin cũ
-        int totalCoin = oldCoin + coinEarned;
-
-        // Lưu lại
-        PlayerPrefs.SetInt("PlayerCoin", totalCoin);
-        PlayerPrefs.Save();
-    }
-    public void SaveWeapon() {
-        //PlayerPrefs.SetInt("WeaponData", ChooseWepon.instance.count);
     }
 }

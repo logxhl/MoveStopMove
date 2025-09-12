@@ -32,7 +32,7 @@ public class SpawnZombie : MonoBehaviour {
 
     [Header("------------Spawn Timing------------")]
     public float spawnDelay = 2f;                      // Delay giữa các lần spawn
-    public float bossSpawnDelay = 3f;                  // Delay spawn boss
+    public float bossSpawnDelay = 1f;                  // Delay spawn boss
 
     // ============ UI ============
     [Header("------------UI------------")]
@@ -150,8 +150,7 @@ public class SpawnZombie : MonoBehaviour {
     public int GetZombieAlive() {
         return zombiesAlive;
     }
-
-    
+        
     // Lấy điểm ngẫu nhiên trên NavMesh    
     private Vector3 GetRandomNavMeshPoint(Vector3 center, float radius) {
         for (int i = 0; i < 30; i++) {
@@ -168,8 +167,7 @@ public class SpawnZombie : MonoBehaviour {
     public void NotifyCharacterDied(bool isPlayer = false) {
         NotifyEnemyKilled(isPlayer);
     }
-
-    
+        
     // Xử lý khi enemy bị giết và kiểm tra spawn boss    
     public void NotifyEnemyKilled(bool isPlayer = false) {
         if (isPlayer) {

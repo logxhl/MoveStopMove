@@ -61,7 +61,7 @@ public class PlayerSceneZombie : MonoBehaviour {
         shieldShpere.SetActive(false);
     }
 
-    void Update() {
+    public void HandleUpdate() {
         if (isDeadPlayer) return; // Không xử lý gì khi đã chết
 
         ChangeWeapon();
@@ -394,9 +394,7 @@ public class PlayerSceneZombie : MonoBehaviour {
         }
     }
 
-    /// <summary>
-    /// Áp dụng màu custom cho vũ khí từ DataManager
-
+    // Áp dụng màu custom cho vũ khí từ DataManager
     private void ApplyCustomColorToPlayerWeapon(int weaponIndex, Material[] weaponMats, Material[] projectileMats) {
         if (weaponMats == null || projectileMats == null) {
             Debug.LogError("Material arrays bị null!");
@@ -450,15 +448,4 @@ public class PlayerSceneZombie : MonoBehaviour {
         }
     }
     #endregion
-
-
-    // Đổi pant theo PlayerPrefs
-    public void GetPant() {
-        int index = PlayerPrefs.GetInt("SelectedPant");
-        for (int i = 0; i < listPant.pantInfo.Length; i++) {
-            if (index == listPant.pantInfo[i].index) {
-                currentPant.GetComponent<SkinnedMeshRenderer>().material = listPant.pantInfo[i].pantMaterials;
-            }
-        }
-    }
 }

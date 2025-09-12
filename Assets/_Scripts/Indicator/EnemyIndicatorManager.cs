@@ -3,10 +3,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// EnemyIndicatorManager
-/// Quản lý UI indicator để chỉ hướng enemy khi nằm ngoài màn hình.
-
 public class EnemyIndicatorManager : MonoBehaviour {
     [Header("------------ Setup ------------")]
     public Camera mainCam;                   // Camera chính
@@ -26,9 +22,7 @@ public class EnemyIndicatorManager : MonoBehaviour {
     public Image oval;                       // Hình oval viền
     public GameObject player;                // Player (để check die)
 
-    /// <summary>
-    /// Xóa toàn bộ indicator
-    
+    // Xóa toàn bộ indicator    
     public void ClearAllIndicators() {
         foreach (var kvp in enemyIndi) {
             if (kvp.Value.indicatorUI != null) {
@@ -38,9 +32,7 @@ public class EnemyIndicatorManager : MonoBehaviour {
         enemyIndi.Clear();
     }
 
-    /// <summary>
-    /// Đăng ký enemy mới để tạo indicator
-    
+    // Đăng ký enemy mới để tạo indicator    
     public void RegisterEnemy(EnemyAI enemy) {
         if (enemyIndi.ContainsKey(enemy.transform)) return;
 
@@ -48,7 +40,7 @@ public class EnemyIndicatorManager : MonoBehaviour {
         GameObject ind = Instantiate(indicatorPrefab, indicatorsParent);
         ind.SetActive(true);
 
-        // Nếu prefab có script EnemyIndicator → khởi tạo với coinText
+        // Nếu prefab có script EnemyIndicator -> khởi tạo với coinText
         EnemyIndicator indScript = ind.GetComponent<EnemyIndicator>();
         if (indScript != null) {
             indScript.Init(enemy.coinText);
@@ -59,9 +51,7 @@ public class EnemyIndicatorManager : MonoBehaviour {
         enemyIndi[enemy.transform] = indicatorData;
     }
 
-    /// <summary>
-    /// Update màu của indicator enemy
-    
+    // Update màu của indicator enemy    
     public void UpdateEnemyColor(Transform enemyTransform, Color newColor) {
         if (enemyIndi.ContainsKey(enemyTransform)) {
             IndicatorData data = enemyIndi[enemyTransform];
@@ -72,9 +62,7 @@ public class EnemyIndicatorManager : MonoBehaviour {
         }
     }
 
-    /// <summary>
-    /// Gán màu cho indicator
-    
+    // Gán màu cho indicator    
     private void ApplyColorToIndicator(IndicatorData data, Color enemyColor) {
         if (data.indica != null) {
             data.indica.color = enemyColor;
@@ -85,15 +73,12 @@ public class EnemyIndicatorManager : MonoBehaviour {
         }
     }
 
-    /// <summary>
-    /// Xóa indicator của 1 enemy
-    
+    // Xóa indicator của 1 enemy    
     public void UnregisterEnemy(Transform enemy) {
         if (!enemyIndi.ContainsKey(enemy)) return;
         Destroy(enemyIndi[enemy].indicatorUI.gameObject);
         enemyIndi.Remove(enemy);
     }
-
     private void Update() {
         // Nếu player bị Destroy hoặc inactive → xóa hết indicator
         if (player == null || !player.activeSelf) {

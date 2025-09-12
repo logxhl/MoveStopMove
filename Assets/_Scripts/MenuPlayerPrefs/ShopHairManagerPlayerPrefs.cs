@@ -2,10 +2,6 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// ShopHairManagerPlayerPrefs - Quản lý shop tóc (Hair Shop)
-/// Xử lý preview, mua và highlight tóc.
-
 public class ShopHairManagerPlayerPrefs : MonoBehaviour {
     // ==================== UI ELEMENTS ====================
     [Header("------------UI Buttons------------")]
@@ -45,10 +41,8 @@ public class ShopHairManagerPlayerPrefs : MonoBehaviour {
         }
         buyButton.onClick.AddListener(BuyHair);
     }
-
-    /// <summary>
-    /// Hiển thị preview hair được chọn
     
+    // Hiển thị preview hair được chọn    
     private void PreviewHair(int ind) {
         PlayerVisualManagerPlayerPrefs.instance.ShowFullSet(-1);         // Tắt fullset
         PlayerVisualManagerPlayerPrefs.instance.HideAllSingleItems();    // Reset prefab + material
@@ -64,10 +58,8 @@ public class ShopHairManagerPlayerPrefs : MonoBehaviour {
         HighlightHair(ind);
         Debug.Log("Preview hair: " + ind);
     }
-
-    /// <summary>
-    /// Mua và trang bị hair đang preview
     
+    // Mua và trang bị hair đang preview    
     private void BuyHair() {
         if (int_previewIndex < 0) return;
 
@@ -79,20 +71,16 @@ public class ShopHairManagerPlayerPrefs : MonoBehaviour {
 
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
     }
-
-    /// <summary>
-    /// Xoá prefab hair đang preview
     
+    // Xoá prefab hair đang preview    
     private void ClearPreview() {
         if (obj_currentPreviewHair != null) {
             Destroy(obj_currentPreviewHair);
             obj_currentPreviewHair = null;
         }
     }
-
-    /// <summary>
-    /// Highlight nút hair đang chọn
     
+    // Highlight nút hair đang chọn    
     private void HighlightHair(int ind) {
         for (int i = 0; i < list_hairBtns.Count; i++) {
             Outline outline = list_hairBtns[i].GetComponent<Outline>();

@@ -2,10 +2,6 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// ShopPantManagerPlayerPrefs - Quản lý shop quần (Pant Shop)
-/// Xử lý preview, mua và highlight quần.
-
 public class ShopPantManagerPlayerPrefs : MonoBehaviour {
     // ==================== UI ELEMENTS ====================
     [Header("------------UI Buttons------------")]
@@ -40,10 +36,8 @@ public class ShopPantManagerPlayerPrefs : MonoBehaviour {
         }
         buyButton.onClick.AddListener(BuyPant);
     }
-
-    /// <summary>
-    /// Mua và trang bị pant đang preview
     
+    // Mua và trang bị pant đang preview    
     private void BuyPant() {
         if (previewInd < 0) return;
 
@@ -54,10 +48,8 @@ public class ShopPantManagerPlayerPrefs : MonoBehaviour {
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
         Debug.Log("Đã mua và trang bị pant: " + previewInd);
     }
-
-    /// <summary>
-    /// Hiển thị preview pant được chọn
     
+    // Hiển thị preview pant được chọn    
     private void PreviewPant(int ind) {
         PlayerVisualManagerPlayerPrefs.instance.ShowFullSet(-1);
         previewInd = ind;
@@ -66,19 +58,15 @@ public class ShopPantManagerPlayerPrefs : MonoBehaviour {
         HighlightPant(ind);
         Debug.Log("Preview pant: " + ind);
     }
-
-    /// <summary>
-    /// Hiển thị pant bằng cách đổi material
     
+    // Hiển thị pant bằng cách đổi material    
     private void ShowPant(int ind) {
         if (pantRenderer != null && ind >= 0 && ind < list_pantMaterials.Count) {
             pantRenderer.material = list_pantMaterials[ind];
         }
     }
-
-    /// <summary>
-    /// Highlight nút pant đang chọn
     
+    // Highlight nút pant đang chọn    
     private void HighlightPant(int ind) {
         for (int i = 0; i < list_pantBtns.Count; i++) {
             Outline outline = list_pantBtns[i].GetComponent<Outline>();

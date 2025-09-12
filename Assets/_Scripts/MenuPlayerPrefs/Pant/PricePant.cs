@@ -3,10 +3,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// PricePant - Quản lý shop quần (Pant Shop)
-/// Xử lý hiển thị giá, mua và chọn quần để trang bị
-
 public class PricePant : MonoBehaviour {
     // ==================== SHOP UI ELEMENTS ====================
     [Header("------------Pant Buttons & Prices------------")]
@@ -53,23 +49,17 @@ public class PricePant : MonoBehaviour {
             btnSelect.GetComponent<Image>().color = new Color(1f, 221f / 255f, 0f);
         }
     }
-
-    /// <summary>
-    /// Xử lý khi người dùng click vào một item trong shop
     
-    /// <param name="index">Index của item</param>
-    /// <param name="price">Giá tiền của item</param>
+    // Xử lý khi người dùng click vào một item trong shop    
     private void OnItemClick(int index, int price) {
         int_currentPrice = price;               // Lưu giá quần
         textBuy.text = price.ToString();    // Hiển thị giá lên UI
         int_layerBtn = index;                   // Lưu index quần
         SetDefaulBtn(int_layerBtn);             // Cập nhật trạng thái nút
     }
-
-    /// <summary>
-    /// Xử lý khi người dùng click nút Buy
-    /// Kiểm tra coin và thực hiện giao dịch mua
     
+    // Xử lý khi người dùng click nút Buy
+    // Kiểm tra coin và thực hiện giao dịch mua    
     public void OnBuyBtnClick() {
         if (int_currentPrice <= 0) {
             Debug.Log("Chưa chọn item nào");
@@ -90,12 +80,9 @@ public class PricePant : MonoBehaviour {
             Debug.Log("Không đủ tiền mua");
         }
     }
-
-    /// <summary>
-    /// Thiết lập trạng thái mặc định của các nút
-    /// (Buy/Select/Ads) dựa trên việc đã mua hay chưa
-    
-    /// <param name="ind">Index quần</param>
+        
+    // Thiết lập trạng thái mặc định của các nút
+    // (Buy/Select/Ads) dựa trên việc đã mua hay chưa
     public void SetDefaulBtn(int ind) {
         bool isPurchased = DataManager.Ins.IsPurchased("pant", ind);
 
@@ -110,11 +97,9 @@ public class PricePant : MonoBehaviour {
             btnAds.SetActive(true);
         }
     }
-
-    /// <summary>
-    /// Xử lý khi người dùng click nút Select/Equip
-    /// Thiết lập quần làm trang bị hiện tại
-    
+        
+    // Xử lý khi người dùng click nút Select/Equip
+    // Thiết lập quần làm trang bị hiện tại    
     public void ButtonSelect() {
         if (txtSelect.text == "SELECT") {
             DataManager.Ins.SetSelectedPantBtn(int_layerBtn);

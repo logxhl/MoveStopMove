@@ -44,23 +44,17 @@ public class PriceManager : MonoBehaviour {
             btnSelect.GetComponent<Image>().color = new Color(1f, 221f / 255f, 0f);
         }
     }
-
-    /// <summary>
-    /// Xử lý sự kiện khi người dùng click vào một item trong shop
     
-    /// <param name="index">Index của item được click</param>
-    /// <param name="price">Giá tiền của item được click</param>
+    // Xử lý sự kiện khi người dùng click vào một item trong shop
     private void OnItemClick(int index, int price) {
         currentPrice = price;
         textBuy.text = price.ToString();
         int_layerBtn = index;
         SetDefaulBtn(int_layerBtn);
     }
-
-    /// <summary>
-    /// Xử lý sự kiện khi người dùng click nút Buy
-    /// Kiểm tra đủ tiền và thực hiện giao dịch mua item
     
+    // Xử lý sự kiện khi người dùng click nút Buy
+    // Kiểm tra đủ tiền và thực hiện giao dịch mua item    
     public void OnBuyBtnClick() {
         if (currentPrice <= 0) {
             Debug.Log("Chua chon item nao");
@@ -78,11 +72,8 @@ public class PriceManager : MonoBehaviour {
             Debug.Log("Khong du tien mua");
         }
     }
-
-    /// <summary>
-    /// Thiết lập trạng thái mặc định của các nút dựa trên trạng thái mua hàng
     
-    /// <param name="ind">Index của item cần kiểm tra</param>
+    // Thiết lập trạng thái mặc định của các nút dựa trên trạng thái mua hàng    
     public void SetDefaulBtn(int ind) {
         bool isPurchased = DataManager.Ins.IsPurchased("hair", ind);
         if (isPurchased) {
@@ -96,11 +87,9 @@ public class PriceManager : MonoBehaviour {
             btnAds.SetActive(true);
         }
     }
-
-    /// <summary>
-    /// Xử lý sự kiện khi người dùng click nút Select/Equip
-    /// Thiết lập item được chọn làm item đang trang bị
-    
+        
+    // Xử lý sự kiện khi người dùng click nút Select/Equip
+    // Thiết lập item được chọn làm item đang trang bị    
     public void ButtonSelect() {
         if (txtSelect.text == "SELECT") {
             DataManager.Ins.SetSelectedHairBtn(int_layerBtn);

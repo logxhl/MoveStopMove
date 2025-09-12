@@ -17,16 +17,12 @@ public class UIManager : MonoBehaviour {
     private void Start() {
         instance = this;
     }
-
-
     private void Update() {
         if (deadScene == null) return;
         if (PanelCountDown.instance != null && !PanelCountDown.instance.isCount) {
             deadScene.SetActive(true);
         }
     }
-
-
     public void UpdateShield(int count) {
         shieldText.text = count + " Time";
     }

@@ -3,10 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// ShopShieldManagerPlayerPrefs
-/// Manages preview, purchase, and equip of shield items using PlayerPrefs.
-
 public class ShopShieldManagerPlayerPrefs : MonoBehaviour {
     [Header("------------UI Buttons------------")]
     public List<Button> list_shieldBtns; // Danh sách nút chọn shield
@@ -46,10 +42,8 @@ public class ShopShieldManagerPlayerPrefs : MonoBehaviour {
         }
         buyButton.onClick.AddListener(BuyShield);
     }
-
-    /// <summary>
-    /// Preview một shield theo index
     
+    // Preview một shield theo index    
     private void PreviewShield(int ind) {
         PlayerVisualManagerPlayerPrefs.instance.ShowFullSet(-1); // Tắt fullset
         PlayerVisualManagerPlayerPrefs.instance.HideAllSingleItems(); // Reset lại item đơn
@@ -68,10 +62,8 @@ public class ShopShieldManagerPlayerPrefs : MonoBehaviour {
         HighlightShield(ind);
         Debug.Log("Preview shield: " + ind);
     }
-
-    /// <summary>
-    /// Mua shield đang preview
     
+    // Mua shield đang preview    
     private void BuyShield() {
         if (int_previewIndex < 0) return;
 
@@ -88,20 +80,16 @@ public class ShopShieldManagerPlayerPrefs : MonoBehaviour {
         // Áp dụng thay đổi
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
     }
-
-    /// <summary>
-    /// Xoá prefab preview hiện tại
     
+    // Xoá prefab preview hiện tại    
     private void ClearPreview() {
         if (obj_currentPreviewShield != null) {
             Destroy(obj_currentPreviewShield);
             obj_currentPreviewShield = null;
         }
     }
-
-    /// <summary>
-    /// Highlight nút shield đang được chọn
     
+    // Highlight nút shield đang được chọn    
     private void HighlightShield(int ind) {
         for (int i = 0; i < list_shieldBtns.Count; i++) {
             Outline outline = list_shieldBtns[i].GetComponent<Outline>();

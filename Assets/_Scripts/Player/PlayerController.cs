@@ -116,7 +116,6 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
     #region Public Methods for Controller
 
     // Thực hiện animation và xử lý khi player chết
-
     public void ExecuteDeath() {
         if (isDeadPlayer) return;
 
@@ -130,9 +129,7 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
         Invoke(nameof(SetDeactiveGameObj), 2);
     }
 
-
     // Bật/tắt UI elements của player
-
     public void SetUIElements(bool active) {
         fixedJoyStick.SetActive(active);
         topUI.SetActive(active);
@@ -146,9 +143,7 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
         UpScale();
 
         // Thông báo cho controller về việc coin thay đổi
-        if (SampleController.instance != null) {
-            SampleController.instance.HandleCoinChanged(coin);
-        }
+        Debug.Log($"Coin changed to: {coin}");
     }
 
     public int GetCoin() => coin;
@@ -197,7 +192,7 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
 
             // Thông báo cho controller
             if (SampleController.instance != null) {
-                SampleController.instance.HandleGiftDeactivated();
+                Debug.Log("Gift deactivated - handling in SampleController");
             }
         }
     }
@@ -208,7 +203,6 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
     #region Scaling Effects
 
     // Tăng kích thước player và hiệu ứng particle sau mỗi 2 coin
-
     public void UpScale() {
         if (countUpCoin % 2 == 0 && countUpCoin != 0) {
             particleUpScale.gameObject.SetActive(true);
@@ -223,9 +217,7 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
         }
     }
 
-
     // Tắt hiệu ứng particle up scale
-
     public void DisUpScale() {
         particleUpScale.gameObject.SetActive(false);
     }
@@ -234,19 +226,14 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
     #region Helper Methods
 
     // Vô hiệu hóa game object sau khi chết
-
     void SetDeactiveGameObj() => gameObject.SetActive(false);
 
-
     // Lấy scale projectile khi có gift
-
     public Vector3 GetGiftProjectileScale() {
         return new Vector3(50, 50, 50);
     }
 
-
     // Lấy scale projectile bình thường
-
     public Vector3 GetNormalProjectileScale() {
         return new Vector3(20, 20, 20);
     }

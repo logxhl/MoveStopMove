@@ -3,10 +3,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// PriceShield - Quản lý shop khiên (Shield Shop)
-/// Xử lý hiển thị giá, mua, và chọn shield để trang bị
-
 public class PriceShield : MonoBehaviour {
     // ==================== SHOP UI ELEMENTS ====================
     [Header("------------Shield Buttons & Prices------------")]
@@ -53,23 +49,17 @@ public class PriceShield : MonoBehaviour {
             btnSelect.GetComponent<Image>().color = new Color(1f, 221f / 255f, 0f);
         }
     }
-
-    /// <summary>
-    /// Xử lý khi người dùng click vào một shield trong shop
     
-    /// <param name="index">Index của shield</param>
-    /// <param name="price">Giá của shield</param>
+    // Xử lý khi người dùng click vào một shield trong shop
     private void OnItemClick(int index, int price) {
         int_currentPrice = price;               // Lưu giá shield
         textBuy.text = price.ToString();    // Hiển thị giá lên UI
         int_layerBtn = index;                   // Lưu index shield
         SetDefaulBtn(int_layerBtn);             // Cập nhật trạng thái nút
     }
-
-    /// <summary>
-    /// Xử lý khi người dùng click nút Buy
-    /// Kiểm tra coin và thực hiện giao dịch mua
     
+    // Xử lý khi người dùng click nút Buy
+    // Kiểm tra coin và thực hiện giao dịch mua    
     public void OnBuyBtnClick() {
         if (int_currentPrice <= 0) {
             Debug.Log("Chưa chọn item nào");
@@ -88,12 +78,9 @@ public class PriceShield : MonoBehaviour {
             Debug.Log("Không đủ tiền mua");
         }
     }
-
-    /// <summary>
-    /// Thiết lập trạng thái mặc định của các nút
-    /// (Buy/Select/Ads) dựa trên việc đã mua hay chưa
     
-    /// <param name="ind">Index shield</param>
+    // Thiết lập trạng thái mặc định của các nút
+    // (Buy/Select/Ads) dựa trên việc đã mua hay chưa
     private void SetDefaulBtn(int ind) {
         bool isPurchased = DataManager.Ins.IsPurchased("shield", ind);
 
@@ -108,11 +95,9 @@ public class PriceShield : MonoBehaviour {
             btnAds.SetActive(true);
         }
     }
-
-    /// <summary>
-    /// Xử lý khi người dùng click nút Select/Equip
-    /// Thiết lập shield làm trang bị hiện tại
     
+    // Xử lý khi người dùng click nút Select/Equip
+    // Thiết lập shield làm trang bị hiện tại    
     public void ButtonSelect() {
         if (txtSelect.text == "SELECT") {
             DataManager.Ins.SetSelectedShieldBtn(int_layerBtn);

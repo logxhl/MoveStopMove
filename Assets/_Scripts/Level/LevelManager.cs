@@ -121,8 +121,6 @@ public class LevelManager : MonoBehaviour {
             Debug.LogError($"Level GameObject tại index {ind} bị null!");
         }
     }
-
-
    
     // Lấy level hiện tại
     public int GetCurrentLevel() {

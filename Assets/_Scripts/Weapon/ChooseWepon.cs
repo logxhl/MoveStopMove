@@ -64,6 +64,9 @@ public class ChooseWepon : MonoBehaviour {
     [Header("------------UI References------------")]
     public Button btnWeapon;              // Nút weapon chính(Nút nhấn vào để hiện popup shop weapon)
 
+    [Header("------------Exit Button------------")]
+    public Button btnExit;
+
     #region Unity Methods
     private void Awake() {
         if (instance != null && instance != this) {
@@ -87,6 +90,9 @@ public class ChooseWepon : MonoBehaviour {
             return;
         }
         InitializeWeapons();
+        if (btnExit != null) {
+            btnExit.onClick.AddListener(LoadEquippedWeapon);
+        }
     }
     #endregion
 
@@ -165,45 +171,99 @@ public class ChooseWepon : MonoBehaviour {
         }
     }
 
-    // Tải weapon hiện tại lên PopupShopWeapon
+    // Tải weapon hiện tại lên PopupShopWeapon và cập nhật toàn bộ UI
     public void LoadCurrentWp() {
         if (DataManager.Ins == null || !DataManager.Ins.isLoaded) return;
 
+        // Tắt tất cả weapon UI objects
         foreach (GameObject wp in wps)
             wp.SetActive(false);
 
+        // Lấy weapon hiện tại đang trang bị
         count = DataManager.Ins.GetEquippedWeapon();
+
+        // Hiển thị weapon hiện tại
         wps[count].SetActive(true);
 
-        //ApplySavedSkinToWeapon(wps[count], count);
-        // Áp dụng skin đã lưu cho weapon
-        if (wps[count] == null || DataManager.Ins == null) return;
+        // Cập nhật thông tin weapon UI (tên, damage, coin, unlock)
+        Weapon currentWp = weaponData.GetWeapon(count);
+        nameWeapon.text = currentWp.nameWepon;
+        unLock.text = currentWp.unlock;
+        damage.text = currentWp.damage;
+        coin.text = currentWp.coin.ToString();
 
+        // Áp dụng skin/material đã lưu cho weapon display
         bool isCustomMode = DataManager.Ins.GetWeaponCustomMode(count);
 
         if (isCustomMode) {
             ApplySavedCustomColorsToWeapon(wps[count], count);
+            this.isCustomMode = true;
         }
         else {
             // Áp dụng material đã lưu cho weapon
-            MeshRenderer meshRenderer = wps[count].GetComponent<MeshRenderer>();
-            if (meshRenderer == null || DataManager.Ins == null) return;
+            ApplySavedSkinToWeapon(wps[count], count);
+            this.isCustomMode = false;
+        }
 
-            int materialIndex = DataManager.Ins.GetWeaponMaterial(count);
+        // Cập nhật UI panel và buttons
+        if (DataManager.Ins.IsWeaponOwned(count)) {
+            // Hiển thị panel chọn skin nếu đã sở hữu weapon
+            panelItemSelect.SetActive(true);
 
-            if (count < weaponData.listMaterials.Length &&
-                materialIndex < weaponData.listMaterials[count].materialOfHammer.Length) {
-                Material[] newMaterials = weaponData.listMaterials[count].materialOfHammer[materialIndex].materials;
-                Material[] currentMaterials = meshRenderer.materials;
+            // Thiết lập các nút chọn skin
+            SetupSkinButtons(currentWp);
 
-                int maxMaterials = Mathf.Min(currentMaterials.Length, newMaterials.Length);
+            // Thiết lập hệ thống custom color
+            SetupCustomColorSystem(currentWp);
 
-                for (int i = 0; i < maxMaterials; i++) {
-                    currentMaterials[i] = newMaterials[i];
-                }
-
-                meshRenderer.materials = currentMaterials;
+            // Cập nhật trạng thái custom color panel
+            if (isCustomMode) {
+                customColorPanel.SetActive(true);
+                btnSelectCustom.gameObject.SetActive(true);
+                btnBuyCoin.gameObject.SetActive(false);
             }
+            else {
+                customColorPanel.SetActive(false);
+                btnSelectCustom.gameObject.SetActive(false);
+                btnBuyCoin.gameObject.SetActive(true);
+            }
+        }
+        else {
+            // Ẩn panel chọn skin nếu chưa sở hữu
+            panelItemSelect.SetActive(false);
+            customColorPanel.SetActive(false);
+            btnBuyCoin.gameObject.SetActive(true);
+            btnSelectCustom.gameObject.SetActive(false);
+        }
+
+        // Cập nhật UI button mua/trang bị
+        UpdateBuyBtnUI();
+    }
+
+    // Hàm phụ trợ: Áp dụng skin đã lưu cho weapon (cho trường hợp không custom)
+    private void ApplySavedSkinToWeapon(GameObject weaponObj, int weaponIndex) {
+        if (weaponObj == null || DataManager.Ins == null) return;
+
+        MeshRenderer meshRenderer = weaponObj.GetComponent<MeshRenderer>();
+        if (meshRenderer == null) return;
+
+        // Lấy material index đã lưu
+        int materialIndex = DataManager.Ins.GetWeaponMaterial(weaponIndex);
+
+        // Kiểm tra bounds
+        if (weaponIndex < weaponData.listMaterials.Length &&
+            materialIndex < weaponData.listMaterials[weaponIndex].materialOfHammer.Length) {
+
+            Material[] newMaterials = weaponData.listMaterials[weaponIndex].materialOfHammer[materialIndex].materials;
+            Material[] currentMaterials = meshRenderer.materials;
+
+            int maxMaterials = Mathf.Min(currentMaterials.Length, newMaterials.Length);
+
+            for (int i = 0; i < maxMaterials; i++) {
+                currentMaterials[i] = newMaterials[i];
+            }
+
+            meshRenderer.materials = currentMaterials;
         }
     }
 
@@ -467,7 +527,7 @@ public class ChooseWepon : MonoBehaviour {
             meshRenderer.materials = materials;
         }
     }
-      
+
 
     // Áp dụng màu custom cho weapon đang trang bị
     private void ApplyCustomColorToEquippedWeapon() {
@@ -591,6 +651,70 @@ public class ChooseWepon : MonoBehaviour {
         }
 
         meshRenderer.materials = currentMaterials;
+    }
+
+    // Load lại weapon hiện tại đã equipped cho player (dùng cho button exit)
+    // Đảm bảo player luôn có weapon đã chọn khi thoát khỏi shop
+    public void LoadEquippedWeapon() {
+        if (DataManager.Ins == null || !DataManager.Ins.isLoaded) {
+            Debug.LogWarning("DataManager chưa sẵn sàng!");
+            return;
+        }
+
+        // Lấy weapon index đã equipped
+        int equippedWeaponIndex = DataManager.Ins.GetEquippedWeapon();
+
+        // Trang bị lại weapon cho player
+        EquipWeapon(equippedWeaponIndex);
+
+        // Áp dụng skin/material đã lưu
+        ApplyEquippedWeaponAppearance(equippedWeaponIndex);
+
+        Debug.Log($"Đã load weapon đã equipped: {weaponData.GetWeapon(equippedWeaponIndex).nameWepon}");
+    }
+
+    
+    // Áp dụng skin/material cho weapon đã equipped    
+    private void ApplyEquippedWeaponAppearance(int weaponIndex) {
+        if (currentWeapon == null || DataManager.Ins == null) return;
+
+        bool isCustomMode = DataManager.Ins.GetWeaponCustomMode(weaponIndex);
+
+        if (isCustomMode) {
+            // Áp dụng màu custom đã lưu
+            ApplyCustomColorToEquippedWeapon();
+        }
+        else {
+            // Áp dụng material/skin đã lưu
+            ApplySavedMaterialToEquippedWeapon(weaponIndex);
+        }
+    }
+
+    
+    // Áp dụng material đã lưu cho weapon equipped (không phải custom)    
+    private void ApplySavedMaterialToEquippedWeapon(int weaponIndex) {
+        if (currentWeapon == null || DataManager.Ins == null) return;
+
+        MeshRenderer meshRenderer = currentWeapon.GetComponent<MeshRenderer>();
+        if (meshRenderer == null) return;
+
+        int materialIndex = DataManager.Ins.GetWeaponMaterial(weaponIndex);
+
+        // Kiểm tra bounds
+        if (weaponIndex < weaponData.listMaterials.Length &&
+            materialIndex < weaponData.listMaterials[weaponIndex].materialOfHammer.Length) {
+
+            Material[] newMaterials = weaponData.listMaterials[weaponIndex].materialOfHammer[materialIndex].materials;
+            Material[] currentMaterials = meshRenderer.materials;
+
+            int maxMaterials = Mathf.Min(currentMaterials.Length, newMaterials.Length);
+
+            for (int i = 0; i < maxMaterials; i++) {
+                currentMaterials[i] = newMaterials[i];
+            }
+
+            meshRenderer.materials = currentMaterials;
+        }
     }
 
     // Trang bị weapon

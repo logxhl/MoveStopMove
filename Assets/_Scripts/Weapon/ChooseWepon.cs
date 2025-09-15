@@ -67,6 +67,7 @@ public class ChooseWepon : MonoBehaviour {
     [Header("------------Exit Button------------")]
     public Button btnExit;
 
+
     #region Unity Methods
     private void Awake() {
         if (instance != null && instance != this) {
@@ -673,7 +674,7 @@ public class ChooseWepon : MonoBehaviour {
         Debug.Log($"Đã load weapon đã equipped: {weaponData.GetWeapon(equippedWeaponIndex).nameWepon}");
     }
 
-    
+
     // Áp dụng skin/material cho weapon đã equipped    
     private void ApplyEquippedWeaponAppearance(int weaponIndex) {
         if (currentWeapon == null || DataManager.Ins == null) return;
@@ -690,7 +691,7 @@ public class ChooseWepon : MonoBehaviour {
         }
     }
 
-    
+
     // Áp dụng material đã lưu cho weapon equipped (không phải custom)    
     private void ApplySavedMaterialToEquippedWeapon(int weaponIndex) {
         if (currentWeapon == null || DataManager.Ins == null) return;

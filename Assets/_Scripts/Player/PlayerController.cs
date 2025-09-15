@@ -364,7 +364,20 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
                     projectile.checkRotate = false;
                 }
                 else {
-                    projectile.checkRotate = originalWeaponRotateState;
+                    // projectile.checkRotate = originalWeaponRotateState;
+                    if (listWeapon.weaponList[i].isBoome) {
+                        projectile.checkBoome = true;
+                        projectile.checkRotate = true;
+                        weaponAttack.EnableBoomerangThrow(listWeapon.weaponList[i].isBoome);
+                    }
+                    else if (listWeapon.weaponList[i].isRotate) {
+                        projectile.checkRotate = true;
+                        projectile.checkBoome = false;
+                    }
+                    else {
+                        projectile.checkRotate = false;
+                        projectile.checkBoome = false;
+                    }
                 }
 
                 break;

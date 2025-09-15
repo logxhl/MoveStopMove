@@ -23,7 +23,7 @@ public class PanelCountDown : MonoBehaviour {
         currentTime = 5;
         isCount = true;
         finished = false;
-        if(exit != null ) {
+        if (exit != null) {
             exit.onClick.AddListener(FinishFunction);
         }
     }
@@ -54,7 +54,7 @@ public class PanelCountDown : MonoBehaviour {
         if (currentTime <= 0) {
             panelCountDown.SetActive(false);
             isCount = false;
-            finished = true;  
+            finished = true;
         }
     }
 

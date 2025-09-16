@@ -6,42 +6,42 @@ public class CameraFollow : MonoBehaviour {
 
     // ============ FOLLOW SETTINGS ============
     [Header("------------Follow Settings------------")]
-    public Transform target;                           // Đối tượng cần follow (thường là Player)
-    public Vector3 offset = new Vector3(0, 10, -10);   // Vị trí lệch so với target
-    public float smoothTime = 0.2f;                    // Thời gian làm mượt khi di chuyển camera
+    public Transform target;                           // Đối tượng cần follow
+    public Vector3 offset = new Vector3(0, 10, -10);   // Offset hiện tại (camera đang dùng)
+    private Vector3 targetOffset;                      // Offset mong muốn để lerp đến
+    public float offsetSmoothSpeed = 5f;               // Tốc độ mượt khi thay đổi offset
 
     // ============ OBSTACLE FADE SETTINGS ============
     [Header("------------Obstacle Fade Settings------------")]
-    public LayerMask obstacleMask;                     // Layer cản trở camera nhìn thấy target
-    public float sphereRadius = 0.3f;                  // Bán kính spherecast check va chạm
-    public float checkInterval = 0.1f;                 // Thời gian giữa 2 lần check obstacle
-    [Range(0f, 1f)] public float fadeAlpha = 0.3f;     // Alpha target khi bị che khuất
-    public float fadeSpeed = 5f;                       // Tốc độ chuyển alpha (làm mượt fade in/out)
+    public LayerMask obstacleMask;
+    public float sphereRadius = 0.3f;
+    public float checkInterval = 0.1f;
+    [Range(0f, 1f)] public float fadeAlpha = 0.3f;
+    public float fadeSpeed = 5f;
 
     // ============ PRIVATE VARIABLES ============
-    private float _nextCheckTime;                      // Thời gian cho lần check tiếp theo
-    private readonly Dictionary<Renderer, float> _currentAlpha = new(); // Alpha hiện tại của Renderer
-    private readonly Dictionary<Renderer, float> _targetAlpha = new();  // Alpha target Renderer cần đạt
-    private readonly List<Renderer> _hitsThisFrame = new();             // Renderer bị che ở frame hiện tại
+    private float _nextCheckTime;
+    private readonly Dictionary<Renderer, float> _currentAlpha = new();
+    private readonly Dictionary<Renderer, float> _targetAlpha = new();
+    private readonly List<Renderer> _hitsThisFrame = new();
 
-    private MaterialPropertyBlock _mpb;                // Property block để set màu mà không clone material
-    private static readonly int BaseColor = Shader.PropertyToID("_BaseColor"); // ID của thuộc tính màu
+    private MaterialPropertyBlock _mpb;
+    private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
-    private Vector3 _velocity;                         // Biến lưu vận tốc dùng cho SmoothDamp
-    private Vector3 defaultOffset;                     // Offset mặc định
-    private float defaultScale = 1f;                   // Scale mặc định của target
+    private Vector3 defaultOffset;
+    private float defaultScale = 1f;
 
     private void Awake() {
         instance = this;
         _mpb = new MaterialPropertyBlock();
 
-        // Nếu chưa set layer, mặc định tìm layer "Obstruction"
         if (obstacleMask.value == 0)
             obstacleMask = LayerMask.GetMask("Obstruction");
     }
 
     private void Start() {
         defaultOffset = offset;
+        targetOffset = offset; // ban đầu giống offset
         if (target != null)
             defaultScale = target.localScale.x;
     }
@@ -49,19 +49,18 @@ public class CameraFollow : MonoBehaviour {
     private void LateUpdate() {
         if (target == null) return;
 
-        // ===== Dynamic offset theo scale của target =====
+        // Smooth offset
+        offset = Vector3.Lerp(offset, targetOffset, offsetSmoothSpeed * Time.deltaTime);
+
+        // Camera luôn giữ player ở giữa màn hình (không delay)
         float scaleFactor = target.localScale.x / defaultScale;
         Vector3 dynamicOffset = offset * scaleFactor;
+        transform.position = target.position + dynamicOffset;
 
-        // ===== Smooth follow =====
-        Vector3 desiredPosition = target.position + dynamicOffset;
-        transform.position = Vector3.SmoothDamp(transform.position, desiredPosition, ref _velocity, smoothTime);
-
-        // ===== Giữ rotation cố định =====
+        // Rotation cố định
         transform.rotation = Quaternion.Euler(45f, 0f, 0f);
-        // Góc X = 45 => camera nghiêng, Y = 0 => nhìn thẳng trục Z
 
-        // ===== Obstacle fade =====
+        // Obstacle fade
         if (Time.time >= _nextCheckTime) {
             DoOcclusionCheck();
             _nextCheckTime = Time.time + checkInterval;
@@ -69,7 +68,6 @@ public class CameraFollow : MonoBehaviour {
         UpdateAlphas();
     }
 
-    // Kiểm tra object nào che khuất camera và áp dụng alpha fade
     private void DoOcclusionCheck() {
         _hitsThisFrame.Clear();
 
@@ -79,7 +77,6 @@ public class CameraFollow : MonoBehaviour {
         if (dist < 0.01f) return;
         dir /= dist;
 
-        // SphereCast để tìm obstacle
         var hits = Physics.SphereCastAll(camPos, sphereRadius, dir, dist, obstacleMask, QueryTriggerInteraction.Ignore);
 
         foreach (var h in hits) {
@@ -90,14 +87,12 @@ public class CameraFollow : MonoBehaviour {
             }
         }
 
-        // Các Renderer không bị che khuất => trả alpha về 1
         foreach (var r in _currentAlpha.Keys) {
             if (!_hitsThisFrame.Contains(r))
                 _targetAlpha[r] = 1f;
         }
     }
 
-    // Cập nhật alpha của tất cả Renderer theo target alpha
     private void UpdateAlphas() {
         var keys = new List<Renderer>(_targetAlpha.Keys);
         foreach (var r in keys) {
@@ -107,19 +102,16 @@ public class CameraFollow : MonoBehaviour {
 
             ApplyAlpha(r, next);
 
-            // Nếu alpha đã về 1 và object không còn bị che => xóa khỏi danh sách
             if (Mathf.Approximately(next, 1f) && !_hitsThisFrame.Contains(r)) {
                 _targetAlpha.Remove(r);
             }
         }
     }
 
-    // Áp dụng alpha vào material renderer
     private void ApplyAlpha(Renderer r, float a) {
         if (r == null) return;
         r.GetPropertyBlock(_mpb);
 
-        // Lấy màu gốc từ material, nếu không có thì mặc định là trắng
         Color baseCol = r.sharedMaterial.HasProperty(BaseColor)
             ? r.sharedMaterial.GetColor(BaseColor)
             : Color.white;
@@ -131,17 +123,14 @@ public class CameraFollow : MonoBehaviour {
 
     // ======= CAMERA OFFSET CONTROL =======
     public void ShiftUp(float height) {
-        // Tăng offset lên theo trục Y, lùi camera theo trục Z để giữ góc nhìn
-        offset += new Vector3(0, height, -height);
+        targetOffset += new Vector3(0, height, -height);
     }
 
     public void ResetOffset() {
-        // Reset offset về mặc định
-        offset = defaultOffset;
+        targetOffset = defaultOffset;
     }
 
     public void WinCam() {
-        // Camera đặc biệt khi thắng
-        offset = new Vector3(0, 6, -5);
+        targetOffset = new Vector3(0, 6, -5);
     }
 }

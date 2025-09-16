@@ -52,7 +52,7 @@ public class WeaponAttack : MonoBehaviour {
             weaponInstantiateTransform = PoolManager.instance.weaponHolder;
         }
         else {
-            Debug.LogWarning("PoolManager chưa gán weaponHolder!");
+            // Debug.LogWarning("PoolManager chưa gán weaponHolder!");
         }
     }
 

@@ -15,12 +15,12 @@ MonoBehaviour:
   weapon:
   - nameWepon: HAMMER
     spite:
-    - {fileID: 21300000, guid: 6c4e5c64c317d7047ac5831fa51ae562, type: 3}
-    - {fileID: 21300000, guid: 8d2f2f3a682b4f447955e0a9964a6614, type: 3}
-    - {fileID: 21300000, guid: 362fa45cf439f064b8bf46ef30ba550b, type: 3}
-    - {fileID: 21300000, guid: 3c7d8123c44b4eb4bb39668485079be6, type: 3}
+    - {fileID: 21300000, guid: 2825c646d6585cb4f9f1fba6eb9391d2, type: 3}
+    - {fileID: 21300000, guid: b6939b90cab60f94c8cf81cfaf155fd8, type: 3}
+    - {fileID: 21300000, guid: a67f21e0c07ea3e47aa9ed3967728ef3, type: 3}
+    - {fileID: 21300000, guid: 22e4b3a89f1834c41b871f8629ae110c, type: 3}
     unlock: Unlock
-    damage: SpeedRun
+    damage: +1 Range
     coin: 10
     weaponPrefab: {fileID: 4055472324523428075, guid: 27e26cbeee1b00e47a6af5cda5a8c335, type: 3}
   - nameWepon: LOOLIPOP
@@ -32,10 +32,10 @@ MonoBehaviour:
     weaponPrefab: {fileID: 3689594960200500991, guid: 24d37f3ae2dc589409075a563051d598, type: 3}
   - nameWepon: KNIFE
     spite:
-    - {fileID: 21300000, guid: 94c760cb0a2764a4389aeb597ccdddb0, type: 3}
-    - {fileID: 21300000, guid: f6efaeabea0a1294f99eb2e15eb6ad8f, type: 3}
-    - {fileID: 21300000, guid: cbf0b1fe38682a443bf4c631038ea455, type: 3}
-    - {fileID: 21300000, guid: 266044baee125d54ab7e93111eb9e270, type: 3}
+    - {fileID: 21300000, guid: 249cdf7f762c6fb458d30887cbd4c535, type: 3}
+    - {fileID: 21300000, guid: fe6135ed8249a8e4bb89591057833581, type: 3}
+    - {fileID: 21300000, guid: a208f89d75496aa46b48b17c17e20eae, type: 3}
+    - {fileID: 21300000, guid: 5bf4a4a49b1bed645964459d17706a76, type: 3}
     unlock: Unlock
     damage: +5 Attack Speed
     coin: 5
@@ -60,20 +60,20 @@ MonoBehaviour:
   listMaterials:
   - materialOfHammer:
     - materials:
-      - {fileID: 2100000, guid: ad02d84787adba6489d3055f7e75ee53, type: 2}
-      - {fileID: -6478536213147159724, guid: a989a93ac434b7d4b905d2eb98bcf52d, type: 3}
+      - {fileID: 2100000, guid: 42b54538fecf3464a9faabfdf5926a1f, type: 2}
+      - {fileID: 2100000, guid: 4109e6e1f1c1b1a4ba9752793dee8e98, type: 2}
       - {fileID: 2100000, guid: 6ca865b1d5bdaad419bfb5690c85dbe8, type: 2}
     - materials:
-      - {fileID: 2100000, guid: 50f1a61cf9c0a5d4ebaa5b6d20845371, type: 2}
-      - {fileID: 2100000, guid: e4650490c6859a04ebe65e1c10e8a05e, type: 2}
+      - {fileID: 2100000, guid: c410fcd36db56b344b35966824f18588, type: 2}
+      - {fileID: 2100000, guid: ead602ea78914ad499145d416a6c1959, type: 2}
       - {fileID: 2100000, guid: 50f1a61cf9c0a5d4ebaa5b6d20845371, type: 2}
     - materials:
-      - {fileID: 2100000, guid: f9072086260ac6e43b125048cd2201ee, type: 2}
-      - {fileID: 2100000, guid: e4650490c6859a04ebe65e1c10e8a05e, type: 2}
+      - {fileID: 2100000, guid: b5228f2b493b47446916e63f83b2737f, type: 2}
+      - {fileID: 2100000, guid: b5228f2b493b47446916e63f83b2737f, type: 2}
       - {fileID: 2100000, guid: e4650490c6859a04ebe65e1c10e8a05e, type: 2}
     - materials:
-      - {fileID: 2100000, guid: 1101891f85eb9584c91da7286ae7a679, type: 2}
-      - {fileID: 2100000, guid: 1101891f85eb9584c91da7286ae7a679, type: 2}
+      - {fileID: 2100000, guid: f04647e8ad901414cb476ac8fb3ea1bc, type: 2}
+      - {fileID: 2100000, guid: f04647e8ad901414cb476ac8fb3ea1bc, type: 2}
       - {fileID: 2100000, guid: 50f1a61cf9c0a5d4ebaa5b6d20845371, type: 2}
     - materials:
       - {fileID: 2100000, guid: ad02d84787adba6489d3055f7e75ee53, type: 2}
@@ -81,9 +81,9 @@ MonoBehaviour:
       - {fileID: 2100000, guid: 7c9b0413fcfd48744a7da158af9fd4e3, type: 2}
   - materialOfHammer:
     - materials:
-      - {fileID: 2100000, guid: f9072086260ac6e43b125048cd2201ee, type: 2}
-      - {fileID: 2100000, guid: 50f1a61cf9c0a5d4ebaa5b6d20845371, type: 2}
-      - {fileID: 2100000, guid: 1101891f85eb9584c91da7286ae7a679, type: 2}
+      - {fileID: 2100000, guid: 9c8edd520be35904d813e69886090b81, type: 2}
+      - {fileID: 2100000, guid: 9c8edd520be35904d813e69886090b81, type: 2}
+      - {fileID: 2100000, guid: 9c8edd520be35904d813e69886090b81, type: 2}
     - materials:
       - {fileID: 2100000, guid: f9072086260ac6e43b125048cd2201ee, type: 2}
       - {fileID: 2100000, guid: 50f1a61cf9c0a5d4ebaa5b6d20845371, type: 2}
@@ -93,26 +93,26 @@ MonoBehaviour:
       - {fileID: 2100000, guid: 50f1a61cf9c0a5d4ebaa5b6d20845371, type: 2}
       - {fileID: 2100000, guid: 1101891f85eb9584c91da7286ae7a679, type: 2}
     - materials:
-      - {fileID: 2100000, guid: f9072086260ac6e43b125048cd2201ee, type: 2}
-      - {fileID: 2100000, guid: 50f1a61cf9c0a5d4ebaa5b6d20845371, type: 2}
-      - {fileID: 2100000, guid: 1101891f85eb9584c91da7286ae7a679, type: 2}
+      - {fileID: 2100000, guid: 9c8edd520be35904d813e69886090b81, type: 2}
+      - {fileID: 2100000, guid: 9c8edd520be35904d813e69886090b81, type: 2}
+      - {fileID: 2100000, guid: 9c8edd520be35904d813e69886090b81, type: 2}
   - materialOfHammer:
     - materials:
-      - {fileID: 2100000, guid: f9072086260ac6e43b125048cd2201ee, type: 2}
-      - {fileID: 2100000, guid: 50f1a61cf9c0a5d4ebaa5b6d20845371, type: 2}
-      - {fileID: 2100000, guid: 1101891f85eb9584c91da7286ae7a679, type: 2}
+      - {fileID: 2100000, guid: ec637f8b95464334ca0e5170a23f5b09, type: 2}
+      - {fileID: 2100000, guid: 86c4928482bb4744db2d0c5568394cce, type: 2}
+      - {fileID: 2100000, guid: e8795c32273ea724d850b2931b7486ba, type: 2}
     - materials:
-      - {fileID: 2100000, guid: f9072086260ac6e43b125048cd2201ee, type: 2}
-      - {fileID: 2100000, guid: e4650490c6859a04ebe65e1c10e8a05e, type: 2}
-      - {fileID: 2100000, guid: 1101891f85eb9584c91da7286ae7a679, type: 2}
+      - {fileID: 2100000, guid: ec637f8b95464334ca0e5170a23f5b09, type: 2}
+      - {fileID: 2100000, guid: 083f92952eadebf40aec7b89ee993fbe, type: 2}
+      - {fileID: 2100000, guid: 286dcbb11a16c6e448f7f887e333504b, type: 2}
     - materials:
-      - {fileID: 2100000, guid: f9072086260ac6e43b125048cd2201ee, type: 2}
-      - {fileID: 2100000, guid: 1101891f85eb9584c91da7286ae7a679, type: 2}
-      - {fileID: 2100000, guid: dc57abf75f228d04fb672c5fc34518b0, type: 2}
+      - {fileID: 2100000, guid: 286dcbb11a16c6e448f7f887e333504b, type: 2}
+      - {fileID: 2100000, guid: 57b8167e73d02f84493d32b9ccfa2068, type: 2}
+      - {fileID: 2100000, guid: e8795c32273ea724d850b2931b7486ba, type: 2}
     - materials:
-      - {fileID: 2100000, guid: 50f1a61cf9c0a5d4ebaa5b6d20845371, type: 2}
-      - {fileID: 2100000, guid: e4650490c6859a04ebe65e1c10e8a05e, type: 2}
-      - {fileID: 2100000, guid: 1101891f85eb9584c91da7286ae7a679, type: 2}
+      - {fileID: 2100000, guid: 86c4928482bb4744db2d0c5568394cce, type: 2}
+      - {fileID: 2100000, guid: ec637f8b95464334ca0e5170a23f5b09, type: 2}
+      - {fileID: 2100000, guid: 57b8167e73d02f84493d32b9ccfa2068, type: 2}
     - materials:
       - {fileID: 2100000, guid: 6ca865b1d5bdaad419bfb5690c85dbe8, type: 2}
       - {fileID: 2100000, guid: 6ca865b1d5bdaad419bfb5690c85dbe8, type: 2}
@@ -144,10 +144,10 @@ MonoBehaviour:
       - {fileID: 2100000, guid: 0255a7642ace73e4696a41e3736a747d, type: 2}
       - {fileID: 2100000, guid: 0255a7642ace73e4696a41e3736a747d, type: 2}
     - materials:
-      - {fileID: 2100000, guid: 2d0276baa687edd45a951c3cb5f61cf6, type: 2}
-      - {fileID: 2100000, guid: 2d0276baa687edd45a951c3cb5f61cf6, type: 2}
-      - {fileID: 2100000, guid: 2d0276baa687edd45a951c3cb5f61cf6, type: 2}
+      - {fileID: 2100000, guid: 90a28d3dd1ffa9e4b919d0798597368f, type: 2}
+      - {fileID: 2100000, guid: 90a28d3dd1ffa9e4b919d0798597368f, type: 2}
+      - {fileID: 2100000, guid: 90a28d3dd1ffa9e4b919d0798597368f, type: 2}
     - materials:
-      - {fileID: 2100000, guid: ce0dcb8361d3d83468c9d5a29ecb353b, type: 2}
-      - {fileID: 2100000, guid: ce0dcb8361d3d83468c9d5a29ecb353b, type: 2}
-      - {fileID: 2100000, guid: ce0dcb8361d3d83468c9d5a29ecb353b, type: 2}
+      - {fileID: 2100000, guid: 800ef964eb6221b41bd170a933c3da93, type: 2}
+      - {fileID: 2100000, guid: 800ef964eb6221b41bd170a933c3da93, type: 2}
+      - {fileID: 2100000, guid: 800ef964eb6221b41bd170a933c3da93, type: 2}

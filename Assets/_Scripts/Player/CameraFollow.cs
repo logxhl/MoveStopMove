@@ -6,10 +6,10 @@ public class CameraFollow : MonoBehaviour {
 
     // ============ FOLLOW SETTINGS ============
     [Header("------------Follow Settings------------")]
-    public Transform target;                           // Đối tượng cần follow
-    public Vector3 offset = new Vector3(0, 10, -10);   // Offset hiện tại (camera đang dùng)
-    private Vector3 targetOffset;                      // Offset mong muốn để lerp đến
-    public float offsetSmoothSpeed = 5f;               // Tốc độ mượt khi thay đổi offset
+    public Transform target;
+    public Vector3 offset = new Vector3(0, 10, -10);
+    private Vector3 targetOffset;
+    public float offsetSmoothSpeed = 5f;
 
     // ============ OBSTACLE FADE SETTINGS ============
     [Header("------------Obstacle Fade Settings------------")]
@@ -31,6 +31,9 @@ public class CameraFollow : MonoBehaviour {
     private Vector3 defaultOffset;
     private float defaultScale = 1f;
 
+    // Thêm flag win
+    private bool isWin = false;
+
     private void Awake() {
         instance = this;
         _mpb = new MaterialPropertyBlock();
@@ -41,7 +44,7 @@ public class CameraFollow : MonoBehaviour {
 
     private void Start() {
         defaultOffset = offset;
-        targetOffset = offset; // ban đầu giống offset
+        targetOffset = offset;
         if (target != null)
             defaultScale = target.localScale.x;
     }
@@ -52,7 +55,7 @@ public class CameraFollow : MonoBehaviour {
         // Smooth offset
         offset = Vector3.Lerp(offset, targetOffset, offsetSmoothSpeed * Time.deltaTime);
 
-        // Camera luôn giữ player ở giữa màn hình (không delay)
+        // Camera luôn giữ player ở giữa
         float scaleFactor = target.localScale.x / defaultScale;
         Vector3 dynamicOffset = offset * scaleFactor;
         transform.position = target.position + dynamicOffset;
@@ -123,14 +126,17 @@ public class CameraFollow : MonoBehaviour {
 
     // ======= CAMERA OFFSET CONTROL =======
     public void ShiftUp(float height) {
+        if (isWin) return; // Nếu win thì không shift nữa
         targetOffset += new Vector3(0, height, -height);
     }
 
     public void ResetOffset() {
+        if (isWin) return; // Nếu win thì không reset
         targetOffset = defaultOffset;
     }
 
     public void WinCam() {
+        isWin = true; // đánh dấu đã win
         targetOffset = new Vector3(0, 6, -5);
     }
 }

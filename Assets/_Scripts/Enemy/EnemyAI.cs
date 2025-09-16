@@ -39,6 +39,11 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver {
     // ============ COLOR ============
     [Header("-----------Color Info-----------")]
     public Color currentColor = Color.white;           // Màu hiện tại của enemy
+    public Image coinImage;
+    public TextMeshProUGUI nameText;
+
+    [SerializeField] private SkinnedMeshRenderer skinnedRenderer;
+
 
     private void Start() {
         if (weaponAttack != null && weaponAttack.GetThrowOrigin() != null) {
@@ -264,7 +269,20 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver {
         if (material != null) {
             currentColor = material.color;
 
-            // Cập nhật indicator sau khi đổi màu
+            // Đổi màu skinned mesh (không cần GetComponentInChildren nữa)
+            if (skinnedRenderer != null) {
+                skinnedRenderer.material = material;
+            }
+
+            // Đổi màu UI nếu có gắn reference
+            if (coinImage != null) {
+                coinImage.color = currentColor;
+            }
+            if (nameText != null) {
+                nameText.color = currentColor;
+            }
+
+            // Cập nhật indicator
             UpdateIndicatorColor();
         }
         else {

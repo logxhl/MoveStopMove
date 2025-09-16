@@ -1179,7 +1179,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   target: {fileID: 5997329703631710161}
   offset: {x: 0, y: 11.7, z: -12.5}
-  smoothTime: 0.25
+  offsetSmoothSpeed: 5
   obstacleMask:
     serializedVersion: 2
     m_Bits: 512

@@ -32,7 +32,7 @@ public class SpawnEnemy : MonoBehaviour {
 
     [Header("------------Enemy Colors------------")]
     public Material[] colorMaterials;          // Danh sách materials cho màu enemy
-        void Start() {
+    void Start() {
         UpDateAliveUI();
         InvokeRepeating(nameof(SpawnEnemyPrefab), 3f, spawnInterval);
     }
@@ -41,7 +41,7 @@ public class SpawnEnemy : MonoBehaviour {
             aliveCountText.text = $"Alive: {GetRemainingCount()}";
         }
     }
-        
+
     // Spawn enemy prefab tại vị trí ngẫu nhiên trong khu vực spawn    
     void SpawnEnemyPrefab() {
         if (!canSpawn) { return; }
@@ -79,7 +79,7 @@ public class SpawnEnemy : MonoBehaviour {
         spawnCount++;
         UpDateAliveUI();
     }
-    
+
     // Áp dụng màu ngẫu nhiên cho enemy từ danh sách materials
     private Material ApplyRandomColor(GameObject enemy) {
         if (colorMaterials == null || colorMaterials.Length == 0) {
@@ -99,14 +99,14 @@ public class SpawnEnemy : MonoBehaviour {
             return null;
         }
     }
-    
+
     // Lấy vị trí ngẫu nhiên trong khu vực spawn được xác định
     Vector3 GetRandomPosition() {
         float x = Random.Range(spawnAreaMin.x, spawnAreaMax.x);
         float z = Random.Range(spawnAreaMin.y, spawnAreaMax.y);
         return new Vector3(x, spawnY, z);
     }
-        
+
     // Thông báo khi một character chết (player hoặc enemy)
     public void NotifyCharacterDied(bool isPlayer = false) {
         if (isPlayer) {
@@ -119,14 +119,14 @@ public class SpawnEnemy : MonoBehaviour {
         if (diedCount > totalEnemiesToSpawn) diedCount = totalEnemiesToSpawn;
         UpDateAliveUI();
     }
-    
+
     // Lấy số lượng character còn sống (bao gồm cả player nếu được tính)
     public int GetRemainingCount() {
         int remainingEnemies = Mathf.Max(0, totalEnemiesToSpawn - diedCount);
         int playerPart = (includePlayerInCount && playerAlive) ? 1 : 0;
         return remainingEnemies + playerPart;
     }
-    
+
     // Cập nhật UI hiển thị số character còn sống
     private void UpDateAliveUI() {
         if (aliveCountText != null) {

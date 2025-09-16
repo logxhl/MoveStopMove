@@ -2,33 +2,27 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class ChangeCamera : MonoBehaviour
-{
+public class ChangeCamera : MonoBehaviour {
     public Camera cam;
     private Vector3 skinCam;
     private Vector3 originalCam;
     public float moveSpeed = 5f;
-    private void Awake()
-    {
+    private void Awake() {
         cam = Camera.main;
-        skinCam = new Vector3(-0.3f, 2.3f, -13.0f);
+        skinCam = new Vector3(-0.77f, 2.39f, -10f);
         originalCam = cam.transform.position;
     }
-    public void SkinCam()
-    {
+    public void SkinCam() {
         StopAllCoroutines();
         StartCoroutine(MoveCam(skinCam));
     }
-    public void ResetCam()
-    {
+    public void ResetCam() {
         StopAllCoroutines();
         StartCoroutine(MoveCam(originalCam));
     }
 
-    private IEnumerator MoveCam(Vector3 target)
-    {
-        while(Vector3.Distance(cam.transform.position, target) > 0.01f)
-        {
+    private IEnumerator MoveCam(Vector3 target) {
+        while (Vector3.Distance(cam.transform.position, target) > 0.01f) {
             cam.transform.position = Vector3.Lerp(cam.transform.position, target, moveSpeed * Time.deltaTime);
             yield return null;
         }

@@ -11,8 +11,8 @@ public class SpawnZombie : MonoBehaviour {
     public GameObject zombieDog;                       // Prefab zombie dog
     public GameObject bossLv1;                         // Prefab boss level 1
     public GameObject bossLv2;                         // Prefab boss level 2
-    public int fixedSpawnCount = 5;                    // Số lượng spawn cố định
-    public int randomSpawnCount = 25;                  // Số lượng spawn ngẫu nhiên
+    public int fixedSpawnCount = 10;                    // Số lượng spawn cố định
+    public int randomSpawnCount = 18;                  // Số lượng spawn ngẫu nhiên
 
     // ============ ZOMBIE COLORS ============
     [Header("------------Zombie color------------")]
@@ -46,7 +46,6 @@ public class SpawnZombie : MonoBehaviour {
     private int zombiesKilled = 0;                     // Số zombie đã giết
     private int bossLv1Spawned = 0;                    // Số boss level 1 đã spawn
     private bool bossLv2Spawned = false;               // Boss level 2 đã spawn chưa
-    private int maxBossLv1 = 3;                        // Số boss level 1 tối đa
 
     private List<GameObject> spawnZombies = new List<GameObject>(); // Danh sách zombie đã spawn
     private int totalZombiesToSpawn;                   // Tổng số zombie sẽ spawn
@@ -56,19 +55,19 @@ public class SpawnZombie : MonoBehaviour {
     private bool hasSpawned = false;                   // Đã spawn xong chưa
 
     private void Start() {
-        totalZombiesToSpawn = fixedSpawnCount + randomSpawnCount + 4;
+        totalZombiesToSpawn = fixedSpawnCount + randomSpawnCount + 2;
         zombiesAlive = totalZombiesToSpawn;
 
         UpDateAliveUI();
         StartCoroutine(DelayedSpawn());
     }
-    
+
     // Delay spawn để đảm bảo PoolManager đã khởi tạo    
     private IEnumerator DelayedSpawn() {
         yield return null; // đợi 1 frame để PoolManager kịp Awake
         StartCoroutine(SpawnZombies());
     }
-    
+
     // Spawn zombies theo trình tự: cố định -> ngẫu nhiên -> boss    
     private IEnumerator SpawnZombies() {
         hasSpawned = true;
@@ -92,7 +91,7 @@ public class SpawnZombie : MonoBehaviour {
         }
     }
 
-    
+
     // Spawn zombie tại vị trí cụ thể với prefab được chọn    
     private Transform SpawnZombieAt(Vector3 pos, Quaternion rot, GameObject prefabZombie) {
         var zombie = PoolManager.instance.GetObj(prefabZombie, PoolManager.instance.enemyHolder, pos, rot);
@@ -112,7 +111,7 @@ public class SpawnZombie : MonoBehaviour {
         return zombie.transform;
     }
 
-    
+
     // Áp dụng màu ngẫu nhiên cho zombie dựa trên loại prefab    
     private void ApplyRandomColor(GameObject zombie, GameObject prefabZombie) {
         Material[] materialsToUse = null;
@@ -145,12 +144,12 @@ public class SpawnZombie : MonoBehaviour {
             Debug.LogWarning($"Không tìm thấy Renderer trong enemy: {zombie.name}");
         }
     }
-    
+
     // Lấy số zombie còn sống    
     public int GetZombieAlive() {
         return zombiesAlive;
     }
-        
+
     // Lấy điểm ngẫu nhiên trên NavMesh    
     private Vector3 GetRandomNavMeshPoint(Vector3 center, float radius) {
         for (int i = 0; i < 30; i++) {
@@ -162,12 +161,12 @@ public class SpawnZombie : MonoBehaviour {
         }
         return center;
     }
-    
+
     // Thông báo character chết (player hoặc enemy)    
     public void NotifyCharacterDied(bool isPlayer = false) {
         NotifyEnemyKilled(isPlayer);
     }
-        
+
     // Xử lý khi enemy bị giết và kiểm tra spawn boss    
     public void NotifyEnemyKilled(bool isPlayer = false) {
         if (isPlayer) {
@@ -186,8 +185,8 @@ public class SpawnZombie : MonoBehaviour {
 
         if (!playerAlive) return;
 
-        // Spawn Boss Level 1 mỗi khi giết được 10 zombie
-        if (zombiesKilled % 10 == 0 && bossLv1Spawned < maxBossLv1) {
+        // Chỉ spawn 1 boss Lv1 duy nhất, sau khi giết đủ 20 zombie
+        if (zombiesKilled == 20 && bossLv1Spawned < 1) {
             StartCoroutine(SpawnBossLevel1());
         }
 
@@ -198,7 +197,7 @@ public class SpawnZombie : MonoBehaviour {
 
         UpDateAliveUI();
     }
-    
+
     // Spawn boss level 1 sau delay    
     private IEnumerator SpawnBossLevel1() {
         yield return new WaitForSeconds(bossSpawnDelay);
@@ -208,7 +207,7 @@ public class SpawnZombie : MonoBehaviour {
 
         bossLv1Spawned++;
     }
-    
+
     // Spawn boss level 2 sau delay    
     private IEnumerator SpawnBossLevel2() {
         yield return new WaitForSeconds(bossSpawnDelay);
@@ -219,13 +218,13 @@ public class SpawnZombie : MonoBehaviour {
         bossLv2Spawned = true;
         Debug.Log("Boss Level 2 (Final Boss) spawned!");
     }
-        
+
     // Lấy số lượng enemy còn lại    
     public int GetRemainingCount() {
         int remainingEnemies = Mathf.Max(0, totalZombiesToSpawn - diedCount);
         return remainingEnemies;
     }
-    
+
     // Cập nhật UI hiển thị số enemy còn sống    
     private void UpDateAliveUI() {
         if (aliveCountText != null) {
@@ -239,25 +238,25 @@ public class SpawnZombie : MonoBehaviour {
     public int GetZombiesKilled() {
         return zombiesKilled;
     }
-        
+
     // Lấy số boss level 1 đã spawn    
     public int GetBossLevel1Count() {
         return bossLv1Spawned;
     }
-        
+
     // Kiểm tra boss level 2 đã spawn chưa    
     public bool IsBossLevel2Spawned() {
         return bossLv2Spawned;
     }
-    
+
     // Kiểm tra tất cả enemy đã chết chưa    
     public bool IsAllEnemiesDead() {
         return zombiesAlive <= 0;
-    }    
+    }
     // Kiểm tra đã spawn xong chưa    
     public bool HasSpawned() {
         return hasSpawned;
-    }    
+    }
     // Reset trạng thái spawner    
     public void ResetState() {
         zombiesKilled = 0;

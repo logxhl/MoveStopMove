@@ -5547,8 +5547,8 @@ MonoBehaviour:
   zombieDog: {fileID: 1287920387205330110, guid: ab043f45c58a0a341b80a31eab424df0, type: 3}
   bossLv1: {fileID: 7192730008696281069, guid: 4774545c8a4917f4f84a964415aa7937, type: 3}
   bossLv2: {fileID: 6852267993665320416, guid: 5eb034c2315f0414c81921467eca24ee, type: 3}
-  fixedSpawnCount: 6
-  randomSpawnCount: 30
+  fixedSpawnCount: 10
+  randomSpawnCount: 18
   zombieMaterials:
   - {fileID: 2100000, guid: ff655a6c27de73241b68f0e0bc732943, type: 2}
   - {fileID: 2100000, guid: ba1c015c18d0e824ea4add351640a5d5, type: 2}

@@ -26,6 +26,15 @@ public class ShopShieldManagerPlayerPrefs : MonoBehaviour {
         if (list_shieldBtns.Count > 0) {
             PreviewShield(0);
         }
+        // Chỉ hiện Equipped cho item đang thực sự được trang bị
+        int equippedShield = DataManager.Ins.GetEquippedShield();
+        for (int i = 0; i < list_shieldBtns.Count; i++) {
+            GameObject equippedObj = list_shieldBtns[i].transform.Find("Equipped")?.gameObject;
+            if (equippedObj != null) {
+                bool isEquipped = (i == equippedShield);  // chỉ đúng khi đang trang bị
+                equippedObj.SetActive(isEquipped);
+            }
+        }
     }
 
     private void OnDisable() {
@@ -42,7 +51,7 @@ public class ShopShieldManagerPlayerPrefs : MonoBehaviour {
         }
         buyButton.onClick.AddListener(BuyShield);
     }
-    
+
     // Preview một shield theo index    
     private void PreviewShield(int ind) {
         PlayerVisualManagerPlayerPrefs.instance.ShowFullSet(-1); // Tắt fullset
@@ -62,7 +71,7 @@ public class ShopShieldManagerPlayerPrefs : MonoBehaviour {
         HighlightShield(ind);
         Debug.Log("Preview shield: " + ind);
     }
-    
+
     // Mua shield đang preview    
     private void BuyShield() {
         if (int_previewIndex < 0) return;
@@ -79,8 +88,18 @@ public class ShopShieldManagerPlayerPrefs : MonoBehaviour {
 
         // Áp dụng thay đổi
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
+
+        // Chỉ hiện Equipped cho item đang thực sự được trang bị
+        int equippedShield = DataManager.Ins.GetEquippedShield();
+        for (int i = 0; i < list_shieldBtns.Count; i++) {
+            GameObject equippedObj = list_shieldBtns[i].transform.Find("Equipped")?.gameObject;
+            if (equippedObj != null) {
+                bool isEquipped = (i == equippedShield);  // chỉ đúng khi đang trang bị
+                equippedObj.SetActive(isEquipped);
+            }
+        }
     }
-    
+
     // Xoá prefab preview hiện tại    
     private void ClearPreview() {
         if (obj_currentPreviewShield != null) {
@@ -88,7 +107,7 @@ public class ShopShieldManagerPlayerPrefs : MonoBehaviour {
             obj_currentPreviewShield = null;
         }
     }
-    
+
     // Highlight nút shield đang được chọn    
     private void HighlightShield(int ind) {
         for (int i = 0; i < list_shieldBtns.Count; i++) {

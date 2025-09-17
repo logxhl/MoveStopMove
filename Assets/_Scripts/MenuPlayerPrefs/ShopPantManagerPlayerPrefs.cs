@@ -23,6 +23,15 @@ public class ShopPantManagerPlayerPrefs : MonoBehaviour {
         if (list_pantBtns.Count > 0) {
             PreviewPant(0); // Preview item đầu tiên
         }
+        // Chỉ hiện Equipped cho item đang thực sự được trang bị
+        int equippedPant = DataManager.Ins.GetEquippedPant();
+        for (int i = 0; i < list_pantBtns.Count; i++) {
+            GameObject equippedObj = list_pantBtns[i].transform.Find("Equipped")?.gameObject;
+            if (equippedObj != null) {
+                bool isEquipped = (i == equippedPant);  // chỉ đúng khi đang trang bị
+                equippedObj.SetActive(isEquipped);
+            }
+        }
     }
 
     private void OnDisable() {
@@ -36,7 +45,7 @@ public class ShopPantManagerPlayerPrefs : MonoBehaviour {
         }
         buyButton.onClick.AddListener(BuyPant);
     }
-    
+
     // Mua và trang bị pant đang preview    
     private void BuyPant() {
         if (previewInd < 0) return;
@@ -46,9 +55,19 @@ public class ShopPantManagerPlayerPrefs : MonoBehaviour {
         DataManager.Ins.SetEquippedPant(previewInd); // Equip pant
 
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
+
+        // Chỉ hiện Equipped cho item đang thực sự được trang bị
+        int equippedPant = DataManager.Ins.GetEquippedPant();
+        for (int i = 0; i < list_pantBtns.Count; i++) {
+            GameObject equippedObj = list_pantBtns[i].transform.Find("Equipped")?.gameObject;
+            if (equippedObj != null) {
+                bool isEquipped = (i == equippedPant);  // chỉ đúng khi đang trang bị
+                equippedObj.SetActive(isEquipped);
+            }
+        }
         Debug.Log("Đã mua và trang bị pant: " + previewInd);
     }
-    
+
     // Hiển thị preview pant được chọn    
     private void PreviewPant(int ind) {
         PlayerVisualManagerPlayerPrefs.instance.ShowFullSet(-1);
@@ -58,14 +77,14 @@ public class ShopPantManagerPlayerPrefs : MonoBehaviour {
         HighlightPant(ind);
         Debug.Log("Preview pant: " + ind);
     }
-    
+
     // Hiển thị pant bằng cách đổi material    
     private void ShowPant(int ind) {
         if (pantRenderer != null && ind >= 0 && ind < list_pantMaterials.Count) {
             pantRenderer.material = list_pantMaterials[ind];
         }
     }
-    
+
     // Highlight nút pant đang chọn    
     private void HighlightPant(int ind) {
         for (int i = 0; i < list_pantBtns.Count; i++) {

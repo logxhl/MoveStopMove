@@ -24,6 +24,17 @@ public class ShopHairManagerPlayerPrefs : MonoBehaviour {
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
         int_previewIndex = -1;
 
+        // Chỉ hiện Equipped cho item đang thực sự được trang bị
+        int equippedHair = DataManager.Ins.GetEquippedHair();
+        for (int i = 0; i < list_hairBtns.Count; i++) {
+            GameObject equippedObj = list_hairBtns[i].transform.Find("Equipped")?.gameObject;
+            if (equippedObj != null) {
+                bool isEquipped = (i == equippedHair);  // chỉ đúng khi đang trang bị
+                equippedObj.SetActive(isEquipped);
+            }
+        }
+
+
         if (list_hairBtns.Count > 0) {
             PreviewHair(0); // Preview item đầu tiên
         }
@@ -41,7 +52,7 @@ public class ShopHairManagerPlayerPrefs : MonoBehaviour {
         }
         buyButton.onClick.AddListener(BuyHair);
     }
-    
+
     // Hiển thị preview hair được chọn    
     private void PreviewHair(int ind) {
         PlayerVisualManagerPlayerPrefs.instance.ShowFullSet(-1);         // Tắt fullset
@@ -58,7 +69,7 @@ public class ShopHairManagerPlayerPrefs : MonoBehaviour {
         HighlightHair(ind);
         Debug.Log("Preview hair: " + ind);
     }
-    
+
     // Mua và trang bị hair đang preview    
     private void BuyHair() {
         if (int_previewIndex < 0) return;
@@ -70,8 +81,18 @@ public class ShopHairManagerPlayerPrefs : MonoBehaviour {
         DataManager.Ins.SetEquippedHair(int_previewIndex); // Equip hair
 
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
+
+        // Chỉ hiện Equipped cho item đang thực sự được trang bị
+        int equippedHair = DataManager.Ins.GetEquippedHair();
+        for (int i = 0; i < list_hairBtns.Count; i++) {
+            GameObject equippedObj = list_hairBtns[i].transform.Find("Equipped")?.gameObject;
+            if (equippedObj != null) {
+                bool isEquipped = (i == equippedHair);  // chỉ đúng khi đang trang bị
+                equippedObj.SetActive(isEquipped);
+            }
+        }
     }
-    
+
     // Xoá prefab hair đang preview    
     private void ClearPreview() {
         if (obj_currentPreviewHair != null) {
@@ -79,7 +100,7 @@ public class ShopHairManagerPlayerPrefs : MonoBehaviour {
             obj_currentPreviewHair = null;
         }
     }
-    
+
     // Highlight nút hair đang chọn    
     private void HighlightHair(int ind) {
         for (int i = 0; i < list_hairBtns.Count; i++) {

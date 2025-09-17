@@ -42,7 +42,7 @@ public class LevelManager : MonoBehaviour {
         Debug.Log("level: " + currentLevel);
         ShowLevel(currentLevel);
     }
-       
+
     //  Load level từ DataManager    
     private void LoadCurrentLevel() {
         if (DataManager.Ins != null && DataManager.Ins.isLoaded) {
@@ -60,7 +60,7 @@ public class LevelManager : MonoBehaviour {
             Debug.LogWarning("DataManager chưa sẵn sàng, sử dụng PlayerPrefs tạm thời");
         }
     }
-   
+
     //  Tăng level và lưu vào DataManager    
     public void NextLevel() {
         currentLevel++;
@@ -75,7 +75,7 @@ public class LevelManager : MonoBehaviour {
             Debug.LogWarning("DataManager không khả dụng, lưu level vào PlayerPrefs");
         }
     }
-    
+
     // Set level trực tiếp
     public void SetLevel(int level) {
         currentLevel = Mathf.Max(1, level); // Đảm bảo level >= 1
@@ -91,7 +91,7 @@ public class LevelManager : MonoBehaviour {
         Debug.Log($"Set level to {currentLevel}");
     }
 
-   
+
     // Hiển thị level tương ứng
     public void ShowLevel(int level) {
         if (levels == null || levels.Length == 0) {
@@ -121,23 +121,23 @@ public class LevelManager : MonoBehaviour {
             Debug.LogError($"Level GameObject tại index {ind} bị null!");
         }
     }
-   
+
     // Lấy level hiện tại
     public int GetCurrentLevel() {
         return currentLevel;
     }
-   
+
     // Reset level về 1    
     public void ResetLevel() {
         SetLevel(1);
     }
-       
+
     // Kiểm tra có thể lên level tiếp theo không
     public bool CanAdvanceLevel() {
         // Có thể customize logic này tùy theo game design
         return true; // Hiện tại cho phép level vô hạn
     }
-       
+
     // Đồng bộ level với DataManager    
     public void SyncWithDataManager() {
         if (DataManager.Ins != null && DataManager.Ins.isLoaded) {
@@ -149,7 +149,7 @@ public class LevelManager : MonoBehaviour {
             }
         }
     }
-   
+
     // Lấy tổng số level có sẵn
     public int GetTotalLevels() {
         return levels != null ? levels.Length : 0;

@@ -47,6 +47,10 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
     public bool isDeadPlayer = false;                // Trạng thái player đã chết
     public CircleAroundPlayer circle;                // Vòng tròn xung quanh player
 
+    [Header("Floating Text Settings")]
+    public GameObject floatingTextPrefab;   // Kéo prefab canvas +1 vào đây
+    public Vector3 offset = new Vector3(0, 2f, 0); // Vị trí trên đầu player
+
     public void Init() {
         rigid = GetComponent<Rigidbody>();
         SaveOriginalWeaponRotateState();
@@ -137,6 +141,7 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
 
     // Thêm coin và xử lý up scale nếu đủ điều kiện
     public void AddCoin(int amount) {
+        ShowKillText();
         coin += amount;
         coinText.text = coin.ToString();
         countUpCoin++;
@@ -439,4 +444,16 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
         }
     }
     #endregion
+    public void ShowKillText() {
+        if (floatingTextPrefab != null) {
+            GameObject ft = Instantiate(floatingTextPrefab, transform.position + offset, Quaternion.identity);
+            ft.transform.SetParent(null); // Để nó không bám theo player
+
+            // Nếu muốn gán text động
+            var ftext = ft.GetComponent<FloatingText>();
+            if (ftext != null) {
+                ftext.SetText("+1", Color.white);
+            }
+        }
+    }
 }

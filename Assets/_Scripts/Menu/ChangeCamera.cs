@@ -9,7 +9,7 @@ public class ChangeCamera : MonoBehaviour {
     public float moveSpeed = 5f;
     private void Awake() {
         cam = Camera.main;
-        skinCam = new Vector3(-0.77f, 2.39f, -10f);
+        skinCam = new Vector3(-0.77f, 2.11f, -10.15f);
         originalCam = cam.transform.position;
     }
     public void SkinCam() {

@@ -363,11 +363,9 @@ public class ChooseWepon : MonoBehaviour {
 
     // Thiết lập nút chọn skin
     private void SetupSkinButtons(Weapon currentWp) {
-        int lastIndex = btnSelect.Length - 1;
-
         for (int i = 0; i < btnSelect.Length; i++) {
-            //Trường hợp nút cuối là nút custom
-            if (i == lastIndex) {
+            if (i == 0) {
+                // Item đầu tiên là custom
                 btnSelect[i].gameObject.SetActive(true);
                 var childImg = btnSelect[i].transform.Find("Image").GetComponent<Image>();
                 childImg.sprite = currentWp.spite[0];
@@ -377,12 +375,13 @@ public class ChooseWepon : MonoBehaviour {
                     OnSelectCustomMode(); // Mở chế độ CustomMode
                 });
             }
-            else if (i < currentWp.spite.Length) {
+            else if (i - 1 < currentWp.spite.Length) {
+                // Các item còn lại là skin mặc định
                 btnSelect[i].gameObject.SetActive(true);
                 Image childImg = btnSelect[i].transform.Find("Image").GetComponent<Image>();
-                childImg.sprite = currentWp.spite[i];
+                childImg.sprite = currentWp.spite[i - 1];
 
-                int skinIndex = i;
+                int skinIndex = i - 1;
                 btnSelect[i].GetComponent<Button>().onClick.RemoveAllListeners();
                 btnSelect[i].GetComponent<Button>().onClick.AddListener(() => {
                     OnSelectSkin(skinIndex, currentWp);

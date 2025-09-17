@@ -7,6 +7,8 @@ using UnityEngine;
 using Random = UnityEngine.Random;
 
 public class SpawnEnemy : MonoBehaviour {
+    [Header("------------Enemy Names------------")]
+    public string[] enemyNames; // Mảng tên có sẵn
     // ============ SPAWN CONFIGURATION ============
     [Header("------------Spawn Config------------")]
     public GameObject enemyPrefab;             // Prefab enemy để spawn
@@ -76,6 +78,18 @@ public class SpawnEnemy : MonoBehaviour {
         Material usedMaterial = ApplyRandomColor(enemyObj);
         enemyAI.SetEnemyColor(usedMaterial); // Này sẽ gọi UpdateIndicatorColor()
 
+        // Gán tên random cho enemy
+        if (enemyNames != null && enemyNames.Length > 0) {
+            string randomName = enemyNames[Random.Range(0, enemyNames.Length)];
+            // Tìm TextMeshProUGUI tên trong canvas của enemyObj
+            var canvas = enemyObj.GetComponentInChildren<Canvas>(true);
+            if (canvas != null) {
+                var textName = canvas.GetComponentInChildren<TMPro.TextMeshProUGUI>(true);
+                if (textName != null) {
+                    textName.text = randomName;
+                }
+            }
+        }
         spawnCount++;
         UpDateAliveUI();
     }

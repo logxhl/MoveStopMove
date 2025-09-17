@@ -34,6 +34,9 @@ public class SpawnEnemy : MonoBehaviour {
 
     [Header("------------Enemy Colors------------")]
     public Material[] colorMaterials;          // Danh sách materials cho màu enemy
+
+    public float minDistanceToPlayer = 4f; // khoảng cách tối thiểu
+    public Transform playerTransform; // kéo player vào Inspector
     void Start() {
         UpDateAliveUI();
         InvokeRepeating(nameof(SpawnEnemyPrefab), 3f, spawnInterval);
@@ -115,10 +118,22 @@ public class SpawnEnemy : MonoBehaviour {
     }
 
     // Lấy vị trí ngẫu nhiên trong khu vực spawn được xác định
+    // Vector3 GetRandomPosition() {
+    //     float x = Random.Range(spawnAreaMin.x, spawnAreaMax.x);
+    //     float z = Random.Range(spawnAreaMin.y, spawnAreaMax.y);
+    //     return new Vector3(x, spawnY, z);
+    // }
     Vector3 GetRandomPosition() {
-        float x = Random.Range(spawnAreaMin.x, spawnAreaMax.x);
-        float z = Random.Range(spawnAreaMin.y, spawnAreaMax.y);
-        return new Vector3(x, spawnY, z);
+        Vector3 pos;
+        int maxTry = 20;
+        int tryCount = 0;
+        do {
+            float x = Random.Range(spawnAreaMin.x, spawnAreaMax.x);
+            float z = Random.Range(spawnAreaMin.y, spawnAreaMax.y);
+            pos = new Vector3(x, spawnY, z);
+            tryCount++;
+        } while (playerTransform != null && Vector3.Distance(pos, playerTransform.position) < minDistanceToPlayer && tryCount < maxTry);
+        return pos;
     }
 
     // Thông báo khi một character chết (player hoặc enemy)

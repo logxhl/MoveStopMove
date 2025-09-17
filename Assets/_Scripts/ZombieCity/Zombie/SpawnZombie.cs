@@ -41,6 +41,9 @@ public class SpawnZombie : MonoBehaviour {
     // ============ REFERENCES ============
     [Header("------------References------------")]
     [SerializeField] private Transform player;         // Reference đến player
+    [Header("------------Spawn Safety------------")]
+    public float safeDistanceFromPlayer = 5f; // Khoảng cách tối thiểu với player
+
 
     // ============ PRIVATE VARIABLES ============
     private int zombiesKilled = 0;                     // Số zombie đã giết
@@ -93,7 +96,33 @@ public class SpawnZombie : MonoBehaviour {
 
 
     // Spawn zombie tại vị trí cụ thể với prefab được chọn    
+    // private Transform SpawnZombieAt(Vector3 pos, Quaternion rot, GameObject prefabZombie) {
+    //     var zombie = PoolManager.instance.GetObj(prefabZombie, PoolManager.instance.enemyHolder, pos, rot);
+    //     ApplyRandomColor(zombie, prefabZombie);
+
+    //     // Quay về hướng Player
+    //     if (player != null) {
+    //         Vector3 dir = (player.position - pos).normalized;
+    //         if (dir.sqrMagnitude > 1e-6f) {
+    //             zombie.transform.rotation = Quaternion.LookRotation(new Vector3(dir.x, 0, dir.z));
+    //         }
+    //     }
+
+    //     spawnZombies.Add(zombie);
+    //     zombiesAlive++;
+    //     UpDateAliveUI();
+    //     return zombie.transform;
+    // }
     private Transform SpawnZombieAt(Vector3 pos, Quaternion rot, GameObject prefabZombie) {
+        // Nếu có player thì check khoảng cách
+        if (player != null) {
+            float dist = Vector3.Distance(player.position, pos);
+            if (dist < safeDistanceFromPlayer) {
+                // Nếu quá gần thì tìm vị trí mới trên NavMesh
+                pos = GetRandomNavMeshPoint(randomCenter, randomSpawnRadius);
+            }
+        }
+
         var zombie = PoolManager.instance.GetObj(prefabZombie, PoolManager.instance.enemyHolder, pos, rot);
         ApplyRandomColor(zombie, prefabZombie);
 
@@ -110,6 +139,7 @@ public class SpawnZombie : MonoBehaviour {
         UpDateAliveUI();
         return zombie.transform;
     }
+
 
 
     // Áp dụng màu ngẫu nhiên cho zombie dựa trên loại prefab    
@@ -151,16 +181,36 @@ public class SpawnZombie : MonoBehaviour {
     }
 
     // Lấy điểm ngẫu nhiên trên NavMesh    
+    // private Vector3 GetRandomNavMeshPoint(Vector3 center, float radius) {
+    //     for (int i = 0; i < 30; i++) {
+    //         Vector3 randomPos = center + Random.insideUnitSphere * radius;
+    //         NavMeshHit hit;
+    //         if (NavMesh.SamplePosition(randomPos, out hit, navMeshCheckDistance, NavMesh.AllAreas)) {
+    //             return hit.position;
+    //         }
+    //     }
+    //     return center;
+    // }
     private Vector3 GetRandomNavMeshPoint(Vector3 center, float radius) {
         for (int i = 0; i < 30; i++) {
             Vector3 randomPos = center + Random.insideUnitSphere * radius;
             NavMeshHit hit;
             if (NavMesh.SamplePosition(randomPos, out hit, navMeshCheckDistance, NavMesh.AllAreas)) {
-                return hit.position;
+                if (player != null) {
+                    float dist = Vector3.Distance(player.position, hit.position);
+                    if (dist >= safeDistanceFromPlayer) {
+                        return hit.position;
+                    }
+                }
+                else {
+                    return hit.position;
+                }
             }
         }
+        // fallback: nếu không tìm được thì spawn ở center
         return center;
     }
+
 
     // Thông báo character chết (player hoặc enemy)    
     public void NotifyCharacterDied(bool isPlayer = false) {

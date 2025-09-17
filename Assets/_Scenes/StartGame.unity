@@ -2338,6 +2338,8 @@ MonoBehaviour:
   - {fileID: 2100000, guid: 9e99f69d84d2fa640a83c8f3d1e10744, type: 2}
   - {fileID: 2100000, guid: a7976053482f4e64a927cc26c86d8a59, type: 2}
   - {fileID: 2100000, guid: 316802c247217b84b973703c38c03f37, type: 2}
+  minDistanceToPlayer: 4
+  playerTransform: {fileID: 5997329703631710161}
 --- !u!4 &302175406
 Transform:
   m_ObjectHideFlags: 0

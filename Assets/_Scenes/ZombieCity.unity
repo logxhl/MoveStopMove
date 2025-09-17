@@ -5576,6 +5576,7 @@ MonoBehaviour:
   bossSpawnDelay: 1
   aliveCountText: {fileID: 1865601685}
   player: {fileID: 5997329703631710161}
+  safeDistanceFromPlayer: 7
 --- !u!4 &685680006
 Transform:
   m_ObjectHideFlags: 0

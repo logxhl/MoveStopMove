@@ -16,6 +16,7 @@ public class EnemyStartGame : MonoBehaviour {
     }
     void OnTriggerEnter(Collider other) {
         if (other.CompareTag("Hammer")) {
+            SampleController.instance.player.AddCoin(1);
             int_count++;
             animationController.SetDeadAnimation();
             DisablePhysics();

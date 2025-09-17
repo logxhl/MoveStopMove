@@ -207,9 +207,9 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
 
     #region Scaling Effects
 
-    // Tăng kích thước player và hiệu ứng particle sau mỗi 2 coin
+    // Tăng kích thước player và hiệu ứng particle sau mỗi 3 coin
     public void UpScale() {
-        if (countUpCoin % 2 == 0 && countUpCoin != 0) {
+        if (countUpCoin % 3 == 0 && countUpCoin != 0) {
             particleUpScale.gameObject.SetActive(true);
             particleUpScale.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             particleUpScale.Play();
@@ -447,7 +447,8 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
     public void ShowKillText() {
         if (floatingTextPrefab != null) {
             GameObject ft = Instantiate(floatingTextPrefab, transform.position + offset, Quaternion.identity);
-            ft.transform.SetParent(null); // Để nó không bám theo player
+            ft.transform.SetParent(transform); // Gắn làm con của player
+            ft.transform.localPosition = offset; // Đặt vị trí offset trên đầu player
 
             // Nếu muốn gán text động
             var ftext = ft.GetComponent<FloatingText>();

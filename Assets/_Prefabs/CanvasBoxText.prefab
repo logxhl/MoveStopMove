@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 8520979809785788790}
   - component: {fileID: 7218666635675103723}
   - component: {fileID: 4881451284404488086}
+  - component: {fileID: 8998047234614381784}
   m_Layer: 5
   m_Name: CanvasBoxText
   m_TagString: Untagged
@@ -118,6 +119,18 @@ MonoBehaviour:
   floatSpeed: 2
   duration: 0.5
   textMesh: {fileID: 3715444305723709559}
+--- !u!114 &8998047234614381784
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2002537420368326439}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a2d1485b6d477b41b49f80ae83f3aba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &4250850404038696182
 GameObject:
   m_ObjectHideFlags: 0

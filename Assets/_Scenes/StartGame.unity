@@ -28940,7 +28940,7 @@ Rigidbody:
     m_Bits: 0
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
-  m_UseGravity: 0
+  m_UseGravity: 1
   m_IsKinematic: 0
   m_Interpolate: 0
   m_Constraints: 84
@@ -35362,7 +35362,7 @@ Rigidbody:
     m_Bits: 0
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
-  m_UseGravity: 0
+  m_UseGravity: 1
   m_IsKinematic: 0
   m_Interpolate: 0
   m_Constraints: 84
@@ -36191,7 +36191,7 @@ Rigidbody:
     m_Bits: 0
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
-  m_UseGravity: 0
+  m_UseGravity: 1
   m_IsKinematic: 0
   m_Interpolate: 0
   m_Constraints: 84
@@ -49932,6 +49932,8 @@ MonoBehaviour:
   countUpCoin: 0
   isDeadPlayer: 0
   circle: {fileID: 6461699759798764060}
+  floatingTextPrefab: {fileID: 2002537420368326439, guid: 550318ddb16ab374ba9e02c69e027e7d, type: 3}
+  offset: {x: 0, y: 2, z: 0}
 --- !u!4 &1243732448588974643
 Transform:
   m_ObjectHideFlags: 0

@@ -49,9 +49,9 @@ public class WeaponProjectile : MonoBehaviour {
         projectileCollider = GetComponent<Collider>();
     }
 
-    
+
     // Bắn projectile với hướng, layer mục tiêu, dữ liệu vũ khí và owner
-    
+
     public void Launch(Vector3 direction, LayerMask targetLayer, WeaponData weaponData, GameObject owner) {
         this.direction = direction.normalized;
         this.targetLayer = targetLayer;
@@ -87,7 +87,7 @@ public class WeaponProjectile : MonoBehaviour {
         }
     }
 
-    
+
     // Thiết lập ignore collision tạm thời với shooter    
     private void SetupIgnoreCollision() {
         if (owner != null && projectileCollider != null) {
@@ -107,7 +107,7 @@ public class WeaponProjectile : MonoBehaviour {
         }
     }
 
-    
+
     // Kích hoạt lại collision sau delay    
     private IEnumerator EnableCollisionAfterDelay() {
         yield return new WaitForSeconds(ignoreCollisionTime);
@@ -118,7 +118,7 @@ public class WeaponProjectile : MonoBehaviour {
         }
     }
 
-    
+
     // Kiểm tra và áp dụng hiệu ứng gift nếu owner có gift    
     private void CheckAndApplyGiftEffect() {
         // Kiểm tra owner có implement IGiftReceiver không
@@ -135,7 +135,7 @@ public class WeaponProjectile : MonoBehaviour {
         }
     }
 
-    
+
     // Bắt đầu smooth scaling từ scale hiện tại đến scale mới    
     private void StartSmoothScaling(Vector3 fromScale, Vector3 toScale) {
         // Stop coroutine cũ nếu có
@@ -150,7 +150,7 @@ public class WeaponProjectile : MonoBehaviour {
         scaleCoroutine = StartCoroutine(SmoothScaleCoroutine(fromScale, toScale));
     }
 
-    
+
     // Coroutine thực hiện smooth scaling    
     private IEnumerator SmoothScaleCoroutine(Vector3 fromScale, Vector3 toScale) {
         float elapsed = 0f;
@@ -170,10 +170,10 @@ public class WeaponProjectile : MonoBehaviour {
         scaleCoroutine = null;
     }
 
-    
+
     // Update - xử lý thời gian tồn tại và rotation    
     void Update() {
-        if(mesh.mesh.name == "Plane Instance") {
+        if (mesh.mesh.name == "Plane Instance") {
             transform.localScale = new Vector3(10, 10, 10);
         }
         timer += Time.deltaTime;
@@ -208,15 +208,15 @@ public class WeaponProjectile : MonoBehaviour {
         }
     }
 
-    
+
     // FixedUpdate - di chuyển projectile    
     private void FixedUpdate() {
         _rigidbody.velocity = direction * weaponData.speed;
     }
 
-    
+
     // Xử lý khi trigger với collider khác
-    
+
     private void OnTriggerEnter(Collider other) {
         // Kiểm tra xem có phải target layer không
         if (((1 << other.gameObject.layer) & targetLayer) != 0) {
@@ -239,7 +239,7 @@ public class WeaponProjectile : MonoBehaviour {
         }
     }
 
-    
+
     // Xử lý khi trúng player    
     private void HandlePlayerHit(Collider other) {
         EnemyAI actor = owner.GetComponent<EnemyAI>();
@@ -250,7 +250,7 @@ public class WeaponProjectile : MonoBehaviour {
             AudioManager.Ins.PlaySound(SoundData.SoundName.GameFail);
         }
     }
-    
+
     // Xử lý khi trúng enemy    
     private void HandleEnemyHit(Collider other) {
         // Lấy AI của mục tiêu bị bắn
@@ -266,12 +266,12 @@ public class WeaponProjectile : MonoBehaviour {
 
             // Nếu chủ bắn là Player
             if (playerShooter != null) {
-                playerShooter.AddCoin(5);
+                playerShooter.AddCoin(1);
                 Debug.Log($"Player coin: {playerShooter.GetCoin()}");
             }
             // Nếu chủ bắn là Enemy
             else if (enemyShooter != null) {
-                enemyShooter.AddCoin(5);
+                enemyShooter.AddCoin(1);
                 Debug.Log($"Enemy coin: {enemyShooter.GetCoin()}");
             }
 
@@ -281,7 +281,7 @@ public class WeaponProjectile : MonoBehaviour {
             }
         }
     }
-    
+
     // Deactivate projectile và reset trạng thái    
     void Deactivate() {
         // Reset ignore collision trước khi deactivate
@@ -297,7 +297,7 @@ public class WeaponProjectile : MonoBehaviour {
 
         gameObject.SetActive(false);
     }
-        
+
     // Đảm bảo reset collision khi object bị disable    
     private void OnDisable() {
         // Đảm bảo reset collision khi object bị disable

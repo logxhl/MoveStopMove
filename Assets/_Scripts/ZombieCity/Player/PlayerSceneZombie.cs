@@ -456,7 +456,8 @@ public class PlayerSceneZombie : MonoBehaviour {
     public void ShowKillText() {
         if (floatingTextPrefab != null) {
             GameObject ft = Instantiate(floatingTextPrefab, transform.position + offset, Quaternion.identity);
-            ft.transform.SetParent(null); // Để nó không bám theo player
+            ft.transform.SetParent(transform); // Gắn làm con của player
+            ft.transform.localPosition = offset; // Đặt vị trí offset trên đầu player
 
             // Nếu muốn gán text động
             var ftext = ft.GetComponent<FloatingText>();

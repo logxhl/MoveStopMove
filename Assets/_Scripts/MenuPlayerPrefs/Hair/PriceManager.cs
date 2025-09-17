@@ -33,18 +33,35 @@ public class PriceManager : MonoBehaviour {
             list_shopButtons[i].onClick.AddListener(() => OnItemClick(index, price));
         }
     }
+    // private void Update() {
+    //     int indBtn = DataManager.Ins.GetSelectedHairBtn();
+    //     if (int_layerBtn == indBtn) {
+    //         txtSelect.text = "Equipped";
+    //         btnSelect.GetComponent<Image>().color = new Color(255f / 255f, 255f / 255f, 255f / 255f);
+    //     }
+    //     else {
+    //         txtSelect.text = "SELECT";
+    //         btnSelect.GetComponent<Image>().color = new Color(1f, 221f / 255f, 0f);
+    //     }
+    // }
     private void Update() {
-        int indBtn = DataManager.Ins.GetSelectedHairBtn();
-        if (int_layerBtn == indBtn) {
+        var mode = DataManager.Ins.CurrentEquipMode;
+        int equippedIndex = DataManager.Ins.GetSelectedHairBtn();
+
+        if (mode == DataManager.EquipMode.SingleItems && int_layerBtn == equippedIndex) {
+            // Chỉ khi đang ở chế độ SingleItems thì hair mới được Equipped
             txtSelect.text = "Equipped";
-            btnSelect.GetComponent<Image>().color = new Color(255f / 255f, 255f / 255f, 255f / 255f);
+            btnSelect.GetComponent<Image>().color = Color.white;
         }
         else {
-            txtSelect.text = "SELECT";
-            btnSelect.GetComponent<Image>().color = new Color(1f, 221f / 255f, 0f);
+            if (DataManager.Ins.IsPurchased("hair", int_layerBtn)) {
+                txtSelect.text = "SELECT";
+                btnSelect.GetComponent<Image>().color = new Color(1f, 221f / 255f, 0f);
+            }
         }
     }
-    
+
+
     // Xử lý sự kiện khi người dùng click vào một item trong shop
     private void OnItemClick(int index, int price) {
         currentPrice = price;
@@ -52,7 +69,7 @@ public class PriceManager : MonoBehaviour {
         int_layerBtn = index;
         SetDefaulBtn(int_layerBtn);
     }
-    
+
     // Xử lý sự kiện khi người dùng click nút Buy
     // Kiểm tra đủ tiền và thực hiện giao dịch mua item    
     public void OnBuyBtnClick() {
@@ -72,7 +89,7 @@ public class PriceManager : MonoBehaviour {
             Debug.Log("Khong du tien mua");
         }
     }
-    
+
     // Thiết lập trạng thái mặc định của các nút dựa trên trạng thái mua hàng    
     public void SetDefaulBtn(int ind) {
         bool isPurchased = DataManager.Ins.IsPurchased("hair", ind);
@@ -87,7 +104,7 @@ public class PriceManager : MonoBehaviour {
             btnAds.SetActive(true);
         }
     }
-        
+
     // Xử lý sự kiện khi người dùng click nút Select/Equip
     // Thiết lập item được chọn làm item đang trang bị    
     public void ButtonSelect() {

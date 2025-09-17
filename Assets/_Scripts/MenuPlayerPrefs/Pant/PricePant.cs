@@ -37,19 +37,24 @@ public class PricePant : MonoBehaviour {
     }
 
     private void Update() {
-        // Lấy index quần đang trang bị từ DataManager
-        int indBtn = DataManager.Ins.GetSelectedPantBtn();
+        var mode = DataManager.Ins.CurrentEquipMode;
+        int equippedIndex = DataManager.Ins.GetSelectedPantBtn();
 
-        if (int_layerBtn == indBtn) {
-            txtSelect.text = "Equipped";  // Nếu đang trang bị
-            btnSelect.GetComponent<Image>().color = new Color(1f, 1f, 1f);
+        if (mode == DataManager.EquipMode.SingleItems && int_layerBtn == equippedIndex) {
+            // Chỉ khi đang ở chế độ SingleItems thì pant mới được Equipped
+            txtSelect.text = "Equipped";
+            btnSelect.GetComponent<Image>().color = Color.white;
         }
         else {
-            txtSelect.text = "SELECT";    // Nếu chưa trang bị
-            btnSelect.GetComponent<Image>().color = new Color(1f, 221f / 255f, 0f);
+            if (DataManager.Ins.IsPurchased("pant", int_layerBtn)) {
+                txtSelect.text = "SELECT";
+                btnSelect.GetComponent<Image>().color = new Color(1f, 221f / 255f, 0f);
+            }
         }
     }
-    
+
+
+
     // Xử lý khi người dùng click vào một item trong shop    
     private void OnItemClick(int index, int price) {
         int_currentPrice = price;               // Lưu giá quần
@@ -57,7 +62,7 @@ public class PricePant : MonoBehaviour {
         int_layerBtn = index;                   // Lưu index quần
         SetDefaulBtn(int_layerBtn);             // Cập nhật trạng thái nút
     }
-    
+
     // Xử lý khi người dùng click nút Buy
     // Kiểm tra coin và thực hiện giao dịch mua    
     public void OnBuyBtnClick() {
@@ -80,7 +85,7 @@ public class PricePant : MonoBehaviour {
             Debug.Log("Không đủ tiền mua");
         }
     }
-        
+
     // Thiết lập trạng thái mặc định của các nút
     // (Buy/Select/Ads) dựa trên việc đã mua hay chưa
     public void SetDefaulBtn(int ind) {
@@ -97,7 +102,7 @@ public class PricePant : MonoBehaviour {
             btnAds.SetActive(true);
         }
     }
-        
+
     // Xử lý khi người dùng click nút Select/Equip
     // Thiết lập quần làm trang bị hiện tại    
     public void ButtonSelect() {

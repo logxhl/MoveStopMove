@@ -38,17 +38,24 @@ public class PriceSetFull : MonoBehaviour {
     }
 
     private void Update() {
-        int indBtn = DataManager.Ins.GetSelectedSetFullBtn();
-        if (int_layerBtn == indBtn) {
+        var mode = DataManager.Ins.CurrentEquipMode;
+        int equippedIndex = DataManager.Ins.GetSelectedSetFullBtn();
+
+        if (mode == DataManager.EquipMode.SetFull && int_layerBtn == equippedIndex) {
+            // Chỉ khi đang ở chế độ SetFull thì setfull mới được Equipped
             txtSelect.text = "Equipped";
-            btnSelect.GetComponent<Image>().color = new Color(255f / 255f, 255f / 255f, 255f / 255f);
+            btnSelect.GetComponent<Image>().color = Color.white;
         }
         else {
-            txtSelect.text = "SELECT";
-            btnSelect.GetComponent<Image>().color = new Color(1f, 221f / 255f, 0f);
+            if (DataManager.Ins.IsPurchased("setfull", int_layerBtn)) {
+                txtSelect.text = "SELECT";
+                btnSelect.GetComponent<Image>().color = new Color(1f, 221f / 255f, 0f);
+            }
         }
     }
-    
+
+
+
     // Xử lý sự kiện khi người dùng click vào một set full trong shop
     private void OnItemClick(int ind, int price) {
         int_currentPrice = price;
@@ -56,7 +63,7 @@ public class PriceSetFull : MonoBehaviour {
         int_layerBtn = ind;
         SetDefaulBtn(int_layerBtn);
     }
-    
+
     // Xử lý sự kiện khi người dùng click nút Buy
     // Kiểm tra đủ tiền và thực hiện giao dịch mua set full    
     public void OnBuyBtnClick() {
@@ -76,7 +83,7 @@ public class PriceSetFull : MonoBehaviour {
             Debug.Log("Khong du tien mua");
         }
     }
-    
+
     // Thiết lập trạng thái mặc định của các nút dựa trên trạng thái mua hàng của set full
     private void SetDefaulBtn(int layerBtn) {
         bool isPurchased = DataManager.Ins.IsPurchased("setfull", layerBtn);
@@ -91,7 +98,7 @@ public class PriceSetFull : MonoBehaviour {
             btnAds.SetActive(true);
         }
     }
-    
+
     // Xử lý sự kiện khi người dùng click nút Select/Equip
     // Thiết lập set full được chọn làm set đang trang bị   
     public void ButtonSelect() {

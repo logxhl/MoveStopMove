@@ -7,6 +7,12 @@ public class DataManager : MonoBehaviour {
     public bool isLoaded = false;                           // Đã load data chưa
     public GameSave gameSave;                               // Data game hiện tại
     public GameSave gameSave_BackUp;                        // Backup data
+    public enum EquipMode {
+        None,
+        SetFull,
+        SingleItems
+    }
+
 
     // Lưu game khi ứng dụng pause
     void OnApplicationPause(bool pause) {
@@ -119,7 +125,7 @@ public class DataManager : MonoBehaviour {
     public int GetLevelId() {
         int levelCur = GetLevel();
         return levelCur;
-    }    
+    }
 
     // ============ COIN METHODS ============
 
@@ -382,5 +388,13 @@ public class DataManager : MonoBehaviour {
     public void SetSelectedSetFullBtn(int index) {
         gameSave.selectedSetFullBtn = index;
         SaveGame();
+    }
+    public EquipMode CurrentEquipMode {
+        get {
+            if (GetEquippedSetFull() >= 0) return EquipMode.SetFull;
+            if (GetEquippedPant() >= 0 || GetEquippedHair() >= 0 || GetEquippedShield() >= 0)
+                return EquipMode.SingleItems;
+            return EquipMode.None;
+        }
     }
 }

@@ -1260,7 +1260,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 9bb2de0609c5af34ead0182d94d0c84e, type: 2}
+  - {fileID: 2100000, guid: 7df64f6d54f7e4a43ad34ebfbecc2760, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2218,6 +2218,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Horn01_fix2
       objectReference: {fileID: 0}
+    - target: {fileID: 5755340672790839255, guid: 59feab5bac1c51d4999af58dd11f52c5, type: 3}
+      propertyPath: m_Materials.Array.data[0]
+      value: 
+      objectReference: {fileID: 2100000, guid: fbf2bb507875dce4485f4990e30743ec, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

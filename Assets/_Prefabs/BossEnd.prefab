@@ -1829,7 +1829,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 4b48111cf41481a4db905a310c9ec531, type: 2}
+  - {fileID: 2100000, guid: c410fcd36db56b344b35966824f18588, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2214,6 +2214,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -1504981713932161579, guid: 24f21571c71643a40901f4b4443e5b32, type: 3}
+      propertyPath: m_Materials.Array.data[0]
+      value: 
+      objectReference: {fileID: 2100000, guid: 42b54538fecf3464a9faabfdf5926a1f, type: 2}
     - target: {fileID: -927199367670048503, guid: 24f21571c71643a40901f4b4443e5b32, type: 3}
       propertyPath: m_Name
       value: Hair01_fix2

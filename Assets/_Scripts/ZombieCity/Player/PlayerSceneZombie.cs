@@ -48,6 +48,10 @@ public class PlayerSceneZombie : MonoBehaviour {
     private Skill activeSkill;                           // Skill đang kích hoạt
     private bool isDeadPlayer = false;                   // Trạng thái chết
 
+    [Header("Floating Text Settings")]
+    public GameObject floatingTextPrefab;   // Kéo prefab canvas +1 vào đây
+    public Vector3 offset = new Vector3(0, 2f, 0); // Vị trí trên đầu player
+
     #region Unity Lifecycle
     // Khởi tạo player
     public void Init() {
@@ -198,6 +202,7 @@ public class PlayerSceneZombie : MonoBehaviour {
     #region Coin System
     // Thêm coin
     public void AddCoin(int amount) {
+        ShowKillText();
         coin += amount;
         coinText.text = coin.ToString();
         countUpCoin++;
@@ -448,4 +453,16 @@ public class PlayerSceneZombie : MonoBehaviour {
         }
     }
     #endregion
+    public void ShowKillText() {
+        if (floatingTextPrefab != null) {
+            GameObject ft = Instantiate(floatingTextPrefab, transform.position + offset, Quaternion.identity);
+            ft.transform.SetParent(null); // Để nó không bám theo player
+
+            // Nếu muốn gán text động
+            var ftext = ft.GetComponent<FloatingText>();
+            if (ftext != null) {
+                ftext.SetText("+1", Color.white);
+            }
+        }
+    }
 }

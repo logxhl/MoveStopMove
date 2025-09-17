@@ -823,7 +823,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &172436761
 RectTransform:
   m_ObjectHideFlags: 0
@@ -17379,6 +17379,8 @@ MonoBehaviour:
   moveSpeed: 5
   currentSpeed: 0
   countUpCoin: 0
+  floatingTextPrefab: {fileID: 2002537420368326439, guid: 550318ddb16ab374ba9e02c69e027e7d, type: 3}
+  offset: {x: 0, y: 2, z: 0}
 --- !u!224 &7658000876207249979
 RectTransform:
   m_ObjectHideFlags: 0

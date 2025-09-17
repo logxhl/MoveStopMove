@@ -36,6 +36,15 @@ public class ShopSetFullManager : MonoBehaviour {
         if (list_setFullBtns.Count > 0) {
             PreviewSetFull(0);
         }
+        // Chỉ hiện Equipped cho item đang thực sự được trang bị
+        int equippedSetFull = DataManager.Ins.GetEquippedSetFull();
+        for (int i = 0; i < list_setFullBtns.Count; i++) {
+            GameObject equippedObj = list_setFullBtns[i].transform.Find("Equipped")?.gameObject;
+            if (equippedObj != null) {
+                bool isEquipped = (i == equippedSetFull);  // chỉ đúng khi đang trang bị
+                equippedObj.SetActive(isEquipped);
+            }
+        }
     }
 
     private void OnDisable() {
@@ -52,7 +61,7 @@ public class ShopSetFullManager : MonoBehaviour {
 
         buyButton.onClick.AddListener(BuySetFull);
     }
-        
+
     // Preview một fullset theo index    
     private void PreviewSetFull(int ind) {
         previewInd = ind;
@@ -88,7 +97,7 @@ public class ShopSetFullManager : MonoBehaviour {
         HighlightSetFull(ind);
         Debug.Log("Preview setfull: " + ind);
     }
-    
+
     // Xoá toàn bộ prefab đang preview    
     private void ClearPreview() {
         if (currentHair) Destroy(currentHair);
@@ -98,7 +107,7 @@ public class ShopSetFullManager : MonoBehaviour {
 
         currentHair = currentShield = currentTail = currentWing = null;
     }
-    
+
     // Mua fullset đang preview    
     private void BuySetFull() {
         if (previewInd < 0) return;
@@ -117,8 +126,18 @@ public class ShopSetFullManager : MonoBehaviour {
 
         // Áp dụng thay đổi
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
+
+        // Chỉ hiện Equipped cho item đang thực sự được trang bị
+        int equippedSetFull = DataManager.Ins.GetEquippedSetFull();
+        for (int i = 0; i < list_setFullBtns.Count; i++) {
+            GameObject equippedObj = list_setFullBtns[i].transform.Find("Equipped")?.gameObject;
+            if (equippedObj != null) {
+                bool isEquipped = (i == equippedSetFull);  // chỉ đúng khi đang trang bị
+                equippedObj.SetActive(isEquipped);
+            }
+        }
     }
-    
+
     // Highlight nút fullset đang chọn    
     private void HighlightSetFull(int ind) {
         for (int i = 0; i < list_setFullBtns.Count; i++) {

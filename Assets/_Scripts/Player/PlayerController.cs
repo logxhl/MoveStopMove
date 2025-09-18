@@ -209,7 +209,7 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
 
     // Tăng kích thước player và hiệu ứng particle sau mỗi 3 coin
     public void UpScale() {
-        if (countUpCoin % 3 == 0 && countUpCoin != 0) {
+        if (countUpCoin % 5 == 0 && countUpCoin != 0) {
             particleUpScale.gameObject.SetActive(true);
             particleUpScale.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             particleUpScale.Play();

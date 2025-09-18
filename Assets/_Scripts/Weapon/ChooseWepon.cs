@@ -417,7 +417,31 @@ public class ChooseWepon : MonoBehaviour {
 
             Image btnImage = btn.GetComponent<Image>();
             if (btnImage != null && materials[i].HasProperty("_Color")) {
-                btnImage.color = materials[i].color;
+                // Nếu đang custom mode thì lấy màu từ vũ khí custom tương ứng
+                if (isCustomMode && customWeaponObjects != null && count < customWeaponObjects.Length) {
+                    GameObject customObj = customWeaponObjects[count];
+                    if (customObj != null) {
+                        MeshRenderer customRenderer = customObj.GetComponent<MeshRenderer>();
+                        if (customRenderer != null) {
+                            Material[] customMaterials = customRenderer.materials;
+                            if (i < customMaterials.Length && customMaterials[i].HasProperty("_Color")) {
+                                btnImage.color = customMaterials[i].color;
+                            }
+                            else {
+                                btnImage.color = materials[i].color;
+                            }
+                        }
+                        else {
+                            btnImage.color = materials[i].color;
+                        }
+                    }
+                    else {
+                        btnImage.color = materials[i].color;
+                    }
+                }
+                else {
+                    btnImage.color = materials[i].color;
+                }
             }
 
             int matIndex = i;
@@ -542,6 +566,15 @@ public class ChooseWepon : MonoBehaviour {
                         customRenderer.materials = customMaterials;
                     }
                 }
+            }
+        }
+
+        // Đổi màu cho nút materialSelectionButtonPrefab tương ứng
+        if (materialButtons != null && selectedMaterialIndex < materialButtons.Count) {
+            Button matBtn = materialButtons[selectedMaterialIndex];
+            Image btnImage = matBtn.GetComponent<Image>();
+            if (btnImage != null) {
+                btnImage.color = selectedCustomColor;
             }
         }
     }

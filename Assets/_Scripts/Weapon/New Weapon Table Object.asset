@@ -14,46 +14,45 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   weapon:
   - nameWepon: HAMMER
-    spite:
-    - {fileID: 21300000, guid: 2825c646d6585cb4f9f1fba6eb9391d2, type: 3}
-    - {fileID: 21300000, guid: b6939b90cab60f94c8cf81cfaf155fd8, type: 3}
-    - {fileID: 21300000, guid: a67f21e0c07ea3e47aa9ed3967728ef3, type: 3}
-    - {fileID: 21300000, guid: 22e4b3a89f1834c41b871f8629ae110c, type: 3}
-    - {fileID: 21300000, guid: f5819411c8e7a494ba8b9befc5ddf7c0, type: 3}
+    renderTextures:
+    - {fileID: 8400000, guid: 33ce3cbf2be4bc04195b69f3b4982317, type: 2}
+    - {fileID: 8400000, guid: 9fc075f149c0dfa49b46a23b7e6debaf, type: 2}
+    - {fileID: 8400000, guid: 10307c3047fc80a4988f0b76ef14b1c5, type: 2}
+    - {fileID: 8400000, guid: b22a84e2b7370ed498e8968b073d2935, type: 2}
     unlock: Unlock
     damage: +1 Range
     coin: 10
     weaponPrefab: {fileID: 4055472324523428075, guid: 27e26cbeee1b00e47a6af5cda5a8c335, type: 3}
   - nameWepon: LOOLIPOP
-    spite:
-    - {fileID: 21300000, guid: d394da8a8a03f62409bfaf3d79f6eb5e, type: 3}
+    renderTextures:
+    - {fileID: 8400000, guid: a88185cf1108d3e4ea1af95cd113b331, type: 2}
     unlock: Lock
     damage: +3 Range
     coin: 2
     weaponPrefab: {fileID: 3689594960200500991, guid: 24d37f3ae2dc589409075a563051d598, type: 3}
   - nameWepon: KNIFE
-    spite:
-    - {fileID: 21300000, guid: 249cdf7f762c6fb458d30887cbd4c535, type: 3}
-    - {fileID: 21300000, guid: fe6135ed8249a8e4bb89591057833581, type: 3}
-    - {fileID: 21300000, guid: a208f89d75496aa46b48b17c17e20eae, type: 3}
-    - {fileID: 21300000, guid: 5bf4a4a49b1bed645964459d17706a76, type: 3}
+    renderTextures:
+    - {fileID: 8400000, guid: 0127c75f7d2f376428179c2b9c9c5529, type: 2}
+    - {fileID: 8400000, guid: 22881633ea491c84f9bc88b3581f3893, type: 2}
+    - {fileID: 8400000, guid: d19072a45a9b4b94e83c91607d72cd73, type: 2}
+    - {fileID: 8400000, guid: 9aff68ccd69ad2449bba63a08ecab204, type: 2}
     unlock: Unlock
     damage: +5 Attack Speed
     coin: 5
     weaponPrefab: {fileID: 4941701417808349748, guid: ada728db3c4a8574eb9119e4ab33b00d, type: 3}
   - nameWepon: CANDY
-    spite:
-    - {fileID: 21300000, guid: 857a990b9f3e8084e9fd9d0c984c3928, type: 3}
+    renderTextures:
+    - {fileID: 8400000, guid: 450527050728aa14183aaa16d7b8d7f2, type: 2}
     unlock: Unlock
     damage: +5 Range*2
     coin: 3
     weaponPrefab: {fileID: 1901946125402075438, guid: 127f6b1844199ea4d94a1d1d488c6e33, type: 3}
   - nameWepon: BOOMERANG
-    spite:
-    - {fileID: 21300000, guid: 8f4149d77557e6f408ba93825fd1eabd, type: 3}
-    - {fileID: 21300000, guid: 70eef7d46753c1c4688a7135593a9703, type: 3}
-    - {fileID: 21300000, guid: 07d30d914df873f4db27747821392e4c, type: 3}
-    - {fileID: 21300000, guid: 12d9eda0a57143f4ba7e2cdc482354d5, type: 3}
+    renderTextures:
+    - {fileID: 8400000, guid: d1c5d0c048eee3a4ca9d210ada4ca27f, type: 2}
+    - {fileID: 8400000, guid: 80c748855ebe52f4890279b070d48207, type: 2}
+    - {fileID: 8400000, guid: 33ca0282376c4e442b9ed980441cc004, type: 2}
+    - {fileID: 8400000, guid: c3fc97fa5dc31c34b95d613ef6539e1c, type: 2}
     unlock: Unlock
     damage: +10 Range*2
     coin: 3

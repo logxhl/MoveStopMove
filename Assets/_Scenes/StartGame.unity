@@ -34585,9 +34585,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   obj_winScene: {fileID: 1661286544371542574, guid: 0afde0e4ddfd190498e0be6d77e4e5e5, type: 3}
   parentCanvas: {fileID: 1866039928}
-  obj_topUI: {fileID: 0}
+  obj_topUI: {fileID: 626262643}
   panelCountDown: {fileID: 3349492077109571224, guid: c954aae0e47d78741a0e91fcf229642c, type: 3}
-  obj_joyStick: {fileID: 0}
+  obj_joyStick: {fileID: 1201020881}
   animationController: {fileID: 7637971235265159795}
   player: {fileID: 1234438188974888715}
   enemyAI: {fileID: 8341549549860802140, guid: 7491305a99843be4496519b14c97183a, type: 3}

@@ -12,6 +12,8 @@ public class SpawnEnemy : MonoBehaviour {
     // ============ SPAWN CONFIGURATION ============
     [Header("------------Spawn Config------------")]
     public GameObject enemyPrefab;             // Prefab enemy để spawn
+    [Tooltip("Các enemy prefab đã có sẵn material, không cần đổi màu")]
+    public GameObject[] enemyPrefabsWithMaterial; // Mảng prefab enemy đã có sẵn màu
     public float spawnInterval = 3f;           // Khoảng thời gian giữa các lần spawn
     public Vector2 spawnAreaMin;               // Vùng spawn tối thiểu (x,z)
     public Vector2 spawnAreaMax;               // Vùng spawn tối đa (x,z)
@@ -34,6 +36,8 @@ public class SpawnEnemy : MonoBehaviour {
 
     [Header("------------Enemy Colors------------")]
     public Material[] colorMaterials;          // Danh sách materials cho màu enemy
+
+    private int spawnTypeToggle = 0; // Biến để xen kẽ loại enemy khi spawn
 
     public float minDistanceToPlayer = 4f; // khoảng cách tối thiểu
     public Transform playerTransform; // kéo player vào Inspector
@@ -59,13 +63,29 @@ public class SpawnEnemy : MonoBehaviour {
         }
 
         Vector3 randomPos = GetRandomPosition();
-        // Spawn enemy và đặt vào holder để quản lý
-        GameObject enemyObj = Instantiate(
-            enemyPrefab,
-            randomPos,
-            Quaternion.identity,
-            SampleController.instance.poolManager.enemyHolder   // Parent để quản lý
-        );
+        GameObject enemyObj = null;
+        bool isPrefabWithMaterial = false;
+
+        // Xen kẽ giữa enemyPrefab và enemyPrefabsWithMaterial
+        if (enemyPrefabsWithMaterial != null && enemyPrefabsWithMaterial.Length > 0 && spawnTypeToggle % 2 == 1) {
+            // Chọn ngẫu nhiên prefab đã có sẵn material
+            enemyObj = Instantiate(
+                enemyPrefabsWithMaterial[Random.Range(0, enemyPrefabsWithMaterial.Length)],
+                randomPos,
+                Quaternion.identity,
+                SampleController.instance.poolManager.enemyHolder
+            );
+            isPrefabWithMaterial = true;
+        }
+        else {
+            enemyObj = Instantiate(
+                enemyPrefab,
+                randomPos,
+                Quaternion.identity,
+                SampleController.instance.poolManager.enemyHolder
+            );
+        }
+        spawnTypeToggle++;
 
         // LẤY ENEMYAI TRƯỚC
         EnemyAI enemyAI = enemyObj.GetComponent<EnemyAI>();
@@ -77,9 +97,11 @@ public class SpawnEnemy : MonoBehaviour {
         // ĐĂNG KÝ INDICATOR TRƯỚC (với màu mặc định)
         SampleController.instance.enemyIndi.RegisterEnemy(enemyAI);
 
-        // ÁP DỤNG MÀU SAU (sẽ tự động cập nhật indicator)
-        Material usedMaterial = ApplyRandomColor(enemyObj);
-        enemyAI.SetEnemyColor(usedMaterial); // Này sẽ gọi UpdateIndicatorColor()
+        // Nếu là prefab thường thì áp dụng màu, còn prefab đã có sẵn material thì bỏ qua
+        if (!isPrefabWithMaterial) {
+            Material usedMaterial = ApplyRandomColor(enemyObj);
+            enemyAI.SetEnemyColor(usedMaterial); // Này sẽ gọi UpdateIndicatorColor()
+        }
 
         // Gán tên random cho enemy
         if (enemyNames != null && enemyNames.Length > 0) {

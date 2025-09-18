@@ -935,12 +935,15 @@ MonoBehaviour:
   - d
   - e
   enemyPrefab: {fileID: 4420171234210314778, guid: 7491305a99843be4496519b14c97183a, type: 3}
+  enemyPrefabsWithMaterial:
+  - {fileID: 7478966215644501552, guid: 1160431ab3a94ab4d8c829c08f401103, type: 3}
+  - {fileID: 3137022190848920688, guid: 0fdddfce0231ded4298578b32b1180b1, type: 3}
   spawnInterval: 3
   spawnAreaMin: {x: -10, y: -10}
   spawnAreaMax: {x: 10, y: 10}
   spawnY: 3
   canSpawn: 1
-  totalEnemiesToSpawn: 3
+  totalEnemiesToSpawn: 7
   includePlayerInCount: 1
   aliveCountText: {fileID: 1865601685}
   colorMaterials:

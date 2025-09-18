@@ -94,13 +94,27 @@ public class SpawnEnemy : MonoBehaviour {
             return;
         }
 
+        // // ĐĂNG KÝ INDICATOR TRƯỚC (với màu mặc định)
+        // SampleController.instance.enemyIndi.RegisterEnemy(enemyAI);
+
+        // // Nếu là prefab thường thì áp dụng màu, còn prefab đã có sẵn material thì bỏ qua
+        // if (!isPrefabWithMaterial) {
+        //     Material usedMaterial = ApplyRandomColor(enemyObj);
+        //     enemyAI.SetEnemyColor(usedMaterial); // Này sẽ gọi UpdateIndicatorColor()
+        // }
+        // Thay thế phần cuối của SpawnEnemyPrefab():
+
         // ĐĂNG KÝ INDICATOR TRƯỚC (với màu mặc định)
         SampleController.instance.enemyIndi.RegisterEnemy(enemyAI);
 
-        // Nếu là prefab thường thì áp dụng màu, còn prefab đã có sẵn material thì bỏ qua
+        // Nếu là prefab thường thì áp dụng màu, còn prefab đã có sẵn material thì cập nhật màu từ material hiện tại
         if (!isPrefabWithMaterial) {
             Material usedMaterial = ApplyRandomColor(enemyObj);
-            enemyAI.SetEnemyColor(usedMaterial); // Này sẽ gọi UpdateIndicatorColor()
+            enemyAI.SetEnemyColor(usedMaterial);
+        }
+        else {
+            // Cập nhật màu từ material có sẵn
+            enemyAI.UpdateColorFromCurrentMaterial();
         }
 
         // Gán tên random cho enemy

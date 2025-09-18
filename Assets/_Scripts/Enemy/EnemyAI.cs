@@ -295,4 +295,30 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver {
             SampleController.instance.enemyIndi.UpdateEnemyColor(transform, currentColor);
         }
     }
+    // Thêm method này vào EnemyAI script:
+
+    /// <summary>
+    /// Tự động lấy màu từ SkinnedMeshRenderer hiện tại và cập nhật indicator
+    /// </summary>
+    public void UpdateColorFromCurrentMaterial() {
+        if (skinnedRenderer != null && skinnedRenderer.material != null) {
+            currentColor = skinnedRenderer.material.color;
+
+            // Đồng bộ UI nếu có
+            if (coinImage != null) {
+                coinImage.color = currentColor;
+            }
+            if (nameText != null) {
+                nameText.color = currentColor;
+            }
+
+            // Cập nhật indicator
+            UpdateIndicatorColor();
+
+            Debug.Log($"Enemy {gameObject.name} color updated from material: {currentColor}");
+        }
+        else {
+            Debug.LogWarning($"Enemy {gameObject.name} không có SkinnedMeshRenderer hoặc Material");
+        }
+    }
 }

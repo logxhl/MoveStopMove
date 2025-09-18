@@ -924,11 +924,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   enemyNames:
-  - a
-  - b
-  - c
-  - d
-  - e
+  - hi
+  - ab
+  - du
+  - an
+  - ik
   enemyPrefab: {fileID: 4420171234210314778, guid: 7491305a99843be4496519b14c97183a, type: 3}
   enemyPrefabsWithMaterial:
   - {fileID: 7478966215644501552, guid: 1160431ab3a94ab4d8c829c08f401103, type: 3}

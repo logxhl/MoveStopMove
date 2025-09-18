@@ -14,6 +14,7 @@ public class SampleController : MonoBehaviour {
     public GameObject obj_winScene;                         // Prefab win scene
     public Canvas parentCanvas;                             // Canvas parent
     private GameObject winSceneInstance;                    // Instance win scene
+    public GameObject obj_topUI;
 
     [Header("---------Panel CountDown Settings---------")]
     public GameObject panelCountDown;                       // Prefab countdown
@@ -126,6 +127,7 @@ public class SampleController : MonoBehaviour {
 
         if (spawnEnemy.GetRemainingCount() == 1) {
             hasWon = true;
+            obj_topUI.SetActive(false);
             HandleWin();
             AudioManager.Ins.PlaySound_StopMusic(SoundData.SoundName.GameWin);
         }

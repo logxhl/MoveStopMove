@@ -1354,6 +1354,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8143176625145162729}
   - component: {fileID: 6625624204677229537}
+  - component: {fileID: 779790581295434188}
   m_Layer: 0
   m_Name: Weapon
   m_TagString: Untagged
@@ -1400,6 +1401,19 @@ MonoBehaviour:
   weaponInstantiateTransform: {fileID: 0}
   playerTransform: {fileID: 1280890041295577915}
   throwOrigin: {fileID: 5778602510195677849}
+--- !u!114 &779790581295434188
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2819014961467021379}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 299b967ba93dd6249949be838a15ed5f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  selectionCircle: {fileID: 120541407524393822}
 --- !u!1 &2841187088939653267
 GameObject:
   m_ObjectHideFlags: 0
@@ -1682,6 +1696,7 @@ GameObject:
   - component: {fileID: 6021540392184278034}
   - component: {fileID: 5264479059139689286}
   - component: {fileID: 197435747658448253}
+  - component: {fileID: 1962240552957833294}
   m_Layer: 3
   m_Name: Enemy2
   m_TagString: Bot
@@ -1818,6 +1833,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   hittedEffect: {fileID: 6012676171891658231}
+--- !u!114 &1962240552957833294
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3137022190848920688}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 299b967ba93dd6249949be838a15ed5f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  selectionCircle: {fileID: 0}
 --- !u!1 &3195292260535947569
 GameObject:
   m_ObjectHideFlags: 0

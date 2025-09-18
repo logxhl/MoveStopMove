@@ -28712,6 +28712,7 @@ GameObject:
   - component: {fileID: 1198989254}
   - component: {fileID: 1198989252}
   - component: {fileID: 1198989253}
+  - component: {fileID: 1198989257}
   m_Layer: 3
   m_Name: Enemy (3)
   m_TagString: Bot
@@ -28843,6 +28844,19 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1198989257
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1198989250}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 299b967ba93dd6249949be838a15ed5f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  selectionCircle: {fileID: 1239017488}
 --- !u!1 &1199837113
 GameObject:
   m_ObjectHideFlags: 0
@@ -29147,7 +29161,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 1
   m_Sprite: {fileID: 21300000, guid: c7ce037e15937d7429061dc4cfec2621, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -35113,6 +35127,7 @@ GameObject:
   - component: {fileID: 1424870241}
   - component: {fileID: 1424870239}
   - component: {fileID: 1424870240}
+  - component: {fileID: 1424870244}
   m_Layer: 3
   m_Name: Enemy (1)
   m_TagString: Bot
@@ -35244,6 +35259,19 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1424870244
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1424870237}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 299b967ba93dd6249949be838a15ed5f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  selectionCircle: {fileID: 259617956}
 --- !u!1 &1447299461
 GameObject:
   m_ObjectHideFlags: 0
@@ -35948,6 +35976,7 @@ GameObject:
   - component: {fileID: 1559655549}
   - component: {fileID: 1559655547}
   - component: {fileID: 1559655548}
+  - component: {fileID: 1559655552}
   m_Layer: 3
   m_Name: Enemy (2)
   m_TagString: Bot
@@ -36079,6 +36108,19 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1559655552
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1559655545}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 299b967ba93dd6249949be838a15ed5f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  selectionCircle: {fileID: 1130061923}
 --- !u!1 &1565673503
 GameObject:
   m_ObjectHideFlags: 0

@@ -96,7 +96,7 @@ LightmapSettings:
     m_ExportTrainingData: 0
     m_TrainingDataDestination: TrainingData
     m_LightProbeSampleCountMultiplier: 4
-  m_LightingDataAsset: {fileID: 112000000, guid: 6397812a9c2adba49b28db7c4f7c872a, type: 2}
+  m_LightingDataAsset: {fileID: 112000000, guid: ad498fb3e1fbd9d4aa4af3a83ec54b4b, type: 2}
   m_LightingSettings: {fileID: 0}
 --- !u!196 &4
 NavMeshSettings:
@@ -2324,6 +2324,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   enemyNames: []
   enemyPrefab: {fileID: 4420171234210314778, guid: 7491305a99843be4496519b14c97183a, type: 3}
+  enemyPrefabsWithMaterial: []
   spawnInterval: 3
   spawnAreaMin: {x: -10, y: -10}
   spawnAreaMax: {x: 10, y: 10}

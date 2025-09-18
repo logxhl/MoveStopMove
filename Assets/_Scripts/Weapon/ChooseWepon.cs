@@ -7,6 +7,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 public class ChooseWepon : MonoBehaviour {
+    [Header("------------Custom Weapon Objects------------")]
+    public GameObject[] customWeaponObjects; // Mảng chứa các vũ khí custom cho từng loại vũ khí
     public static ChooseWepon instance; // Singleton instance
 
     [Header("------------Weapon Data------------")]
@@ -368,7 +370,7 @@ public class ChooseWepon : MonoBehaviour {
                 // Item đầu tiên là custom
                 btnSelect[i].gameObject.SetActive(true);
                 var childRawImg = btnSelect[i].transform.Find("RawImage").GetComponent<RawImage>();
-                childRawImg.texture = currentWp.renderTextures[0];
+                childRawImg.texture = currentWp.renderTextures[4];
 
                 btnSelect[i].GetComponent<Button>().onClick.RemoveAllListeners();
                 btnSelect[i].GetComponent<Button>().onClick.AddListener(() => {
@@ -511,20 +513,36 @@ public class ChooseWepon : MonoBehaviour {
     private void PreviewCustomColor() {
         if (!isCustomMode) return;
 
+        // Đổi màu cho weapon hiển thị
         GameObject weaponObj = wps[count];
+        if (weaponObj != null) {
+            MeshRenderer meshRenderer = weaponObj.GetComponent<MeshRenderer>();
+            if (meshRenderer != null) {
+                Material[] materials = meshRenderer.materials;
+                if (selectedMaterialIndex < materials.Length) {
+                    Material newMat = new Material(materials[selectedMaterialIndex]);
+                    newMat.color = selectedCustomColor;
+                    materials[selectedMaterialIndex] = newMat;
+                    meshRenderer.materials = materials;
+                }
+            }
+        }
 
-        // Áp dụng màu custom cho weapon
-        if (weaponObj == null) return;
-
-        MeshRenderer meshRenderer = weaponObj.GetComponent<MeshRenderer>();
-        if (meshRenderer == null) return;
-
-        Material[] materials = meshRenderer.materials;
-        if (selectedMaterialIndex < materials.Length) {
-            Material newMat = new Material(materials[selectedMaterialIndex]);
-            newMat.color = selectedCustomColor;
-            materials[selectedMaterialIndex] = newMat;
-            meshRenderer.materials = materials;
+        // Đổi màu cho weapon custom tương ứng
+        if (customWeaponObjects != null && count < customWeaponObjects.Length) {
+            GameObject customObj = customWeaponObjects[count];
+            if (customObj != null) {
+                MeshRenderer customRenderer = customObj.GetComponent<MeshRenderer>();
+                if (customRenderer != null) {
+                    Material[] customMaterials = customRenderer.materials;
+                    if (selectedMaterialIndex < customMaterials.Length) {
+                        Material newMat = new Material(customMaterials[selectedMaterialIndex]);
+                        newMat.color = selectedCustomColor;
+                        customMaterials[selectedMaterialIndex] = newMat;
+                        customRenderer.materials = customMaterials;
+                    }
+                }
+            }
         }
     }
 

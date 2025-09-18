@@ -91,7 +91,7 @@ PrefabInstance:
     - target: {fileID: 3300000, guid: 90389cac50942cb4ca38583e6531094a, type: 3}
       propertyPath: m_Mesh
       value: 
-      objectReference: {fileID: 1913988541965732932, guid: c35cab8c0c03b2d4bbc4da84e47ac5bd, type: 3}
+      objectReference: {fileID: -462981019419857548, guid: 382a2b184a873874f928a0ce29b9579b, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -178,8 +178,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxLifeTime: 1
   rotateSpeed: 1000
-  checkRotate: 0
-  checkBoome: 0
+  checkRotate: 1
+  checkBoome: 1
   ignoreCollisionTime: 0.5
   scaleUpDuration: 0.3
   mesh: {fileID: 6468330766292935140}

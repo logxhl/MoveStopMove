@@ -19,6 +19,7 @@ MonoBehaviour:
     - {fileID: 8400000, guid: 9fc075f149c0dfa49b46a23b7e6debaf, type: 2}
     - {fileID: 8400000, guid: 10307c3047fc80a4988f0b76ef14b1c5, type: 2}
     - {fileID: 8400000, guid: b22a84e2b7370ed498e8968b073d2935, type: 2}
+    - {fileID: 8400000, guid: d10786c144e2e0c41be72dcbcd1060c8, type: 2}
     unlock: Unlock
     damage: +1 Range
     coin: 10
@@ -36,6 +37,7 @@ MonoBehaviour:
     - {fileID: 8400000, guid: 22881633ea491c84f9bc88b3581f3893, type: 2}
     - {fileID: 8400000, guid: d19072a45a9b4b94e83c91607d72cd73, type: 2}
     - {fileID: 8400000, guid: 9aff68ccd69ad2449bba63a08ecab204, type: 2}
+    - {fileID: 8400000, guid: 25ecce7c347e0684ba4500a3c1d209d8, type: 2}
     unlock: Unlock
     damage: +5 Attack Speed
     coin: 5
@@ -53,6 +55,7 @@ MonoBehaviour:
     - {fileID: 8400000, guid: 80c748855ebe52f4890279b070d48207, type: 2}
     - {fileID: 8400000, guid: 33ca0282376c4e442b9ed980441cc004, type: 2}
     - {fileID: 8400000, guid: c3fc97fa5dc31c34b95d613ef6539e1c, type: 2}
+    - {fileID: 8400000, guid: 08314b3857140a54fa75a6a99517df93, type: 2}
     unlock: Unlock
     damage: +10 Range*2
     coin: 3

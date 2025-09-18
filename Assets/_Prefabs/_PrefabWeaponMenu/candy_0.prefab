@@ -51,15 +51,15 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: a503a5ba29fbf2748a4b88c7b8459ee1, type: 3}
       propertyPath: m_Materials.Array.data[0]
       value: 
-      objectReference: {fileID: 2100000, guid: f9072086260ac6e43b125048cd2201ee, type: 2}
+      objectReference: {fileID: 2100000, guid: 9c8edd520be35904d813e69886090b81, type: 2}
     - target: {fileID: -7511558181221131132, guid: a503a5ba29fbf2748a4b88c7b8459ee1, type: 3}
       propertyPath: m_Materials.Array.data[1]
       value: 
-      objectReference: {fileID: 2100000, guid: 50f1a61cf9c0a5d4ebaa5b6d20845371, type: 2}
+      objectReference: {fileID: 2100000, guid: 9c8edd520be35904d813e69886090b81, type: 2}
     - target: {fileID: -7511558181221131132, guid: a503a5ba29fbf2748a4b88c7b8459ee1, type: 3}
       propertyPath: m_Materials.Array.data[2]
       value: 
-      objectReference: {fileID: 2100000, guid: 1101891f85eb9584c91da7286ae7a679, type: 2}
+      objectReference: {fileID: 2100000, guid: 9c8edd520be35904d813e69886090b81, type: 2}
     - target: {fileID: 919132149155446097, guid: a503a5ba29fbf2748a4b88c7b8459ee1, type: 3}
       propertyPath: m_Name
       value: candy_0

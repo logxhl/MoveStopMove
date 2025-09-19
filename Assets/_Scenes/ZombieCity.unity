@@ -818,7 +818,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &172436761
 RectTransform:
   m_ObjectHideFlags: 0
@@ -17439,6 +17439,7 @@ MonoBehaviour:
   topUI: {fileID: 626262643}
   textRank: {fileID: 0}
   coinText: {fileID: 893028358}
+  textNamePlayer: {fileID: 1382313720}
   coinDeadScene: {fileID: 6841512791839120303}
   levelUp: {fileID: 791325474}
   particleUpScale: {fileID: 0}

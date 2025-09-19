@@ -8,6 +8,7 @@ public class GameSave {
     // ============ BASIC GAME DATA ============
     [Header("------------Basic Game Data------------")]
     public bool isNew;                          // Đánh dấu save mới
+    public string playerName = "You";           // Tên người chơi
     public int coin;                            // Số xu của người chơi
     public int heart;                           // Số mạng/HP của người chơi
     public int amountBoosterAddSlotTemp, amountBoosterEmptySlotTemp, amountBoosterHammerBreak, amountBoosterMagnet;
@@ -101,6 +102,7 @@ public class GameSave {
 
         // Khởi tạo dữ liệu cơ bản
         isNew = true;
+        playerName = "You";                     // Tên mặc định
         level = 0;
         levelStart = -1;
         levelEnd = -1;

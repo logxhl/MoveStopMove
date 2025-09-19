@@ -397,4 +397,18 @@ public class DataManager : MonoBehaviour {
             return EquipMode.None;
         }
     }
+    // ============ PLAYER NAME METHODS ============
+
+    // Lấy tên player hiện tại
+    public string GetPlayerName() {
+        return gameSave.playerName;
+    }
+
+    // Thiết lập tên player
+    public void SetPlayerName(string name) {
+        if (!string.IsNullOrWhiteSpace(name)) {
+            gameSave.playerName = name;
+            SaveGame();
+        }
+    }
 }

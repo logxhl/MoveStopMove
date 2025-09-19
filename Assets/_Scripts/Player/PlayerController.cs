@@ -16,9 +16,8 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
     [Header("------------UI References------------")]
     public GameObject fixedJoyStick;                 // Joystick cố định trên UI
     public GameObject topUI;                         // UI panel phía trên
-    //public TextMeshProUGUI textRank;                 // Text hiển thị rank
     public TextMeshProUGUI coinText;                 // Text hiển thị coin
-    //public TextMeshProUGUI coinDeadScene;            // Text hiển thị coin ở scene chết
+    public TextMeshProUGUI textNamePlayer;           // Text hiển thị tên player
     public ParticleSystem particleUpScale;           // Hiệu ứng particle khi up scale
 
     [Header("------------Data------------")]
@@ -54,6 +53,10 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
     public void Init() {
         rigid = GetComponent<Rigidbody>();
         SaveOriginalWeaponRotateState();
+        // Set tên player từ DataManager
+        if (textNamePlayer != null && DataManager.Ins != null && DataManager.Ins.isLoaded) {
+            textNamePlayer.text = DataManager.Ins.GetPlayerName();
+        }
     }
 
     // Xử lý update cho player - được gọi mỗi frame từ controller    

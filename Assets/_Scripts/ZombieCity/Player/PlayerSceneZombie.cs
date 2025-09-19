@@ -17,6 +17,7 @@ public class PlayerSceneZombie : MonoBehaviour {
     public GameObject topUI;                             // UI top
     public TextMeshProUGUI textRank;                     // Hiển thị rank
     public TextMeshProUGUI coinText;                     // Hiển thị coin
+    public TextMeshProUGUI textNamePlayer;           // Text hiển thị tên player
     public TextMeshProUGUI coinDeadScene;                // Hiển thị coin trong DeadScene
     public TextMeshProUGUI levelUp;                      // Text level up
     public ParticleSystem particleUpScale;               // Particle khi up scale
@@ -58,6 +59,10 @@ public class PlayerSceneZombie : MonoBehaviour {
         rigid = GetComponent<Rigidbody>();
         if (animationController == null)
             animationController = GetComponentInChildren<AnimationController>();
+        // Set tên player từ DataManager
+        if (textNamePlayer != null && DataManager.Ins != null && DataManager.Ins.isLoaded) {
+            textNamePlayer.text = DataManager.Ins.GetPlayerName();
+        }
     }
 
     private void Start() {

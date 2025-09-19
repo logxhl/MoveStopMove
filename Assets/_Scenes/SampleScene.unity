@@ -8021,7 +8021,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 3.67}
+  m_AnchoredPosition: {x: 0, y: 3.85}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1382313720
@@ -9761,6 +9761,7 @@ MonoBehaviour:
   fixedJoyStick: {fileID: 1135304280}
   topUI: {fileID: 626262643}
   coinText: {fileID: 893028358}
+  textNamePlayer: {fileID: 1382313720}
   particleUpScale: {fileID: 1074730662}
   weaponData: {fileID: 11400000, guid: 8dc3f182f5357c8478988eeee1045894, type: 2}
   listWeapon: {fileID: 11400000, guid: 773a2a5daf8ef38459a05016d31397a5, type: 2}

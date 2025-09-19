@@ -334,4 +334,21 @@ public class SampleController : MonoBehaviour {
         Debug.Log($"Saved {coinEarned} coins. Old: {oldCoin}, Total: {totalCoin}");
     }
     #endregion
+
+    // Khi enemy chết
+    public void OnEnemyDie(EnemyAI enemy) {
+        Debug.Log($"Enemy {enemy.name} died");
+
+        if (spawnEnemy != null) {
+            spawnEnemy.NotifyCharacterDied(false);
+        }
+
+        if (enemyIndi != null) {
+            enemyIndi.UnregisterEnemy(enemy.transform);
+        }
+
+        UnregisterEnemyAI(enemy);
+
+        CheckWinCondition();
+    }
 }

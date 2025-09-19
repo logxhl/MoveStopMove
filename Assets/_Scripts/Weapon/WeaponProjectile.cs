@@ -244,7 +244,7 @@ public class WeaponProjectile : MonoBehaviour {
     private void HandlePlayerHit(Collider other) {
         EnemyAI actor = owner.GetComponent<EnemyAI>();
         SampleController.instance.spawnEnemy.canSpawn = false;
-        actor.AddCoin(5);
+        actor.AddCoin(1);
         if (AudioManager.Ins != null) {
             AudioManager.Ins.PlaySound(SoundData.SoundName.CharacterDie);
             AudioManager.Ins.PlaySound(SoundData.SoundName.GameFail);

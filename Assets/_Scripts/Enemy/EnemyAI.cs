@@ -5,12 +5,6 @@ using Random = UnityEngine.Random;
 using UnityEngine.UI;
 
 public class EnemyAI : MonoBehaviour, IGiftReceiver {
-    /// <summary>
-    /// Hàm update di chuyển cho enemy, gọi từ SampleController
-    /// </summary>
-    public void HandleUpdateEnemy() {
-        Update();
-    }
     // ============ MOVE SETTINGS ============
     [Header("-----------Move Settings-----------")]
     public float moveSpeed = 5f;                       // Tốc độ di chuyển
@@ -62,6 +56,13 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver {
         if (weaponProjectile != null) {
             weaponProjectile.checkRotate = originalWeaponRotateState;
         }
+    }
+
+    /// <summary>
+    /// Hàm update di chuyển cho enemy, gọi từ SampleController
+    /// </summary>
+    public void HandleUpdateEnemy() {
+        Update();
     }
 
     private void Update() {
@@ -144,13 +145,15 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver {
         state = EnemyState.Dead;
         animationController.SetDeadAnimation();
         DisablePhysics();
-        OnDie?.Invoke();
 
-        SampleController.instance.spawnEnemy?.NotifyCharacterDied(false);
-        SampleController.instance.enemyIndi.UnregisterEnemy(transform);
+        // Gọi SampleController quản lý
+        if (SampleController.instance != null) {
+            SampleController.instance.OnEnemyDie(this);
+        }
 
         Invoke(nameof(SetDeactiveGameObj), 2f);
     }
+
 
     private void SetDeactiveGameObj() => gameObject.SetActive(false);
 
@@ -179,6 +182,7 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver {
         coin += amount;
         coinText.text = coin.ToString();
     }
+
 
     public int GetCoin() {
         return coin;
@@ -217,19 +221,16 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver {
     public void ActivateGift() {
         if (!isGift) {
             isGift = true;
-            Debug.Log($"Enemy {gameObject.name} Gift activated! Weapon now flies straight.");
 
-            // Tăng sức mạnh tấn công
             weaponAttack.PushThrowOrigin(1f);
             weaponAttack.SetAttackRadius(7f);
 
-            // Vũ khí bay thẳng khi có gift
             if (weaponProjectile != null) {
                 weaponProjectile.checkRotate = false;
-                Debug.Log("Weapon set to fly straight (checkRotate = false)");
             }
         }
     }
+
 
     public void DeactivateGift() {
         if (isGift) {

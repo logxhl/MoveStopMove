@@ -57,8 +57,6 @@ public class PlayerSceneZombie : MonoBehaviour {
     // Khởi tạo player
     public void Init() {
         rigid = GetComponent<Rigidbody>();
-        if (animationController == null)
-            animationController = GetComponentInChildren<AnimationController>();
         // Set tên player từ DataManager
         if (textNamePlayer != null && DataManager.Ins != null && DataManager.Ins.isLoaded) {
             textNamePlayer.text = DataManager.Ins.GetPlayerName();

@@ -49,9 +49,7 @@ public class WeaponProjectile : MonoBehaviour {
         projectileCollider = GetComponent<Collider>();
     }
 
-
     // Bắn projectile với hướng, layer mục tiêu, dữ liệu vũ khí và owner
-
     public void Launch(Vector3 direction, LayerMask targetLayer, WeaponData weaponData, GameObject owner) {
         this.direction = direction.normalized;
         this.targetLayer = targetLayer;
@@ -87,7 +85,6 @@ public class WeaponProjectile : MonoBehaviour {
         }
     }
 
-
     // Thiết lập ignore collision tạm thời với shooter    
     private void SetupIgnoreCollision() {
         if (owner != null && projectileCollider != null) {
@@ -107,7 +104,6 @@ public class WeaponProjectile : MonoBehaviour {
         }
     }
 
-
     // Kích hoạt lại collision sau delay    
     private IEnumerator EnableCollisionAfterDelay() {
         yield return new WaitForSeconds(ignoreCollisionTime);
@@ -117,7 +113,6 @@ public class WeaponProjectile : MonoBehaviour {
             Physics.IgnoreCollision(projectileCollider, shooterCollider, false);
         }
     }
-
 
     // Kiểm tra và áp dụng hiệu ứng gift nếu owner có gift    
     private void CheckAndApplyGiftEffect() {
@@ -135,7 +130,6 @@ public class WeaponProjectile : MonoBehaviour {
         }
     }
 
-
     // Bắt đầu smooth scaling từ scale hiện tại đến scale mới    
     private void StartSmoothScaling(Vector3 fromScale, Vector3 toScale) {
         // Stop coroutine cũ nếu có
@@ -149,7 +143,6 @@ public class WeaponProjectile : MonoBehaviour {
         // Start scaling
         scaleCoroutine = StartCoroutine(SmoothScaleCoroutine(fromScale, toScale));
     }
-
 
     // Coroutine thực hiện smooth scaling    
     private IEnumerator SmoothScaleCoroutine(Vector3 fromScale, Vector3 toScale) {
@@ -169,7 +162,6 @@ public class WeaponProjectile : MonoBehaviour {
         transform.localScale = toScale;
         scaleCoroutine = null;
     }
-
 
     // Update - xử lý thời gian tồn tại và rotation    
     void Update() {
@@ -208,15 +200,12 @@ public class WeaponProjectile : MonoBehaviour {
         }
     }
 
-
     // FixedUpdate - di chuyển projectile    
     private void FixedUpdate() {
         _rigidbody.velocity = direction * weaponData.speed;
     }
 
-
     // Xử lý khi trigger với collider khác
-
     private void OnTriggerEnter(Collider other) {
         // Kiểm tra xem có phải target layer không
         if (((1 << other.gameObject.layer) & targetLayer) != 0) {
@@ -238,7 +227,6 @@ public class WeaponProjectile : MonoBehaviour {
             }
         }
     }
-
 
     // Xử lý khi trúng player    
     private void HandlePlayerHit(Collider other) {

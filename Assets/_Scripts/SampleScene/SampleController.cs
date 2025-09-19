@@ -81,18 +81,15 @@ public class SampleController : MonoBehaviour {
             }
         }
     }
-    /// <summary>
-    /// Thêm enemy vào danh sách quản lý
-    /// </summary>
+
+    // Thêm enemy vào danh sách quản lý    
     public void RegisterEnemyAI(EnemyAI enemy) {
         if (enemy != null && !enemyList.Contains(enemy)) {
             enemyList.Add(enemy);
         }
     }
 
-    /// <summary>
-    /// Xóa enemy khỏi danh sách quản lý
-    /// </summary>
+    // Xóa enemy khỏi danh sách quản lý    
     public void UnregisterEnemyAI(EnemyAI enemy) {
         if (enemy != null && enemyList.Contains(enemy)) {
             enemyList.Remove(enemy);

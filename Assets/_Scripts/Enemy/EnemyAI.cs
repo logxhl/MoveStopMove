@@ -44,6 +44,17 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver {
 
     [SerializeField] private SkinnedMeshRenderer skinnedRenderer;
 
+    private void OnEnable() {
+        if (SampleController.instance != null) {
+            SampleController.instance.RegisterEnemyAI(this);
+        }
+    }
+
+    private void OnDisable() {
+        if (SampleController.instance != null) {
+            SampleController.instance.UnregisterEnemyAI(this);
+        }
+    }
 
     private void Start() {
         if (weaponAttack != null && weaponAttack.GetThrowOrigin() != null) {
@@ -58,10 +69,72 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver {
         }
     }
 
-    // Hàm update di chuyển cho enemy, gọi từ SampleController    
+    // Gọi từ SampleController
     public void HandleUpdateEnemy() {
-        Update();
+        if (state == EnemyState.Dead) return;
+
+        // ===== Kiểm tra player còn sống không =====
+        if (SampleController.instance != null && !SampleController.instance.IsPlayerAlive) {
+            state = EnemyState.Idle;
+            weaponAttack.SetCanAttack(false);
+            animationController.SetIdleAnimation();
+            return;
+        }
+
+        // ===== Tìm mục tiêu gần nhất trong bán kính tấn công =====
+        Collider[] hits = Physics.OverlapSphere(
+            transform.position,
+            weaponAttack.GetAttackRadius(),
+            weaponAttack.GetTargetLayer()
+        );
+
+        Transform closestTarget = null;
+        float minDist = float.MaxValue;
+
+        foreach (Collider hit in hits) {
+            if (hit.gameObject == gameObject) continue;
+            if (!hit.gameObject.activeSelf) continue;
+
+            float dist = Vector3.Distance(transform.position, hit.transform.position);
+            if (dist < minDist) {
+                minDist = dist;
+                closestTarget = hit.transform;
+            }
+        }
+
+        // ===== Nếu có mục tiêu và đã sẵn sàng tấn công =====
+        if (closestTarget != null && weaponAttack.GetAttackCooldown() <= 0f) {
+            state = EnemyState.Attack;
+            weaponAttack.SetCanAttack(true);
+            moveTimer = 0f;
+        }
+        else {
+            if (animationController.IsPlayingUnStopAnimation || animationController.IsPlayingSpecialAnimation)
+                return;
+
+            // ===== Đi lang thang =====
+            state = EnemyState.Idle;
+            weaponAttack.SetCanAttack(false);
+
+            wanderTimer -= Time.deltaTime;
+            if (wanderTimer <= 0) {
+                ChooseRandomDirection();
+            }
+
+            if (moveTimer > 0) {
+                state = EnemyState.Run;
+                moveTimer -= Time.deltaTime;
+                transform.Translate(wanderDir * moveSpeed * Time.deltaTime, Space.World);
+                transform.forward = wanderDir;
+                animationController.SetRunAnimation();
+            }
+            else {
+                moveTimer = 0f;
+                animationController.SetIdleAnimation();
+            }
+        }
     }
+
 
     // ===== Chọn hướng đi ngẫu nhiên khi lang thang =====
     private void ChooseRandomDirection() {
@@ -116,71 +189,6 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver {
 
     public int GetCoin() {
         return coin;
-    }
-    private void Update() {
-        if (state == EnemyState.Dead) return;
-
-        // ===== Kiểm tra player còn sống không =====
-        if (SampleController.instance != null && !SampleController.instance.IsPlayerAlive) {
-            state = EnemyState.Idle;
-            weaponAttack.SetCanAttack(false);
-            animationController.SetIdleAnimation();
-            return;
-        }
-
-        // ===== Tìm mục tiêu gần nhất trong bán kính tấn công =====
-        Collider[] hits = Physics.OverlapSphere(
-            transform.position,
-            weaponAttack.GetAttackRadius(),
-            weaponAttack.GetTargetLayer()
-        );
-
-        Transform closestTarget = null;
-        float minDist = float.MaxValue;
-
-        foreach (Collider hit in hits) {
-            if (hit.gameObject == gameObject) continue;     // Bỏ qua chính nó
-            if (!hit.gameObject.activeSelf) continue;       // Bỏ qua object không active
-
-            float dist = Vector3.Distance(transform.position, hit.transform.position);
-            if (dist < minDist) {
-                minDist = dist;
-                closestTarget = hit.transform;
-            }
-        }
-
-        // ===== Nếu có mục tiêu và đã sẵn sàng tấn công =====
-        if (closestTarget != null && weaponAttack.GetAttackCooldown() <= 0f) {
-            state = EnemyState.Attack;
-            weaponAttack.SetCanAttack(true);
-            moveTimer = 0f;
-        }
-        else {
-            // Nếu đang chạy animation đặc biệt thì bỏ qua update
-            if (animationController.IsPlayingUnStopAnimation || animationController.IsPlayingSpecialAnimation)
-                return;
-
-            // ===== Đi lang thang =====
-            state = EnemyState.Idle;
-            weaponAttack.SetCanAttack(false);
-
-            wanderTimer -= Time.deltaTime;
-            if (wanderTimer <= 0) {
-                ChooseRandomDirection();
-            }
-
-            if (moveTimer > 0) {
-                state = EnemyState.Run;
-                moveTimer -= Time.deltaTime;
-                transform.Translate(wanderDir * moveSpeed * Time.deltaTime, Space.World);
-                transform.forward = wanderDir;
-                animationController.SetRunAnimation();
-            }
-            else {
-                moveTimer = 0f;
-                animationController.SetIdleAnimation();
-            }
-        }
     }
 
     // ===== Xử lý trigger =====

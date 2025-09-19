@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using TMPro;
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
@@ -28,7 +29,8 @@ public class SampleController : MonoBehaviour {
 
     [Header("----------Object Instances---------")]
     public PlayerController player;                         // Player controller
-    public EnemyAI enemyAI;                                 // Enemy AI
+    public EnemyAI enemyAI;                                 // Enemy AI (legacy, dùng cho 1 enemy)
+    public List<EnemyAI> enemyList = new List<EnemyAI>();   // Danh sách quản lý tất cả enemy
     public SpawnEnemy spawnEnemy;                           // Spawn enemy manager
     public EnemyIndicatorManager enemyIndi;                 // Enemy indicator manager
     public PoolManager poolManager;                         // Pool manager
@@ -64,6 +66,12 @@ public class SampleController : MonoBehaviour {
 
         if (!hasWon) {
             player.HandleUpdatePlayer();
+            // Quản lý update cho tất cả enemy
+            foreach (var enemy in enemyList) {
+                if (enemy != null && enemy.gameObject.activeSelf) {
+                    enemy.HandleUpdateEnemy();
+                }
+            }
         }
 
         // Hiển thị dead scene khi player chết và countdown kết thúc
@@ -71,6 +79,23 @@ public class SampleController : MonoBehaviour {
             if (deadSceneInstance == null) {
                 ShowDeadScene();
             }
+        }
+    }
+    /// <summary>
+    /// Thêm enemy vào danh sách quản lý
+    /// </summary>
+    public void RegisterEnemyAI(EnemyAI enemy) {
+        if (enemy != null && !enemyList.Contains(enemy)) {
+            enemyList.Add(enemy);
+        }
+    }
+
+    /// <summary>
+    /// Xóa enemy khỏi danh sách quản lý
+    /// </summary>
+    public void UnregisterEnemyAI(EnemyAI enemy) {
+        if (enemy != null && enemyList.Contains(enemy)) {
+            enemyList.Remove(enemy);
         }
     }
 

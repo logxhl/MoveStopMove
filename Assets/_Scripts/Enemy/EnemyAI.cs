@@ -5,6 +5,12 @@ using Random = UnityEngine.Random;
 using UnityEngine.UI;
 
 public class EnemyAI : MonoBehaviour, IGiftReceiver {
+    /// <summary>
+    /// Hàm update di chuyển cho enemy, gọi từ SampleController
+    /// </summary>
+    public void HandleUpdateEnemy() {
+        Update();
+    }
     // ============ MOVE SETTINGS ============
     [Header("-----------Move Settings-----------")]
     public float moveSpeed = 5f;                       // Tốc độ di chuyển

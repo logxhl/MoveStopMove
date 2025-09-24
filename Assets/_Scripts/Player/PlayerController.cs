@@ -466,4 +466,6 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
             }
         }
     }
+    public void HideWeaponForSeconds(float seconds) {
+    }
 }

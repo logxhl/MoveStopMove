@@ -7,6 +7,8 @@ using UnityEngine;
 using Random = UnityEngine.Random;
 
 public class SpawnEnemy : MonoBehaviour {
+    private List<int> usedPrefabIndices = new List<int>();
+    private List<Material> usedMaterials = new List<Material>();
     [Header("------------Enemy Names------------")]
     public string[] enemyNames; // Mảng tên có sẵn
     // ============ SPAWN CONFIGURATION ============
@@ -68,14 +70,32 @@ public class SpawnEnemy : MonoBehaviour {
 
         // Xen kẽ giữa enemyPrefab và enemyPrefabsWithMaterial
         if (enemyPrefabsWithMaterial != null && enemyPrefabsWithMaterial.Length > 0 && spawnTypeToggle % 2 == 1) {
-            // Chọn ngẫu nhiên prefab đã có sẵn material
-            enemyObj = Instantiate(
-                enemyPrefabsWithMaterial[Random.Range(0, enemyPrefabsWithMaterial.Length)],
-                randomPos,
-                Quaternion.identity,
-                SampleController.instance.poolManager.enemyHolder
-            );
-            isPrefabWithMaterial = true;
+            // Chỉ chọn prefab chưa được dùng
+            List<int> availableIndices = new List<int>();
+            for (int i = 0; i < enemyPrefabsWithMaterial.Length; i++) {
+                if (!usedPrefabIndices.Contains(i)) availableIndices.Add(i);
+            }
+            if (availableIndices.Count > 0) {
+                int chosenIdx = availableIndices[Random.Range(0, availableIndices.Count)];
+                enemyObj = Instantiate(
+                    enemyPrefabsWithMaterial[chosenIdx],
+                    randomPos,
+                    Quaternion.identity,
+                    SampleController.instance.poolManager.enemyHolder
+                );
+                usedPrefabIndices.Add(chosenIdx);
+                isPrefabWithMaterial = true;
+            }
+            else {
+                // Nếu đã dùng hết thì chuyển sang spawn enemyPrefab thường
+                enemyObj = Instantiate(
+                    enemyPrefab,
+                    randomPos,
+                    Quaternion.identity,
+                    SampleController.instance.poolManager.enemyHolder
+                );
+                isPrefabWithMaterial = false;
+            }
         }
         else {
             enemyObj = Instantiate(
@@ -140,11 +160,21 @@ public class SpawnEnemy : MonoBehaviour {
             return null;
         }
 
+        // Tìm các màu chưa dùng
+        List<Material> available = new List<Material>(colorMaterials);
+        available.RemoveAll(mat => usedMaterials.Contains(mat));
+
+        if (available.Count == 0) {
+            // Nếu hết màu, reset lại danh sách đã dùng
+            usedMaterials.Clear();
+            available = new List<Material>(colorMaterials);
+        }
+
         SkinnedMeshRenderer skinnedRenderer = enemy.GetComponentInChildren<SkinnedMeshRenderer>();
         if (skinnedRenderer != null) {
-            Material randomMaterial = colorMaterials[Random.Range(0, colorMaterials.Length)];
-
+            Material randomMaterial = available[Random.Range(0, available.Count)];
             skinnedRenderer.material = randomMaterial;
+            usedMaterials.Add(randomMaterial);
             return randomMaterial;
         }
         else {

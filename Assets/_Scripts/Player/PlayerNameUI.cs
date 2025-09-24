@@ -44,6 +44,7 @@ public class PlayerNameUI : MonoBehaviour {
     private void SetPlayerName(string newName) {
         if (!string.IsNullOrWhiteSpace(newName)) {
             nameText.text = newName;
+
             // Lưu tên vào DataManager
             if (DataManager.Ins != null) {
                 DataManager.Ins.SetPlayerName(newName);

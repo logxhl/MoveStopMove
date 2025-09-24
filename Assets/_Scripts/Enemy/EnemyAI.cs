@@ -5,6 +5,8 @@ using Random = UnityEngine.Random;
 using UnityEngine.UI;
 
 public class EnemyAI : MonoBehaviour, IGiftReceiver {
+    [Header("-----------Weapon Visual-----------")]
+    public GameObject weaponHandVisual; // Kéo vũ khí trên tay enemy vào đây
     // ============ MOVE SETTINGS ============
     [Header("-----------Move Settings-----------")]
     public float moveSpeed = 5f;                       // Tốc độ di chuyển
@@ -135,7 +137,6 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver {
         }
     }
 
-
     // ===== Chọn hướng đi ngẫu nhiên khi lang thang =====
     private void ChooseRandomDirection() {
         moveTimer = Random.Range(2f, 4f);
@@ -143,6 +144,18 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver {
         float angleRad = angleDeg * Mathf.Deg2Rad;
         wanderDir = new Vector3(Mathf.Cos(angleRad), 0, Mathf.Sin(angleRad)).normalized;
         wanderTimer = wanderChangeDirTime + Random.Range(-0.5f, 0.5f);
+    }
+
+    // Ẩn vũ khí trên tay trong một khoảng thời gian rồi hiện lại
+    public void HideWeaponForSeconds(float seconds = 1f) {
+        if (weaponHandVisual != null && weaponHandVisual.activeSelf) {
+            weaponHandVisual.SetActive(false);
+            CancelInvoke(nameof(ShowWeaponInHand));
+            Invoke(nameof(ShowWeaponInHand), seconds);
+        }
+    }
+    private void ShowWeaponInHand() {
+        if (weaponHandVisual != null) weaponHandVisual.SetActive(true);
     }
 
     // ===== Xử lý khi enemy chết =====

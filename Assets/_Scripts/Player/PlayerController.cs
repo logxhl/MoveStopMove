@@ -68,33 +68,7 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
         HandleMovement();
     }
 
-    // // Xử lý di chuyển của player dựa trên input từ joystick    
-    // private void HandleMovement() {
-    //     dir = joystick.inputDir;
-    //     move = new Vector3(dir.x, 0, dir.y);
-
-    //     if (move.sqrMagnitude > 1e-6f)
-    //         if (!animationController.IsPlayingUnStopAnimation)
-    //             animationController.OnSpecialAnimationEnd();
-
-    //     if (!animationController.IsPlayingSpecialAnimation && !animationController.IsPlayingUnStopAnimation) {
-    //         transform.Translate(move.normalized * moveSpeed * Time.deltaTime, Space.World);
-
-    //         if (move.sqrMagnitude > 1e-6f) {
-    //             playerState = PlayerState.Run;
-    //             transform.forward = move.normalized;
-    //             animationController.SetRunAnimation();
-    //             weaponAttack.SetCanAttack(false);
-    //         }
-    //         else {
-    //             playerState = PlayerState.Idle;
-    //             animationController.SetIdleAnimation();
-    //             weaponAttack.SetCanAttack(true);
-    //         }
-    //     }
-    // }
-    // Chỉ cần thay đổi phần HandleMovement trong PlayerController hiện tại
-
+    // Xử lý di chuyển của player dựa trên input từ joystick    
     private void HandleMovement() {
         dir = joystick.inputDir;
         move = new Vector3(dir.x, 0, dir.y);

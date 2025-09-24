@@ -20,6 +20,7 @@ public class WeaponProjectile : MonoBehaviour {
     private GameObject owner;                           // Người sở hữu projectile
     public bool checkRotate;                            // Có xoay projectile hay không
     public bool checkBoome;
+    private bool isPlayerProjectile = false;            // Kiểm tra đây có phải projectile của player không
 
     // ============ COLLISION SETTINGS ============
     private Collider shooterCollider;                   // Collider của người bắn
@@ -42,47 +43,10 @@ public class WeaponProjectile : MonoBehaviour {
     private Vector3 startPos;                // Vị trí bắt đầu ném
     public float maxBoomerangDistance = 5f; // Khoảng cách tối đa
 
-
     private void Awake() {
         mesh = GetComponent<MeshFilter>();
         _rigidbody = GetComponent<Rigidbody>();
         projectileCollider = GetComponent<Collider>();
-    }
-
-    // Bắn projectile với hướng, layer mục tiêu, dữ liệu vũ khí và owner
-    public void Launch(Vector3 direction, LayerMask targetLayer, WeaponData weaponData, GameObject owner) {
-        this.direction = direction.normalized;
-        this.targetLayer = targetLayer;
-        this.weaponData = weaponData;
-        this.owner = owner;
-        this.timer = 0f;
-
-        // Thiết lập ignore collision với người bắn
-        SetupIgnoreCollision();
-
-        // Thiết lập rotation ban đầu
-        if (!checkRotate && this.direction.sqrMagnitude > 1e-6f) {
-            transform.rotation = Quaternion.LookRotation(this.direction);
-        }
-        else if (checkRotate) {
-            // Khi checkRotate = true → spawn với góc (90, 0, 0)
-            transform.rotation = Quaternion.Euler(90f, 0f, 0f);
-        }
-        gameObject.SetActive(true);
-
-        // Kiểm tra trạng thái gift của owner
-        IGiftReceiver giftReceiver = owner.GetComponent<IGiftReceiver>();
-        hasGift = giftReceiver != null && giftReceiver.HasGift();
-
-        // Áp dụng hiệu ứng gift nếu có
-        CheckAndApplyGiftEffect();
-
-        // --- Boomerang setup ---
-        if (checkBoome) {
-            maxLifeTime = 5f;
-            startPos = transform.position;
-            returning = false;
-        }
     }
 
     // Thiết lập ignore collision tạm thời với shooter    
@@ -101,6 +65,72 @@ public class WeaponProjectile : MonoBehaviour {
             else {
                 Debug.LogWarning($"Shooter {owner.name} không có Collider!");
             }
+        }
+    }
+
+    // Xử lý khi trúng player    
+    private void HandlePlayerHit(Collider other) {
+        EnemyAI actor = owner.GetComponent<EnemyAI>();
+        SampleController.instance.spawnEnemy.canSpawn = false;
+        actor.AddCoin(1);
+        if (AudioManager.Ins != null) {
+            AudioManager.Ins.PlaySound(SoundData.SoundName.CharacterDie);
+            AudioManager.Ins.PlaySound(SoundData.SoundName.GameFail);
+        }
+    }
+
+    // Xử lý khi trúng enemy    
+    private void HandleEnemyHit(Collider other) {
+        // Lấy AI của mục tiêu bị bắn
+        EnemyAI targetEnemy = other.GetComponent<EnemyAI>();
+
+        // Lấy thông tin chủ bắn
+        PlayerController playerShooter = owner.GetComponent<PlayerController>();
+        EnemyAI enemyShooter = owner.GetComponent<EnemyAI>();
+
+        if (targetEnemy != null) {
+            // Giết mục tiêu
+            targetEnemy.Die();
+
+            // Nếu chủ bắn là Player
+            if (playerShooter != null) {
+                playerShooter.AddCoin(1);
+                Debug.Log($"Player coin: {playerShooter.GetCoin()}");
+            }
+            // Nếu chủ bắn là Enemy
+            else if (enemyShooter != null) {
+                enemyShooter.AddCoin(1);
+                Debug.Log($"Enemy coin: {enemyShooter.GetCoin()}");
+            }
+
+            //Play SFX Die
+            if (AudioManager.Ins != null) {
+                AudioManager.Ins.PlaySound(SoundData.SoundName.CharacterDie);
+            }
+        }
+    }
+
+    // Deactivate projectile và reset trạng thái    
+    void Deactivate() {
+        // Reset ignore collision trước khi deactivate
+        if (shooterCollider != null && projectileCollider != null) {
+            Physics.IgnoreCollision(projectileCollider, shooterCollider, false);
+        }
+
+        // Stop tất cả coroutines
+        StopAllCoroutines();
+
+        // Reset danh sách target đã trúng
+        hitTargets.Clear();
+
+        gameObject.SetActive(false);
+    }
+
+    // Đảm bảo reset collision khi object bị disable    
+    private void OnDisable() {
+        // Đảm bảo reset collision khi object bị disable
+        if (shooterCollider != null && projectileCollider != null) {
+            Physics.IgnoreCollision(projectileCollider, shooterCollider, false);
         }
     }
 
@@ -205,6 +235,47 @@ public class WeaponProjectile : MonoBehaviour {
         _rigidbody.velocity = direction * weaponData.speed;
     }
 
+    // Bắn projectile với hướng, layer mục tiêu, dữ liệu vũ khí và owner
+    public void Launch(Vector3 direction, LayerMask targetLayer, WeaponData weaponData, GameObject owner) {
+        this.direction = direction.normalized;
+        this.targetLayer = targetLayer;
+        this.weaponData = weaponData;
+        this.owner = owner;
+        this.timer = 0f;
+
+        // Kiểm tra xem đây có phải projectile của player không
+        if (owner != null) {
+            isPlayerProjectile = owner.CompareTag(Params.PlayerTag);
+        }
+
+        // Thiết lập ignore collision với người bắn
+        SetupIgnoreCollision();
+
+        // Thiết lập rotation ban đầu
+        if (!checkRotate && this.direction.sqrMagnitude > 1e-6f) {
+            transform.rotation = Quaternion.LookRotation(this.direction);
+        }
+        else if (checkRotate) {
+            // Khi checkRotate = true → spawn với góc (90, 0, 0)
+            transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+        }
+        gameObject.SetActive(true);
+
+        // Kiểm tra trạng thái gift của owner
+        IGiftReceiver giftReceiver = owner.GetComponent<IGiftReceiver>();
+        hasGift = giftReceiver != null && giftReceiver.HasGift();
+
+        // Áp dụng hiệu ứng gift nếu có
+        CheckAndApplyGiftEffect();
+
+        // --- Boomerang setup ---
+        if (checkBoome) {
+            maxLifeTime = 5f;
+            startPos = transform.position;
+            returning = false;
+        }
+    }
+
     // Xử lý khi trigger với collider khác
     private void OnTriggerEnter(Collider other) {
         // Kiểm tra xem có phải target layer không
@@ -212,6 +283,12 @@ public class WeaponProjectile : MonoBehaviour {
             // Nếu đã trúng target này rồi thì bỏ qua (cho gift)
             if (hitTargets.Contains(other.gameObject)) return;
             hitTargets.Add(other.gameObject);
+
+            // Thông báo về va chạm nếu là projectile của player
+            if (isPlayerProjectile) {
+                // Gọi static method để thông báo cho WeaponAttack
+                WeaponAttack.NotifyPlayerWeaponHitEnemy(other.gameObject);
+            }
 
             // Xử lý theo tag của target
             if (other.CompareTag(Params.PlayerTag)) {
@@ -222,75 +299,13 @@ public class WeaponProjectile : MonoBehaviour {
             }
 
             // Deactivate nếu không có gift (projectile thường)
-            if (!hasGift) {
+            if (!hasGift && !checkBoome) {
                 Deactivate();
             }
-        }
-    }
-
-    // Xử lý khi trúng player    
-    private void HandlePlayerHit(Collider other) {
-        EnemyAI actor = owner.GetComponent<EnemyAI>();
-        SampleController.instance.spawnEnemy.canSpawn = false;
-        actor.AddCoin(1);
-        if (AudioManager.Ins != null) {
-            AudioManager.Ins.PlaySound(SoundData.SoundName.CharacterDie);
-            AudioManager.Ins.PlaySound(SoundData.SoundName.GameFail);
-        }
-    }
-
-    // Xử lý khi trúng enemy    
-    private void HandleEnemyHit(Collider other) {
-        // Lấy AI của mục tiêu bị bắn
-        EnemyAI targetEnemy = other.GetComponent<EnemyAI>();
-
-        // Lấy thông tin chủ bắn
-        PlayerController playerShooter = owner.GetComponent<PlayerController>();
-        EnemyAI enemyShooter = owner.GetComponent<EnemyAI>();
-
-        if (targetEnemy != null) {
-            // Giết mục tiêu
-            targetEnemy.Die();
-
-            // Nếu chủ bắn là Player
-            if (playerShooter != null) {
-                playerShooter.AddCoin(1);
-                Debug.Log($"Player coin: {playerShooter.GetCoin()}");
+            // Đối với boomerang, chỉ deactivate khi đang returning và về gần owner
+            else if (checkBoome && returning && Vector3.Distance(transform.position, owner.transform.position) < 0.5f) {
+                Deactivate();
             }
-            // Nếu chủ bắn là Enemy
-            else if (enemyShooter != null) {
-                enemyShooter.AddCoin(1);
-                Debug.Log($"Enemy coin: {enemyShooter.GetCoin()}");
-            }
-
-            //Play SFX Die
-            if (AudioManager.Ins != null) {
-                AudioManager.Ins.PlaySound(SoundData.SoundName.CharacterDie);
-            }
-        }
-    }
-
-    // Deactivate projectile và reset trạng thái    
-    void Deactivate() {
-        // Reset ignore collision trước khi deactivate
-        if (shooterCollider != null && projectileCollider != null) {
-            Physics.IgnoreCollision(projectileCollider, shooterCollider, false);
-        }
-
-        // Stop tất cả coroutines
-        StopAllCoroutines();
-
-        // Reset danh sách target đã trúng
-        hitTargets.Clear();
-
-        gameObject.SetActive(false);
-    }
-
-    // Đảm bảo reset collision khi object bị disable    
-    private void OnDisable() {
-        // Đảm bảo reset collision khi object bị disable
-        if (shooterCollider != null && projectileCollider != null) {
-            Physics.IgnoreCollision(projectileCollider, shooterCollider, false);
         }
     }
 }

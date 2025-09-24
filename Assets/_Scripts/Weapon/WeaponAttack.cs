@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
@@ -27,7 +28,16 @@ public class WeaponAttack : MonoBehaviour {
     private EnemyHighLight lastTargetHighLight;        // Highlight của mục tiêu cuối cùng
 
     private bool canAttack = false;                    // Có thể tấn công không
+    private bool canHighlight = true;                  // Có thể highlight không (riêng biệt với attack)
     private bool isDead = false;                       // Trạng thái chết
+    private bool isPlayer = false;                     // Kiểm tra xem đây có phải là player không
+
+    // ============ HIGHLIGHT MANAGEMENT ============
+    private HashSet<EnemyHighLight> currentHighlightedEnemies = new HashSet<EnemyHighLight>(); // Danh sách enemy đang được highlight
+    private HashSet<Collider> enemiesInRange = new HashSet<Collider>(); // Danh sách enemy trong tầm
+
+    // Event để weapon projectile thông báo khi hit enemy
+    public static event System.Action<GameObject> OnPlayerWeaponHitEnemy;
 
     // ============ SKILLS ============
     private bool specialDoubleThrow = false;           // Skill ném đôi
@@ -40,6 +50,11 @@ public class WeaponAttack : MonoBehaviour {
         specialDoubleThrow = false;
         specialTripleSpread = false;
         specialBoomerang = false;
+
+        // Kiểm tra xem đây có phải là player không
+        if (playerTransform != null) {
+            isPlayer = playerTransform.CompareTag(Params.PlayerTag);
+        }
 
         if (throwOrigin != null) {
             defaultLocalPos = throwOrigin.localPosition;
@@ -56,66 +71,182 @@ public class WeaponAttack : MonoBehaviour {
         }
     }
 
+    private void OnEnable() {
+        // Chỉ player mới đăng ký event
+        if (isPlayer) {
+            OnPlayerWeaponHitEnemy += HandleWeaponHitEnemy;
+        }
+    }
+
+    private void OnDisable() {
+        // Chỉ player mới hủy đăng ký event
+        if (isPlayer) {
+            OnPlayerWeaponHitEnemy -= HandleWeaponHitEnemy;
+        }
+    }
+
     // Update - xử lý logic tấn công
     private void Update() {
-        if (!isDead && canAttack && attackCooldown <= 0f) {
-            Collider[] hits = Physics.OverlapSphere(transform.position, attackRadius, targetLayer);
-            if (hits.Length > 0) {
-                // Tìm enemy gần nhất
-                Collider nearest = null;
-                float minDist = Mathf.Infinity;
-                foreach (Collider hit in hits) {
-                    if (hit.gameObject == playerTransform.gameObject) continue;
-                    if (!hit.gameObject.activeSelf) continue;
-                    if (!hit.CompareTag(Params.BotTag) && !hit.CompareTag(Params.PlayerTag)) continue;
 
-                    float dist = Vector3.Distance(transform.position, hit.transform.position);
-                    if (dist < minDist) {
-                        minDist = dist;
-                        nearest = hit;
+        if (!isDead) {
+            Collider[] hits = Physics.OverlapSphere(transform.position, attackRadius, targetLayer);
+            if (isPlayer && canHighlight) {
+                // Kiểm tra enemies trong tầm tấn công
+                ManageHighlights(hits);
+            }
+            if (canAttack && hits.Length > 0 && attackCooldown <= 0f) {
+                // logic attack
+                // Logic tấn công cho cả player và enemy
+                if (attackCooldown <= 0f && hits.Length > 0) {
+                    // Tìm enemy gần nhất
+                    Collider nearest = GetNearestValidTarget(hits);
+
+                    if (nearest != null) {
+                        // Chỉ highlight mục tiêu sắp tấn công cho non-player
+                        if (!isPlayer) {
+                            // Tắt highlight cũ
+                            if (lastTargetHighLight != null && lastTargetHighLight.gameObject != nearest.gameObject) {
+                                lastTargetHighLight.ShowCircle(false);
+                            }
+                            // Bật highlight mới
+                            EnemyHighLight targetHighLight = nearest.GetComponent<EnemyHighLight>();
+                            if (targetHighLight != null) {
+                                targetHighLight.ShowCircle(true);
+                                lastTargetHighLight = targetHighLight;
+                            }
+                        }
+
+                        playerTransform.LookAt(nearest.transform);
+
+                        if (animationController != null) {
+                            animationController.OnAttack += () => {
+                                if (nearest != null) FireProjectile(nearest);
+                            };
+                            animationController.SetAttackAnimation();
+                        }
+
+                        attackCooldown = maxAttackCooldown;
                     }
                 }
-
-                if (nearest != null) {
-                    bool isPlayerAttacking = playerTransform.CompareTag(Params.PlayerTag) && nearest.CompareTag(Params.BotTag);
-
-                    // Tắt highlight cũ
-                    if (lastTargetHighLight != null && lastTargetHighLight.gameObject != nearest.gameObject) {
-                        lastTargetHighLight.ShowCircle(false);
+                else {
+                    attackCooldown -= Time.deltaTime;
+                    if (attackCooldown <= 0f) {
+                        attackCooldown = 0f;
                     }
-                    // Bật highlight mới
-                    EnemyHighLight targetHighLight = nearest.GetComponent<EnemyHighLight>();
-                    if (targetHighLight != null) {
-                        targetHighLight.ShowCircle(isPlayerAttacking);
-                        lastTargetHighLight = targetHighLight;
-                    }
-
-                    playerTransform.LookAt(nearest.transform);
-
-                    if (animationController != null) {
-                        animationController.OnAttack += () => {
-                            if (nearest != null) FireProjectile(nearest);
-                        };
-                        animationController.SetAttackAnimation();
-                    }
-
-                    attackCooldown = maxAttackCooldown;
                 }
             }
             else {
-                // Không có enemy -> tắt highlight
-                if (lastTargetHighLight != null) {
-                    lastTargetHighLight.ShowCircle(false);
-                    lastTargetHighLight = null;
+                attackCooldown -= Time.deltaTime;
+                if (attackCooldown <= 0f) {
+                    attackCooldown = 0f;
                 }
             }
+
         }
-        else {
-            attackCooldown -= Time.deltaTime;
-            if (attackCooldown <= 0f) {
-                attackCooldown = 0f;
+    }
+
+    // Quản lý highlight cho player
+    private void ManageHighlights(Collider[] currentHits) {
+        HashSet<Collider> newEnemiesInRange = new HashSet<Collider>();
+
+        // Lọc các enemy hợp lệ
+        foreach (Collider hit in currentHits) {
+            if (IsValidTarget(hit)) {
+                newEnemiesInRange.Add(hit);
             }
         }
+
+        // Tắt highlight cho các enemy đã ra khỏi tầm
+        HashSet<Collider> enemiesToRemove = new HashSet<Collider>();
+        foreach (Collider enemy in enemiesInRange) {
+            if (!newEnemiesInRange.Contains(enemy)) {
+                EnemyHighLight highlight = enemy.GetComponent<EnemyHighLight>();
+                if (highlight != null) {
+                    highlight.ShowCircle(false);
+                    currentHighlightedEnemies.Remove(highlight);
+                }
+                enemiesToRemove.Add(enemy);
+            }
+        }
+
+        // Xóa enemies đã ra khỏi tầm
+        foreach (Collider enemy in enemiesToRemove) {
+            enemiesInRange.Remove(enemy);
+        }
+
+        // Bật highlight cho các enemy mới vào tầm
+        foreach (Collider enemy in newEnemiesInRange) {
+            if (!enemiesInRange.Contains(enemy)) {
+                EnemyHighLight highlight = enemy.GetComponent<EnemyHighLight>();
+                if (highlight != null) {
+                    highlight.ShowCircle(true);
+                    currentHighlightedEnemies.Add(highlight);
+                }
+                enemiesInRange.Add(enemy);
+            }
+        }
+    }
+
+    // Kiểm tra target có hợp lệ không
+    private bool IsValidTarget(Collider hit) {
+        if (hit.gameObject == playerTransform.gameObject) return false;
+        if (!hit.gameObject.activeSelf) return false;
+        if (!hit.CompareTag(Params.BotTag) && !hit.CompareTag(Params.PlayerTag)) return false;
+
+        return true;
+    }
+
+    // Tìm mục tiêu gần nhất hợp lệ
+    private Collider GetNearestValidTarget(Collider[] hits) {
+        Collider nearest = null;
+        float minDist = Mathf.Infinity;
+
+        foreach (Collider hit in hits) {
+            if (!IsValidTarget(hit)) continue;
+
+            float dist = Vector3.Distance(transform.position, hit.transform.position);
+            if (dist < minDist) {
+                minDist = dist;
+                nearest = hit;
+            }
+        }
+
+        return nearest;
+    }
+
+    // Xử lý khi vũ khí player hit enemy
+    private void HandleWeaponHitEnemy(GameObject hitEnemy) {
+        if (!isPlayer || hitEnemy == null) return;
+
+        // Tắt highlight của enemy bị hit
+        EnemyHighLight hitHighlight = hitEnemy.GetComponent<EnemyHighLight>();
+        if (hitHighlight != null) {
+            hitHighlight.ShowCircle(false);
+            currentHighlightedEnemies.Remove(hitHighlight);
+        }
+
+        // Xóa enemy khỏi danh sách nếu có
+        Collider hitCollider = hitEnemy.GetComponent<Collider>();
+        if (hitCollider != null) {
+            enemiesInRange.Remove(hitCollider);
+        }
+
+        // Làm mới highlight cho các enemy còn lại trong tầm
+        RefreshHighlights();
+    }
+
+    // Làm mới highlight cho các enemy hiện tại trong tầm
+    private void RefreshHighlights() {
+        if (!isPlayer) return;
+
+        // Kiểm tra lại enemies trong tầm
+        Collider[] hits = Physics.OverlapSphere(transform.position, attackRadius, targetLayer);
+        ManageHighlights(hits);
+    }
+
+    // Static method để weapon projectile gọi khi hit enemy
+    public static void NotifyPlayerWeaponHitEnemy(GameObject hitEnemy) {
+        OnPlayerWeaponHitEnemy?.Invoke(hitEnemy);
     }
 
     // Kích hoạt skill ném đôi
@@ -140,9 +271,22 @@ public class WeaponAttack : MonoBehaviour {
         isDead = dead;
         if (dead) {
             canAttack = false;
-            if (lastTargetHighLight != null) {
-                lastTargetHighLight.ShowCircle(false);
-                lastTargetHighLight = null;
+
+            // Tắt tất cả highlights khi chết
+            if (isPlayer) {
+                foreach (EnemyHighLight highlight in currentHighlightedEnemies) {
+                    if (highlight != null) {
+                        highlight.ShowCircle(false);
+                    }
+                }
+                currentHighlightedEnemies.Clear();
+                enemiesInRange.Clear();
+            }
+            else {
+                if (lastTargetHighLight != null) {
+                    lastTargetHighLight.ShowCircle(false);
+                    lastTargetHighLight = null;
+                }
             }
         }
     }
@@ -150,6 +294,22 @@ public class WeaponAttack : MonoBehaviour {
     // Thiết lập có thể tấn công hay không
     public void SetCanAttack(bool can) {
         canAttack = can;
+    }
+
+    // Thiết lập có thể highlight hay không (riêng biệt với attack)
+    public void SetCanHighlight(bool can) {
+        canHighlight = can;
+
+        // Nếu tắt highlight thì xóa tất cả highlight hiện tại
+        if (!can && isPlayer) {
+            foreach (EnemyHighLight highlight in currentHighlightedEnemies) {
+                if (highlight != null) {
+                    highlight.ShowCircle(false);
+                }
+            }
+            currentHighlightedEnemies.Clear();
+            enemiesInRange.Clear();
+        }
     }
 
     // Bắn projectile về phía mục tiêu
@@ -248,7 +408,6 @@ public class WeaponAttack : MonoBehaviour {
         );
         projectile.Launch(dir, targetLayer, currentWeapon, playerTransform.gameObject);
     }
-
 
     // Bắn ba projectile spread
     private void FireTripleSpread(Vector3 dir) {

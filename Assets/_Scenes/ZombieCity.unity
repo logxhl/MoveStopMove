@@ -9681,7 +9681,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   winScene: {fileID: 445112000}
-  joyStick: {fileID: 0}
+  joyStick: {fileID: 1170911654}
   panelLoad: {fileID: 172436760}
   panelCountDown: {fileID: 3349492077109571224, guid: c954aae0e47d78741a0e91fcf229642c, type: 3}
   parentCanvas: {fileID: 1866039928}

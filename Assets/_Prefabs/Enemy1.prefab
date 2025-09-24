@@ -7998,6 +7998,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 280265cb5f1db3540860c17dfd40c26a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  weaponHandVisual: {fileID: 7457092667173320745}
   moveSpeed: 5
   wanderChangeDirTime: 2.5
   weaponAttack: {fileID: 2949109585101543857}

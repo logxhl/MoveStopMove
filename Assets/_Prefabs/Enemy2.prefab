@@ -1810,6 +1810,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 280265cb5f1db3540860c17dfd40c26a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  weaponHandVisual: {fileID: 3195292260535947569}
   moveSpeed: 5
   wanderChangeDirTime: 2.5
   weaponAttack: {fileID: 6625624204677229537}
@@ -1907,8 +1908,8 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: b5228f2b493b47446916e63f83b2737f, type: 2}
-  - {fileID: 2100000, guid: b5228f2b493b47446916e63f83b2737f, type: 2}
+  - {fileID: 2100000, guid: f04647e8ad901414cb476ac8fb3ea1bc, type: 2}
+  - {fileID: 2100000, guid: f04647e8ad901414cb476ac8fb3ea1bc, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

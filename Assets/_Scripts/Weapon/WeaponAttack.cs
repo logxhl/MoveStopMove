@@ -147,50 +147,30 @@ public class WeaponAttack : MonoBehaviour {
 
     // Quản lý highlight cho player
     private void ManageHighlights(Collider[] currentHits) {
-        HashSet<Collider> newEnemiesInRange = new HashSet<Collider>();
+        // Tìm enemy gần nhất hợp lệ
+        Collider nearest = GetNearestValidTarget(currentHits);
 
-        // Lọc các enemy hợp lệ, kiểm tra collider/gameObject không bị destroy
-        foreach (Collider hit in currentHits) {
-            if (hit == null || hit.gameObject == null || !hit.gameObject.activeInHierarchy) continue;
-            if (IsValidTarget(hit)) {
-                newEnemiesInRange.Add(hit);
+        // Tắt highlight cho tất cả enemy đang được highlight nếu không phải là nearest
+        foreach (EnemyHighLight highlight in currentHighlightedEnemies) {
+            if (highlight == null || highlight.gameObject == null || !highlight.gameObject.activeInHierarchy) continue;
+            if (nearest == null || highlight.gameObject != nearest.gameObject) {
+                highlight.ShowCircle(false);
+            }
+        }
+        currentHighlightedEnemies.Clear();
+
+        // Nếu có nearest thì bật highlight cho nó
+        if (nearest != null) {
+            EnemyHighLight nearestHighlight = nearest.GetComponent<EnemyHighLight>();
+            if (nearestHighlight != null) {
+                nearestHighlight.ShowCircle(true);
+                currentHighlightedEnemies.Add(nearestHighlight);
             }
         }
 
-        // Tắt highlight cho các enemy đã ra khỏi tầm
-        HashSet<Collider> enemiesToRemove = new HashSet<Collider>();
-        foreach (Collider enemy in enemiesInRange) {
-            if (enemy == null || enemy.gameObject == null || !enemy.gameObject.activeInHierarchy) {
-                enemiesToRemove.Add(enemy);
-                continue;
-            }
-            if (!newEnemiesInRange.Contains(enemy)) {
-                EnemyHighLight highlight = enemy.GetComponent<EnemyHighLight>();
-                if (highlight != null) {
-                    highlight.ShowCircle(false);
-                    currentHighlightedEnemies.Remove(highlight);
-                }
-                enemiesToRemove.Add(enemy);
-            }
-        }
-
-        // Xóa enemies đã ra khỏi tầm hoặc bị destroy
-        foreach (Collider enemy in enemiesToRemove) {
-            enemiesInRange.Remove(enemy);
-        }
-
-        // Bật highlight cho các enemy mới vào tầm
-        foreach (Collider enemy in newEnemiesInRange) {
-            if (enemy == null || enemy.gameObject == null || !enemy.gameObject.activeInHierarchy) continue;
-            if (!enemiesInRange.Contains(enemy)) {
-                EnemyHighLight highlight = enemy.GetComponent<EnemyHighLight>();
-                if (highlight != null) {
-                    highlight.ShowCircle(true);
-                    currentHighlightedEnemies.Add(highlight);
-                }
-                enemiesInRange.Add(enemy);
-            }
-        }
+        // Cập nhật enemiesInRange chỉ chứa nearest
+        enemiesInRange.Clear();
+        if (nearest != null) enemiesInRange.Add(nearest);
     }
 
     // Kiểm tra target có hợp lệ không

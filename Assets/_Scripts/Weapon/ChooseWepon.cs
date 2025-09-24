@@ -425,54 +425,54 @@ public class ChooseWepon : MonoBehaviour {
         }
         materialButtons.Clear();
 
-        GameObject weaponObj = wps[count];
-        MeshRenderer meshRenderer = weaponObj.GetComponent<MeshRenderer>();
-        if (meshRenderer == null) return;
+        // Lấy materials từ customWeaponObjects thay vì wps
+        // Lấy materials từ customWeaponObjects khi có thể
+        Material[] materialsToDisplay = null;
 
-        Material[] materials = meshRenderer.materials;
+        if (customWeaponObjects != null && count < customWeaponObjects.Length) {
+            GameObject customObj = customWeaponObjects[count];
+            if (customObj != null) {
+                MeshRenderer customRenderer = customObj.GetComponent<MeshRenderer>();
+                if (customRenderer != null) {
+                    materialsToDisplay = customRenderer.materials;
+                }
+            }
+        }
 
-        for (int i = 0; i < materials.Length; i++) {
+        // Chỉ fallback về wps khi thực sự cần thiết
+        if (materialsToDisplay == null) {
+            GameObject weaponObj = wps[count];
+            MeshRenderer meshRenderer = weaponObj.GetComponent<MeshRenderer>();
+            if (meshRenderer != null) {
+                materialsToDisplay = meshRenderer.materials;
+            }
+        }
+
+        if (materialsToDisplay == null) return;
+
+        for (int i = 0; i < materialsToDisplay.Length; i++) {
             GameObject btnObj = Instantiate(materialSelectionButtonPrefab, materialSelectionContainer);
             Button btn = btnObj.GetComponent<Button>();
 
             Image btnImage = btn.GetComponent<Image>();
-            if (btnImage != null && materials[i].HasProperty("_Color")) {
-                // Nếu đang custom mode thì lấy màu từ vũ khí custom tương ứng
-                if (isCustomMode && customWeaponObjects != null && count < customWeaponObjects.Length) {
-                    GameObject customObj = customWeaponObjects[count];
-                    if (customObj != null) {
-                        MeshRenderer customRenderer = customObj.GetComponent<MeshRenderer>();
-                        if (customRenderer != null) {
-                            Material[] customMaterials = customRenderer.materials;
-                            if (i < customMaterials.Length && customMaterials[i].HasProperty("_Color")) {
-                                btnImage.color = customMaterials[i].color;
-                            }
-                            else {
-                                btnImage.color = materials[i].color;
-                            }
-                        }
-                        else {
-                            btnImage.color = materials[i].color;
-                        }
-                    }
-                    else {
-                        btnImage.color = materials[i].color;
-                    }
-                }
-                else {
-                    btnImage.color = materials[i].color;
-                }
+            if (btnImage != null && materialsToDisplay[i].HasProperty("_Color")) {
+                btnImage.color = materialsToDisplay[i].color;
             }
 
             int matIndex = i;
-            btn.onClick.AddListener(() => OnSelectMaterialIndex(matIndex));
+            // Khi click chỉ chọn index, chưa đổi màu
+            btn.onClick.AddListener(() => {
+                selectedMaterialIndex = matIndex;
+                UpdateMaterialButtonSelection();
+                // Không đổi màu ở đây, chỉ xác nhận chọn material
+            });
             materialButtons.Add(btn);
         }
 
         selectedMaterialIndex = 0;
         UpdateMaterialButtonSelection();
 
-        // Thiết lập nút chọn màu
+        // Phần thiết lập color buttons giữ nguyên...
         foreach (var btn in colorButtons) {
             if (btn != null) Destroy(btn.gameObject);
         }
@@ -527,7 +527,6 @@ public class ChooseWepon : MonoBehaviour {
         UpdateBuyBtnUI();
     }
 
-    // Chọn chế độ custom
     // Chọn chế độ custom
     private void OnSelectCustomMode() {
         isCustomMode = true;

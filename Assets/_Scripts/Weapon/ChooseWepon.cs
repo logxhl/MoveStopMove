@@ -201,6 +201,26 @@ public class ChooseWepon : MonoBehaviour {
         if (isCustomMode) {
             ApplySavedCustomColorsToWeapon(wps[count], count);
             this.isCustomMode = true;
+
+            // Đồng bộ màu giữa wps custom và customWeaponObjects
+            if (customWeaponObjects != null && count < customWeaponObjects.Length) {
+                GameObject customObj = customWeaponObjects[count];
+                if (customObj != null) {
+                    MeshRenderer displayRenderer = wps[count].GetComponent<MeshRenderer>();
+                    MeshRenderer customRenderer = customObj.GetComponent<MeshRenderer>();
+                    if (displayRenderer != null && customRenderer != null) {
+                        Material[] displayMaterials = displayRenderer.materials;
+                        Material[] customMaterials = customRenderer.materials;
+                        int max = Mathf.Min(displayMaterials.Length, customMaterials.Length);
+                        for (int i = 0; i < max; i++) {
+                            if (displayMaterials[i].HasProperty("_Color")) {
+                                customMaterials[i].color = displayMaterials[i].color;
+                            }
+                        }
+                        customRenderer.materials = customMaterials;
+                    }
+                }
+            }
         }
         else {
             // Áp dụng material đã lưu cho weapon
@@ -508,16 +528,70 @@ public class ChooseWepon : MonoBehaviour {
     }
 
     // Chọn chế độ custom
+    // Chọn chế độ custom
     private void OnSelectCustomMode() {
         isCustomMode = true;
         customColorPanel.SetActive(true);
         tempSelectedSkin = 0;
         GameObject currentDisplayWeapon = wps[count];
+
+        // Áp dụng skin cơ bản trước (index 0)
         ApplySkinToWeapon(currentDisplayWeapon, 0);
 
+        // Sau đó áp dụng màu từ customWeaponObjects
+        if (customWeaponObjects != null && count < customWeaponObjects.Length) {
+            GameObject customObj = customWeaponObjects[count];
+            if (customObj != null) {
+                ApplyCustomWeaponColorsToDisplay(customObj, currentDisplayWeapon);
+            }
+        }
+
+        // Áp dụng cho weapon đang trang bị nếu cần
         if (DataManager.Ins.GetEquippedWeapon() == count && currentWeapon != null) {
             ApplySkinToWeapon(currentWeapon, 0);
+            if (customWeaponObjects != null && count < customWeaponObjects.Length) {
+                GameObject customObj = customWeaponObjects[count];
+                if (customObj != null) {
+                    ApplyCustomWeaponColorsToDisplay(customObj, currentWeapon);
+                }
+            }
         }
+    }
+
+    // Method mới để áp dụng màu từ customWeaponObjects
+    private void ApplyCustomWeaponColorsToDisplay(GameObject customObj, GameObject targetWeapon) {
+        if (customObj == null || targetWeapon == null) return;
+
+        MeshRenderer customRenderer = customObj.GetComponent<MeshRenderer>();
+        MeshRenderer targetRenderer = targetWeapon.GetComponent<MeshRenderer>();
+
+        if (customRenderer == null || targetRenderer == null) return;
+
+        Material[] customMaterials = customRenderer.materials;
+        Material[] targetMaterials = targetRenderer.materials;
+
+        int maxMaterials = Mathf.Min(customMaterials.Length, targetMaterials.Length);
+
+        for (int i = 0; i < maxMaterials; i++) {
+            if (customMaterials[i] != null) {
+                // Tạo material mới từ target material và áp dụng màu từ custom
+                Material newMat = new Material(targetMaterials[i]);
+
+                // Copy các thuộc tính từ custom material
+                if (customMaterials[i].HasProperty("_Color")) {
+                    newMat.color = customMaterials[i].color;
+                }
+
+                // Copy texture nếu có
+                if (customMaterials[i].mainTexture != null) {
+                    newMat.mainTexture = customMaterials[i].mainTexture;
+                }
+
+                targetMaterials[i] = newMat;
+            }
+        }
+
+        targetRenderer.materials = targetMaterials;
     }
 
     // Chọn index material

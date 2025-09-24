@@ -12187,7 +12187,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1180621838290501216, guid: 05191c470cdf0164792ecf0cbc1bc9ca, type: 3}
       propertyPath: m_Name
-      value: Arrow(Clone) 7 (1)
+      value: WpCustom
       objectReference: {fileID: 0}
     - target: {fileID: 1180621838290501216, guid: 05191c470cdf0164792ecf0cbc1bc9ca, type: 3}
       propertyPath: m_Layer
@@ -27958,7 +27958,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2606979427836932770, guid: d6201d69eddafcc40bb736012597f1ae, type: 3}
       propertyPath: m_Name
-      value: boomerang 3 (1)
+      value: WpCustom
       objectReference: {fileID: 0}
     - target: {fileID: 2606979427836932770, guid: d6201d69eddafcc40bb736012597f1ae, type: 3}
       propertyPath: m_Layer
@@ -40859,7 +40859,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 8269737707954897448, guid: d57a2bd1e326dee49b455795b5f1460f, type: 3}
       propertyPath: m_Name
-      value: Hammer(Clone) 3 (1)
+      value: WpCustom
       objectReference: {fileID: 0}
     - target: {fileID: 8269737707954897448, guid: d57a2bd1e326dee49b455795b5f1460f, type: 3}
       propertyPath: m_Layer
@@ -55053,8 +55053,8 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 42b54538fecf3464a9faabfdf5926a1f, type: 2}
-  - {fileID: 2100000, guid: 4109e6e1f1c1b1a4ba9752793dee8e98, type: 2}
+  - {fileID: 2100000, guid: 6ca865b1d5bdaad419bfb5690c85dbe8, type: 2}
+  - {fileID: 2100000, guid: 6ca865b1d5bdaad419bfb5690c85dbe8, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

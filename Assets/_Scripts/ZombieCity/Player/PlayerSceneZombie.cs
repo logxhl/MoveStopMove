@@ -469,4 +469,15 @@ public class PlayerSceneZombie : MonoBehaviour {
             }
         }
     }
+    // Ẩn vũ khí trên tay trong một khoảng thời gian rồi hiện lại
+    public void HideWeaponForSeconds(float seconds = 1f) {
+        if (currentWeapon != null && currentWeapon.activeSelf) {
+            currentWeapon.SetActive(false);
+            CancelInvoke(nameof(ShowWeaponInHand));
+            Invoke(nameof(ShowWeaponInHand), seconds);
+        }
+    }
+    private void ShowWeaponInHand() {
+        if (currentWeapon != null) currentWeapon.SetActive(true);
+    }
 }

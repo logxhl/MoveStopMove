@@ -149,8 +149,9 @@ public class WeaponAttack : MonoBehaviour {
     private void ManageHighlights(Collider[] currentHits) {
         HashSet<Collider> newEnemiesInRange = new HashSet<Collider>();
 
-        // Lọc các enemy hợp lệ
+        // Lọc các enemy hợp lệ, kiểm tra collider/gameObject không bị destroy
         foreach (Collider hit in currentHits) {
+            if (hit == null || hit.gameObject == null || !hit.gameObject.activeInHierarchy) continue;
             if (IsValidTarget(hit)) {
                 newEnemiesInRange.Add(hit);
             }
@@ -159,6 +160,10 @@ public class WeaponAttack : MonoBehaviour {
         // Tắt highlight cho các enemy đã ra khỏi tầm
         HashSet<Collider> enemiesToRemove = new HashSet<Collider>();
         foreach (Collider enemy in enemiesInRange) {
+            if (enemy == null || enemy.gameObject == null || !enemy.gameObject.activeInHierarchy) {
+                enemiesToRemove.Add(enemy);
+                continue;
+            }
             if (!newEnemiesInRange.Contains(enemy)) {
                 EnemyHighLight highlight = enemy.GetComponent<EnemyHighLight>();
                 if (highlight != null) {
@@ -169,13 +174,14 @@ public class WeaponAttack : MonoBehaviour {
             }
         }
 
-        // Xóa enemies đã ra khỏi tầm
+        // Xóa enemies đã ra khỏi tầm hoặc bị destroy
         foreach (Collider enemy in enemiesToRemove) {
             enemiesInRange.Remove(enemy);
         }
 
         // Bật highlight cho các enemy mới vào tầm
         foreach (Collider enemy in newEnemiesInRange) {
+            if (enemy == null || enemy.gameObject == null || !enemy.gameObject.activeInHierarchy) continue;
             if (!enemiesInRange.Contains(enemy)) {
                 EnemyHighLight highlight = enemy.GetComponent<EnemyHighLight>();
                 if (highlight != null) {

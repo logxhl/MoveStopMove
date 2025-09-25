@@ -8,7 +8,7 @@ public class MaxSDK : MonoBehaviour {
         MaxSdkCallbacks.OnSdkInitializedEvent += (MaxSdk.SdkConfiguration sdkConfiguration) => {
             // AppLovin SDK is initialized, start loading ads
             AdsController.Instance.InitializeAds();
-            AdsController.Instance.ShowBanner();
+            // AdsController.Instance.ShowBanner();
         };
 
         MaxSdk.InitializeSdk();

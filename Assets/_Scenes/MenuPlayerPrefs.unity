@@ -11541,6 +11541,8 @@ MonoBehaviour:
   - {fileID: 414237094}
   - {fileID: 855583751}
   buyButton: {fileID: 305884764}
+  textBuy: {fileID: 531070084}
+  obj_btnBuyAds: {fileID: 835356111}
   fullSets:
   - hairFull: {fileID: 3657939774224505819, guid: cec342c47cbe748438b8f247106bf2e1, type: 3}
     shieldFull: {fileID: 6856199022262939514, guid: 865408d2c5e97ea448cf5999cabe3ddf, type: 3}

@@ -1,32 +1,30 @@
-﻿using System;
-using System.Collections;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class PriceSetFull : MonoBehaviour {
-    // ==================== SHOP UI ELEMENTS ====================
     [Header("------------Shop Buttons & Prices------------")]
-    public List<Button> list_shopButtons;          // Danh sách các nút set full trong shop
-    public int[] arrint_prices;                      // Mảng giá tiền tương ứng với các set full
+    public List<Button> list_shopButtons;
+    public int[] arrint_prices;
 
     [Header("------------UI Text Elements------------")]
-    public TextMeshProUGUI textBuy;           // Text hiển thị giá mua
-    private int int_currentPrice = 0;             // Giá tiền của set full currently selected
+    public TextMeshProUGUI textBuy;
 
     [Header("------------Button References------------")]
-    public GameObject btnSelect;              // Nút Select/Equip
-    public GameObject btnBuy;                 // Nút Buy
-    public GameObject btnAds;                 // Nút xem quảng cáo để mua
+    public GameObject btnSelect;
+    public GameObject btnBuy;
+    public GameObject btnAds;
 
-    // ==================== PRIVATE VARIABLES ====================
-    private int int_playerCoin;                   // Số coin của người chơi
-    private int int_layerBtn;                     // Index của set full currently selected
-    private TextMeshProUGUI txtSelect;        // Text component của nút Select
+    private int int_layerBtn = -1;
+    private int currentPrice = 0;
+    private TextMeshProUGUI txtSelect;
+
+    private ShopSetFullManager shopManager;
 
     private void Awake() {
         txtSelect = btnSelect.GetComponentInChildren<TextMeshProUGUI>();
+        shopManager = FindObjectOfType<ShopSetFullManager>();
     }
 
     private void Start() {
@@ -37,75 +35,66 @@ public class PriceSetFull : MonoBehaviour {
         }
     }
 
-    private void Update() {
-        var mode = DataManager.Ins.CurrentEquipMode;
-        int equippedIndex = DataManager.Ins.GetSelectedSetFullBtn();
-
-        if (mode == DataManager.EquipMode.SetFull && int_layerBtn == equippedIndex) {
-            // Chỉ khi đang ở chế độ SetFull thì setfull mới được Equipped
-            txtSelect.text = "Equipped";
-            btnSelect.GetComponent<Image>().color = Color.white;
-        }
-        else {
-            if (DataManager.Ins.IsPurchased("setfull", int_layerBtn)) {
-                txtSelect.text = "SELECT";
-                btnSelect.GetComponent<Image>().color = new Color(1f, 221f / 255f, 0f);
-            }
-        }
-    }
-
-
-
-    // Xử lý sự kiện khi người dùng click vào một set full trong shop
     private void OnItemClick(int ind, int price) {
-        int_currentPrice = price;
+        currentPrice = price;
         textBuy.text = price.ToString();
         int_layerBtn = ind;
-        SetDefaulBtn(int_layerBtn);
+        SetDefaultBtn(ind);
+
+        shopManager?.OnItemSelectedFromPriceManager(ind);
     }
 
-    // Xử lý sự kiện khi người dùng click nút Buy
-    // Kiểm tra đủ tiền và thực hiện giao dịch mua set full    
     public void OnBuyBtnClick() {
-        if (int_currentPrice <= 0) {
-            Debug.Log("Chua chon item nao");
+        if (currentPrice <= 0) {
+            Debug.Log("Chưa chọn item");
             return;
         }
 
-        if (DataManager.Ins.SpendCoin(int_currentPrice)) {
+        if (DataManager.Ins.SpendCoin(currentPrice)) {
             DataManager.Ins.SetPurchased("setfull", int_layerBtn);
             Debug.Log("Mua thành công! Xu còn lại: " + DataManager.Ins.GetCoin());
-            btnBuy.SetActive(false);
-            btnAds.SetActive(false);
-            btnSelect.SetActive(true);
+            SetDefaultBtn(int_layerBtn);
         }
         else {
-            Debug.Log("Khong du tien mua");
+            Debug.Log("Không đủ tiền");
         }
     }
 
-    // Thiết lập trạng thái mặc định của các nút dựa trên trạng thái mua hàng của set full
-    private void SetDefaulBtn(int layerBtn) {
-        bool isPurchased = DataManager.Ins.IsPurchased("setfull", layerBtn);
-        if (isPurchased) {
-            btnSelect.SetActive(true);
-            btnBuy.SetActive(false);
-            btnAds.SetActive(false);
-        }
-        else {
-            btnSelect.SetActive(false);
-            btnBuy.SetActive(true);
-            btnAds.SetActive(true);
-        }
+    private void SetDefaultBtn(int ind) {
+        bool isPurchased = DataManager.Ins.IsPurchased("setfull", ind);
+        btnSelect.SetActive(isPurchased);
+        btnBuy.SetActive(!isPurchased);
+        btnAds.SetActive(!isPurchased);
     }
 
-    // Xử lý sự kiện khi người dùng click nút Select/Equip
-    // Thiết lập set full được chọn làm set đang trang bị   
     public void ButtonSelect() {
         if (txtSelect.text == "SELECT") {
-            DataManager.Ins.SetSelectedSetFullBtn(int_layerBtn);
-            txtSelect.text = "Equipped";
-            btnSelect.GetComponent<Image>().color = new Color(255f / 255f, 255f / 255f, 255f / 255f);
+            DataManager.Ins.SetEquippedSetFull(int_layerBtn);
+            txtSelect.text = "EQUIPPED";
+            btnSelect.GetComponent<Image>().color = Color.white;
+
+            shopManager?.OnItemEquippedFromPriceManager(int_layerBtn);
+        }
+    }
+
+    // ✅ Gọi từ ShopSetFullManager để đồng bộ UI khi preview đổi
+    public void UpdateButtonState(int index) {
+        int_layerBtn = index;
+        int equipped = DataManager.Ins.GetEquippedSetFull();
+
+        if (equipped == index && equipped >= 0) {
+            txtSelect.text = "EQUIPPED";
+            btnSelect.GetComponent<Image>().color = Color.white;
+            btnSelect.GetComponent<Button>().interactable = false;
+        }
+        else if (DataManager.Ins.IsPurchased("setfull", index)) {
+            txtSelect.text = "SELECT";
+            btnSelect.GetComponent<Image>().color = new Color(1f, 221f / 255f, 0f);
+            btnSelect.GetComponent<Button>().interactable = true;
+        }
+        else {
+            txtSelect.text = "LOCKED";
+            btnSelect.GetComponent<Button>().interactable = false;
         }
     }
 }

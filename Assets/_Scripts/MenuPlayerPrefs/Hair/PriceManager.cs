@@ -111,4 +111,22 @@ public class PriceManager : MonoBehaviour {
             btnSelect.GetComponent<Image>().color = Color.white;
         }
     }
+    // Method public để ShopHairManager gọi khi cần cập nhật UI
+    public void UpdateButtonState(int layerBtn) {
+        int_layerBtn = layerBtn;
+        int equippedHair = DataManager.Ins.GetEquippedHair();
+
+        if (layerBtn == equippedHair && equippedHair >= 0) {
+            txtSelect.text = "Equipped";
+            btnSelect.GetComponent<Image>().color = Color.white;
+            btnSelect.GetComponent<Button>().interactable = false; // Không thể click khi đã equipped
+        }
+        else {
+            if (DataManager.Ins.IsPurchased("hair", layerBtn)) {
+                txtSelect.text = "SELECT";
+                btnSelect.GetComponent<Image>().color = new Color(1f, 221f / 255f, 0f);
+                btnSelect.GetComponent<Button>().interactable = true;
+            }
+        }
+    }
 }

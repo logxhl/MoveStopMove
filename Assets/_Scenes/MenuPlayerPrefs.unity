@@ -2180,6 +2180,7 @@ MonoBehaviour:
   btnSelect: {fileID: 1014166983}
   btnBuy: {fileID: 1082408393}
   btnAds: {fileID: 840374750}
+  shopShieldManager: {fileID: 664396388}
 --- !u!4 &98168830
 Transform:
   m_ObjectHideFlags: 0
@@ -8616,11 +8617,14 @@ MonoBehaviour:
   - {fileID: 597690340}
   - {fileID: 1704887168}
   buyButton: {fileID: 1766342418}
+  textBuy: {fileID: 113645825}
+  obj_btnBuyAds: {fileID: 1007719450}
   list_hairPrefabs:
   - {fileID: 1608833466251448780, guid: e4e0a3be5f5e015488e8c7475a817cb6, type: 3}
   - {fileID: 7483704309715600541, guid: b21f994fd4d13204a966bf3585e43f5a, type: 3}
   - {fileID: 2365789616122116296, guid: 702fae2a6f6783b4e815f12f0584e87c, type: 3}
   trans_hairParent: {fileID: 4522758726784791871}
+  priceManager: {fileID: 480886949}
 --- !u!4 &360026497 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 742637609047361365, guid: 3daa62c3e26d756499222f5d427a3496, type: 3}
@@ -18940,10 +18944,13 @@ MonoBehaviour:
   - {fileID: 1571645757}
   - {fileID: 782977724}
   buyButton: {fileID: 1014166985}
+  textBuy: {fileID: 1977031972}
+  obj_btnBuyAds: {fileID: 770718807}
   list_shieldPrefabs:
   - {fileID: 7012916436866184099, guid: f44a11db65a2b844c8797a96b0ed0651, type: 3}
   - {fileID: 7690557294252746797, guid: 3e327c415dc4fde4f9cffdee1cfa9f1a, type: 3}
   trans_shieldParent: {fileID: 7589300605835512381}
+  priceShield: {fileID: 98168829}
 --- !u!1 &666840147
 GameObject:
   m_ObjectHideFlags: 0
@@ -30317,11 +30324,14 @@ MonoBehaviour:
   - {fileID: 2137840483}
   - {fileID: 1230932172}
   buyButton: {fileID: 291093449}
+  textBuy: {fileID: 205235064}
+  obj_btnBuyAds: {fileID: 429676664}
   list_pantMaterials:
   - {fileID: 2100000, guid: d71e29b05a073204c8940e535d6974fa, type: 2}
   - {fileID: 2100000, guid: 1101891f85eb9584c91da7286ae7a679, type: 2}
   - {fileID: 2100000, guid: 7c9b0413fcfd48744a7da158af9fd4e3, type: 2}
   pantRenderer: {fileID: 2683340856486700566}
+  priceManager: {fileID: 238681329}
 --- !u!1 &1185863133
 GameObject:
   m_ObjectHideFlags: 0

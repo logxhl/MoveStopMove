@@ -27,27 +27,19 @@ public class ShopSetFullManager : MonoBehaviour {
     private GameObject currentWing;   // Prefab wing đang preview
 
     private void OnEnable() {
-        // Lưu trạng thái trước khi mở shop
-        PlayerVisualManagerPlayerPrefs.instance.SaveCurrentState();
-        PlayerVisualManagerPlayerPrefs.instance.HideAllSingleItems();
-        PlayerVisualManagerPlayerPrefs.instance.ShowFullSet(-1);
-
+        PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
         previewInd = -1;
+
+        // Cập nhật UI equipped
+        UpdateEquippedUI();
+
         if (list_setFullBtns.Count > 0) {
             PreviewSetFull(0);
-        }
-        // Chỉ hiện Equipped cho item đang thực sự được trang bị
-        int equippedSetFull = DataManager.Ins.GetEquippedSetFull();
-        for (int i = 0; i < list_setFullBtns.Count; i++) {
-            GameObject equippedObj = list_setFullBtns[i].transform.Find("Equipped")?.gameObject;
-            if (equippedObj != null) {
-                bool isEquipped = (i == equippedSetFull);  // chỉ đúng khi đang trang bị
-                equippedObj.SetActive(isEquipped);
-            }
         }
     }
 
     private void OnDisable() {
+        PlayerVisualManagerPlayerPrefs.instance.SaveCurrentState();
         // Khi tắt shop xoá toàn bộ preview
         ClearPreview();
     }
@@ -64,8 +56,10 @@ public class ShopSetFullManager : MonoBehaviour {
 
     // Preview một fullset theo index    
     private void PreviewSetFull(int ind) {
-        previewInd = ind;
+        // Reset tất cả để chỉ hiển thị setfull đang preview
+        PlayerVisualManagerPlayerPrefs.instance.ClearAllEquippedItems();
 
+        previewInd = ind;
         ClearPreview();
 
         if (ind >= 0 && ind < fullSets.Count) {
@@ -116,23 +110,25 @@ public class ShopSetFullManager : MonoBehaviour {
         DataManager.Ins.SetPurchased("setfull", previewInd);
         Debug.Log("Đã mua setfull: " + previewInd);
 
-        // Trang bị setfull
-        DataManager.Ins.SetEquippedSetFull(previewInd);
-
-        // Clear item lẻ khi trang bị setfull
+        // Gỡ bỏ tất cả item đơn lẻ khi trang bị setfull
         DataManager.Ins.SetEquippedHair(-1);
         DataManager.Ins.SetEquippedPant(-1);
         DataManager.Ins.SetEquippedShield(-1);
 
-        // Áp dụng thay đổi
-        PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
+        // Trang bị setfull
+        DataManager.Ins.SetEquippedSetFull(previewInd);
 
-        // Chỉ hiện Equipped cho item đang thực sự được trang bị
+        // Cập nhật UI equipped
+        UpdateEquippedUI();
+    }
+
+    // Cập nhật hiển thị UI Equipped
+    private void UpdateEquippedUI() {
         int equippedSetFull = DataManager.Ins.GetEquippedSetFull();
         for (int i = 0; i < list_setFullBtns.Count; i++) {
             GameObject equippedObj = list_setFullBtns[i].transform.Find("Equipped")?.gameObject;
             if (equippedObj != null) {
-                bool isEquipped = (i == equippedSetFull);  // chỉ đúng khi đang trang bị
+                bool isEquipped = (i == equippedSetFull);
                 equippedObj.SetActive(isEquipped);
             }
         }

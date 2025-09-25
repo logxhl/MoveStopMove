@@ -2021,7 +2021,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1159a4b554762bd4d8bf7eb8dc2b51bb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  list_shieldBtns:
+  list_shopButtons:
   - {fileID: 1571645757}
   - {fileID: 782977724}
   arrint_prices: 0400000004000000

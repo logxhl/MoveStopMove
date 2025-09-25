@@ -22,6 +22,7 @@ public class ShopHairManagerPlayerPrefs : MonoBehaviour {
 
     private void OnEnable() {
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
+        PlayerVisualManagerPlayerPrefs.instance.ApplyDefaultMaterial();
         int_previewIndex = -1;
 
         // Chỉ hiện Equipped cho item đang thực sự được trang bị
@@ -29,11 +30,11 @@ public class ShopHairManagerPlayerPrefs : MonoBehaviour {
         for (int i = 0; i < list_hairBtns.Count; i++) {
             GameObject equippedObj = list_hairBtns[i].transform.Find("Equipped")?.gameObject;
             if (equippedObj != null) {
-                bool isEquipped = (i == equippedHair);  // chỉ đúng khi đang trang bị
+                // Chỉ hiện equipped khi hair được trang bị và không có setfull nào được trang bị
+                bool isEquipped = (i == equippedHair && DataManager.Ins.GetEquippedSetFull() < 0);
                 equippedObj.SetActive(isEquipped);
             }
         }
-
 
         if (list_hairBtns.Count > 0) {
             PreviewHair(0); // Preview item đầu tiên
@@ -55,10 +56,8 @@ public class ShopHairManagerPlayerPrefs : MonoBehaviour {
 
     // Hiển thị preview hair được chọn    
     private void PreviewHair(int ind) {
-        PlayerVisualManagerPlayerPrefs.instance.ShowFullSet(-1);         // Tắt fullset
-        PlayerVisualManagerPlayerPrefs.instance.HideAllSingleItems();    // Reset prefab + material
-        PlayerVisualManagerPlayerPrefs.instance.ClearEquippedItems();    // Xoá item đang trang bị
-
+        // Reset tất cả để chỉ hiển thị hair đang preview
+        PlayerVisualManagerPlayerPrefs.instance.ClearAllEquippedItems();
         ClearPreview();
 
         int_previewIndex = ind;
@@ -77,17 +76,24 @@ public class ShopHairManagerPlayerPrefs : MonoBehaviour {
         DataManager.Ins.SetPurchased("hair", int_previewIndex);
         Debug.Log("Đã mua hair: " + int_previewIndex);
 
-        DataManager.Ins.SetEquippedSetFull(-1); // Clear set full
+        // Gỡ bỏ tất cả item khác khi trang bị hair
+        DataManager.Ins.SetEquippedSetFull(-1);    // Clear set full
+        DataManager.Ins.SetEquippedPant(-1);       // Clear pant
+        DataManager.Ins.SetEquippedShield(-1);     // Clear shield
         DataManager.Ins.SetEquippedHair(int_previewIndex); // Equip hair
 
-        PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
+        // Cập nhật UI equipped
+        UpdateEquippedUI();
+    }
 
-        // Chỉ hiện Equipped cho item đang thực sự được trang bị
+    // Cập nhật hiển thị UI Equipped
+    private void UpdateEquippedUI() {
         int equippedHair = DataManager.Ins.GetEquippedHair();
         for (int i = 0; i < list_hairBtns.Count; i++) {
             GameObject equippedObj = list_hairBtns[i].transform.Find("Equipped")?.gameObject;
             if (equippedObj != null) {
-                bool isEquipped = (i == equippedHair);  // chỉ đúng khi đang trang bị
+                // Chỉ hiện equipped khi hair được trang bị và không có setfull nào được trang bị
+                bool isEquipped = (i == equippedHair && DataManager.Ins.GetEquippedSetFull() < 0);
                 equippedObj.SetActive(isEquipped);
             }
         }

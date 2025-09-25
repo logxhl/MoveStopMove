@@ -37,11 +37,10 @@ public class PricePant : MonoBehaviour {
     }
 
     private void Update() {
-        var mode = DataManager.Ins.CurrentEquipMode;
-        int equippedIndex = DataManager.Ins.GetSelectedPantBtn();
+        // Chỉ hiển thị "Equipped" khi pant này đang được trang bị
+        int equippedPant = DataManager.Ins.GetEquippedPant();
 
-        if (mode == DataManager.EquipMode.SingleItems && int_layerBtn == equippedIndex) {
-            // Chỉ khi đang ở chế độ SingleItems thì pant mới được Equipped
+        if (int_layerBtn == equippedPant && equippedPant >= 0) {
             txtSelect.text = "Equipped";
             btnSelect.GetComponent<Image>().color = Color.white;
         }
@@ -52,8 +51,6 @@ public class PricePant : MonoBehaviour {
             }
         }
     }
-
-
 
     // Xử lý khi người dùng click vào một item trong shop    
     private void OnItemClick(int index, int price) {
@@ -107,9 +104,17 @@ public class PricePant : MonoBehaviour {
     // Thiết lập quần làm trang bị hiện tại    
     public void ButtonSelect() {
         if (txtSelect.text == "SELECT") {
+            // Clear tất cả item khác trước khi trang bị pant
+            DataManager.Ins.SetEquippedSetFull(-1);
+            DataManager.Ins.SetEquippedHair(-1);
+            DataManager.Ins.SetEquippedShield(-1);
+
+            // Trang bị pant
+            DataManager.Ins.SetEquippedPant(int_layerBtn);
             DataManager.Ins.SetSelectedPantBtn(int_layerBtn);
+
             txtSelect.text = "Equipped";
-            btnSelect.GetComponent<Image>().color = new Color(1f, 1f, 1f);
+            btnSelect.GetComponent<Image>().color = Color.white;
         }
     }
 }

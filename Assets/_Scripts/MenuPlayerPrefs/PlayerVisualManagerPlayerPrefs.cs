@@ -45,7 +45,8 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
         instance = this;  // Thiết lập instance singleton
     }
 
-    // Áp dụng tất cả vật phẩm đã được trang bị từ DataManage    
+    // Áp dụng tất cả vật phẩm đã được trang bị từ DataManager
+    // Với cơ chế mới: chỉ được trang bị 1 thứ duy nhất
     public void ApplyEquippedItems() {
         int equippedHair = DataManager.Ins.GetEquippedHair();
         int equippedShield = DataManager.Ins.GetEquippedShield();
@@ -56,19 +57,38 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
 
         // Ưu tiên hiển thị set full nếu được trang bị
         if (equippedSetFull >= 0 && equippedSetFull < list_fullSets.Count) {
-            HideAllSingleItems();
+            ClearAllEquippedItems();
             ShowFullSet(equippedSetFull);
         }
-        else {
-            ShowFullSet(-1);
+        // Nếu có hair được trang bị
+        else if (equippedHair >= 0) {
+            ClearAllEquippedItems();
             ShowHair(equippedHair);
-            ShowShield(equippedShield);
-            ShowPant(equippedPant);
-
-            // Áp dụng material mặc định nếu có
-            if (arr_setFullRenderers.Length > 1 && arr_setFullRenderers[1] != null && defaultInitialMaterial != null)
-                arr_setFullRenderers[1].material = defaultInitialMaterial;
+            ApplyDefaultMaterial();
         }
+        // Nếu có shield được trang bị
+        else if (equippedShield >= 0) {
+            ClearAllEquippedItems();
+            ShowShield(equippedShield);
+            ApplyDefaultMaterial();
+        }
+        // Nếu có pant được trang bị
+        else if (equippedPant >= 0) {
+            ClearAllEquippedItems();
+            ShowPant(equippedPant);
+            ApplyDefaultMaterial();
+        }
+        // Nếu không có gì được trang bị
+        else {
+            ClearAllEquippedItems();
+            ApplyDefaultMaterial();
+        }
+    }
+
+    // Áp dụng material mặc định
+    public void ApplyDefaultMaterial() {
+        if (arr_setFullRenderers.Length > 1 && arr_setFullRenderers[1] != null && defaultInitialMaterial != null)
+            arr_setFullRenderers[1].material = defaultInitialMaterial;
     }
 
     // Lưu trạng thái hiện tại vào biến tạm    
@@ -82,15 +102,30 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
 
     // Khôi phục trạng thái đã lưu trước đó    
     public void RestoreSavedState() {
-        ShowHair(savedHair);
-        ShowShield(savedShield);
-        ShowPant(savedPant);
-
-        // Áp dụng material mặc định
-        if (arr_setFullRenderers.Length > 1 && arr_setFullRenderers[1] != null && defaultInitialMaterial != null)
-            arr_setFullRenderers[1].material = defaultInitialMaterial;
-
-        ClearFullSetSpawnedItems();
+        // Với cơ chế mới, chỉ hiển thị 1 item duy nhất
+        if (DataManager.Ins.GetEquippedSetFull() >= 0) {
+            // Nếu có setfull được trang bị, ưu tiên hiển thị setfull
+            ApplyEquippedItems();
+        }
+        else if (savedHair >= 0) {
+            ClearAllEquippedItems();
+            ShowHair(savedHair);
+            ApplyDefaultMaterial();
+        }
+        else if (savedShield >= 0) {
+            ClearAllEquippedItems();
+            ShowShield(savedShield);
+            ApplyDefaultMaterial();
+        }
+        else if (savedPant >= 0) {
+            ClearAllEquippedItems();
+            ShowPant(savedPant);
+            ApplyDefaultMaterial();
+        }
+        else {
+            ClearAllEquippedItems();
+            ApplyDefaultMaterial();
+        }
     }
 
     // Hiển thị set full theo index
@@ -108,9 +143,7 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
                 arr_setFullRenderers[1].material = list_fullSets[equippedSetFull].initialFull;
         }
         else {
-            // Áp dụng material mặc định khi không có set full
-            if (arr_setFullRenderers.Length > 1 && arr_setFullRenderers[1] != null)
-                arr_setFullRenderers[1].material = defaultInitialMaterial;
+            ApplyDefaultMaterial();
         }
     }
 
@@ -167,6 +200,10 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
         if (pantRenderer != null && index >= 0 && index < list_pantMaterials.Count) {
             pantRenderer.material = list_pantMaterials[index];
         }
+        else if (pantRenderer != null && defaultInitialMaterial != null) {
+            // Nếu không có pant hoặc index không hợp lệ, dùng material mặc định
+            pantRenderer.material = defaultInitialMaterial;
+        }
     }
 
     // Hiển thị tóc theo index
@@ -205,14 +242,19 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
         }
     }
 
-    // Ẩn tất cả vật phẩm đơn lẻ (tóc, khiên, quần)    
-    public void HideAllSingleItems() {
-        ClearEquippedItems();
-        ShowPant(-1);
+    // Xóa tất cả vật phẩm đang trang bị (bao gồm cả pant và setfull)
+    public void ClearAllEquippedItems() {
+        ClearEquippedItems(); // Xóa hair và shield
+        ClearFullSetSpawnedItems(); // Xóa setfull items
 
-        // Áp dụng material mặc định
-        if (arr_setFullRenderers.Length > 1 && arr_setFullRenderers[1] != null && defaultInitialMaterial != null) {
-            arr_setFullRenderers[1].material = defaultInitialMaterial;
+        // Reset pant về material mặc định
+        if (pantRenderer != null && defaultInitialMaterial != null) {
+            pantRenderer.material = defaultInitialMaterial;
         }
+    }
+
+    // Ẩn tất cả vật phẩm đơn lẻ (tóc, khiên, quần) - deprecated, dùng ClearAllEquippedItems thay thế
+    public void HideAllSingleItems() {
+        ClearAllEquippedItems();
     }
 }

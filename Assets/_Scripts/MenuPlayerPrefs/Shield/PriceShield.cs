@@ -6,8 +6,8 @@ using UnityEngine.UI;
 public class PriceShield : MonoBehaviour {
     // ==================== SHOP UI ELEMENTS ====================
     [Header("------------Shield Buttons & Prices------------")]
-    public List<Button> list_shieldBtns;           // Danh sách các nút shield trong shop
-    public int[] arrint_prices;                      // Mảng giá tiền tương ứng với các shield
+    public List<Button> list_shopButtons;          // Danh sách các nút item shield trong shop
+    public int[] arrint_prices;                      // Mảng giá tiền tương ứng với các item shield
 
     [Header("------------UI Text Elements------------")]
     public TextMeshProUGUI textBuy;           // Text hiển thị giá mua
@@ -29,19 +29,18 @@ public class PriceShield : MonoBehaviour {
 
     private void Start() {
         // Gán sự kiện click cho từng button trong shop
-        for (int i = 0; i < list_shieldBtns.Count; i++) {
+        for (int i = 0; i < list_shopButtons.Count; i++) {
             int price = arrint_prices[i];  // Giá shield tại index i
             int index = i;          // Lưu lại index để dùng trong lambda
-            list_shieldBtns[i].onClick.AddListener(() => OnItemClick(index, price));
+            list_shopButtons[i].onClick.AddListener(() => OnItemClick(index, price));
         }
     }
 
     private void Update() {
-        var mode = DataManager.Ins.CurrentEquipMode;
-        int equippedIndex = DataManager.Ins.GetSelectedShieldBtn();
+        // Chỉ hiển thị "Equipped" khi shield này đang được trang bị
+        int equippedShield = DataManager.Ins.GetEquippedShield();
 
-        if (mode == DataManager.EquipMode.SingleItems && int_layerBtn == equippedIndex) {
-            // Chỉ khi đang ở chế độ SingleItems thì shield mới được Equipped
+        if (int_layerBtn == equippedShield && equippedShield >= 0) {
             txtSelect.text = "Equipped";
             btnSelect.GetComponent<Image>().color = Color.white;
         }
@@ -53,8 +52,7 @@ public class PriceShield : MonoBehaviour {
         }
     }
 
-
-    // Xử lý khi người dùng click vào một shield trong shop
+    // Xử lý khi người dùng click vào một item trong shop    
     private void OnItemClick(int index, int price) {
         int_currentPrice = price;               // Lưu giá shield
         textBuy.text = price.ToString();    // Hiển thị giá lên UI
@@ -70,9 +68,11 @@ public class PriceShield : MonoBehaviour {
             return;
         }
 
+        int_playerCoin = DataManager.Ins.GetCoin(); // Lấy coin hiện tại để tham chiếu
         if (DataManager.Ins.SpendCoin(int_currentPrice)) {
-            DataManager.Ins.SetPurchased("shield", int_layerBtn);
-            Debug.Log("Đã mua! Xu còn lại: " + DataManager.Ins.GetCoin());
+            DataManager.Ins.SetPurchased("shield", int_layerBtn); // Đánh dấu là đã mua
+
+            Debug.Log("Mua thành công! Xu còn lại: " + DataManager.Ins.GetCoin());
 
             btnBuy.SetActive(false);
             btnAds.SetActive(false);
@@ -85,7 +85,7 @@ public class PriceShield : MonoBehaviour {
 
     // Thiết lập trạng thái mặc định của các nút
     // (Buy/Select/Ads) dựa trên việc đã mua hay chưa
-    private void SetDefaulBtn(int ind) {
+    public void SetDefaulBtn(int ind) {
         bool isPurchased = DataManager.Ins.IsPurchased("shield", ind);
 
         if (isPurchased) {
@@ -104,9 +104,17 @@ public class PriceShield : MonoBehaviour {
     // Thiết lập shield làm trang bị hiện tại    
     public void ButtonSelect() {
         if (txtSelect.text == "SELECT") {
+            // Clear tất cả item khác trước khi trang bị shield
+            DataManager.Ins.SetEquippedSetFull(-1);
+            DataManager.Ins.SetEquippedHair(-1);
+            DataManager.Ins.SetEquippedPant(-1);
+
+            // Trang bị shield
+            DataManager.Ins.SetEquippedShield(int_layerBtn);
             DataManager.Ins.SetSelectedShieldBtn(int_layerBtn);
+
             txtSelect.text = "Equipped";
-            btnSelect.GetComponent<Image>().color = new Color(1f, 1f, 1f);
+            btnSelect.GetComponent<Image>().color = Color.white;
         }
     }
 }

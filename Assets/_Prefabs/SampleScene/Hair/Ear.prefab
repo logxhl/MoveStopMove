@@ -63,11 +63,11 @@ PrefabInstance:
     - target: {fileID: -1504981713932161579, guid: c1c5ce61f93679c4fb788a3adf1c9064, type: 3}
       propertyPath: m_Materials.Array.data[0]
       value: 
-      objectReference: {fileID: 2100000, guid: e4650490c6859a04ebe65e1c10e8a05e, type: 2}
+      objectReference: {fileID: 2100000, guid: ead602ea78914ad499145d416a6c1959, type: 2}
     - target: {fileID: -1504981713932161579, guid: c1c5ce61f93679c4fb788a3adf1c9064, type: 3}
       propertyPath: m_Materials.Array.data[1]
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 2100000, guid: 4109e6e1f1c1b1a4ba9752793dee8e98, type: 2}
     - target: {fileID: -927199367670048503, guid: c1c5ce61f93679c4fb788a3adf1c9064, type: 3}
       propertyPath: m_Name
       value: Ear

@@ -18,19 +18,14 @@ public class ShopPantManagerPlayerPrefs : MonoBehaviour {
 
     private void OnEnable() {
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
+        PlayerVisualManagerPlayerPrefs.instance.ApplyDefaultMaterial();
         previewInd = -1;
+
+        // Cập nhật UI equipped
+        UpdateEquippedUI();
 
         if (list_pantBtns.Count > 0) {
             PreviewPant(0); // Preview item đầu tiên
-        }
-        // Chỉ hiện Equipped cho item đang thực sự được trang bị
-        int equippedPant = DataManager.Ins.GetEquippedPant();
-        for (int i = 0; i < list_pantBtns.Count; i++) {
-            GameObject equippedObj = list_pantBtns[i].transform.Find("Equipped")?.gameObject;
-            if (equippedObj != null) {
-                bool isEquipped = (i == equippedPant);  // chỉ đúng khi đang trang bị
-                equippedObj.SetActive(isEquipped);
-            }
         }
     }
 
@@ -51,31 +46,41 @@ public class ShopPantManagerPlayerPrefs : MonoBehaviour {
         if (previewInd < 0) return;
 
         DataManager.Ins.SetPurchased("pant", previewInd);
+
+        // Gỡ bỏ tất cả item khác khi trang bị pant
         DataManager.Ins.SetEquippedSetFull(-1);   // Clear set full
+        DataManager.Ins.SetEquippedHair(-1);      // Clear hair
+        DataManager.Ins.SetEquippedShield(-1);    // Clear shield
         DataManager.Ins.SetEquippedPant(previewInd); // Equip pant
 
-        PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
+        // Cập nhật UI equipped
+        UpdateEquippedUI();
 
-        // Chỉ hiện Equipped cho item đang thực sự được trang bị
-        int equippedPant = DataManager.Ins.GetEquippedPant();
-        for (int i = 0; i < list_pantBtns.Count; i++) {
-            GameObject equippedObj = list_pantBtns[i].transform.Find("Equipped")?.gameObject;
-            if (equippedObj != null) {
-                bool isEquipped = (i == equippedPant);  // chỉ đúng khi đang trang bị
-                equippedObj.SetActive(isEquipped);
-            }
-        }
         Debug.Log("Đã mua và trang bị pant: " + previewInd);
     }
 
     // Hiển thị preview pant được chọn    
     private void PreviewPant(int ind) {
-        PlayerVisualManagerPlayerPrefs.instance.ShowFullSet(-1);
-        previewInd = ind;
+        // Reset tất cả để chỉ hiển thị pant đang preview
+        PlayerVisualManagerPlayerPrefs.instance.ClearAllEquippedItems();
 
+        previewInd = ind;
         ShowPant(ind);
         HighlightPant(ind);
         Debug.Log("Preview pant: " + ind);
+    }
+
+    // Cập nhật hiển thị UI Equipped
+    private void UpdateEquippedUI() {
+        int equippedPant = DataManager.Ins.GetEquippedPant();
+        for (int i = 0; i < list_pantBtns.Count; i++) {
+            GameObject equippedObj = list_pantBtns[i].transform.Find("Equipped")?.gameObject;
+            if (equippedObj != null) {
+                // Chỉ hiện equipped khi pant được trang bị và không có setfull nào được trang bị
+                bool isEquipped = (i == equippedPant && DataManager.Ins.GetEquippedSetFull() < 0);
+                equippedObj.SetActive(isEquipped);
+            }
+        }
     }
 
     // Hiển thị pant bằng cách đổi material    

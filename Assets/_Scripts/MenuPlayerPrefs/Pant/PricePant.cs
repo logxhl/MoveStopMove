@@ -5,102 +5,108 @@ using UnityEngine.UI;
 
 public class PricePant : MonoBehaviour {
     [Header("------------Pant Buttons & Prices------------")]
-    public List<Button> list_shopButtons;
-    public int[] arrint_prices;
+    public List<Button> list_shopButtons;      // Danh sách các nút quần
+    public int[] arrint_prices;                // Giá tương ứng từng quần
+
+    [Header("------------Lock Icons------------")]
+    public List<Image> lockIcons;              // Icon khóa  cho từng quần (kéo vào Inspector)
 
     [Header("------------UI Text Elements------------")]
-    public TextMeshProUGUI textBuy;
-    private int int_currentPrice = 0;
+    public TextMeshProUGUI textBuy;           // Text hiển thị giá mua
 
     [Header("------------Button References------------")]
-    public GameObject btnSelect;
-    public GameObject btnBuy;
-    public GameObject btnAds;
+    public GameObject btnSelect;              // Nút SELECT / EQUIPPED
+    public GameObject btnBuy;                 // Nút BUY
+    public GameObject btnAds;                 // Nút ADS
 
-    private int int_layerBtn;
-    private TextMeshProUGUI txtSelect;
+    // ==================== PRIVATE VARIABLES ====================
+    private int int_layerBtn = -1;            // Quần đang được chọn
+    private int currentPrice = 0;             // Giá của quần hiện tại
+    private TextMeshProUGUI txtSelect;        // Text trên nút Select
 
     private void Awake() {
         txtSelect = btnSelect.GetComponentInChildren<TextMeshProUGUI>();
     }
 
     private void Start() {
+        // Gắn sự kiện click cho từng button quần
         for (int i = 0; i < list_shopButtons.Count; i++) {
-            int price = arrint_prices[i];
             int index = i;
+            int price = arrint_prices[i];
             list_shopButtons[i].onClick.AddListener(() => OnItemClick(index, price));
         }
+
+        UpdateLockIcons();
+        UpdateButtonState(DataManager.Ins.GetSelectedPantBtn());
     }
 
     private void Update() {
-        int equippedPant = DataManager.Ins.GetEquippedPant();
+        if (int_layerBtn < 0) return;
 
+        int equippedPant = DataManager.Ins.GetEquippedPant();
         if (int_layerBtn == equippedPant && equippedPant >= 0) {
-            txtSelect.text = "Equipped";
+            txtSelect.text = "EQUIPPED";
             btnSelect.GetComponent<Image>().color = Color.white;
-            btnSelect.GetComponent<Button>().interactable = false;
         }
         else if (DataManager.Ins.IsPurchased("pant", int_layerBtn)) {
             txtSelect.text = "SELECT";
             btnSelect.GetComponent<Image>().color = new Color(1f, 221f / 255f, 0f);
-            btnSelect.GetComponent<Button>().interactable = true;
         }
     }
 
-    // 🧠 Khi chọn 1 item
+    // ==================== KHI CLICK CHỌN 1 PANT ====================
     private void OnItemClick(int index, int price) {
-        int_currentPrice = price;
-        textBuy.text = price.ToString();
         int_layerBtn = index;
+        currentPrice = price;
+        textBuy.text = price.ToString();
+
         SetDefaultBtn(index);
     }
 
-    // 🛒 Khi nhấn Buy
+    // ==================== KHI NHẤN BUY ====================
     public void OnBuyBtnClick() {
-        if (int_currentPrice <= 0) {
-            Debug.Log("Chưa chọn item nào");
+        if (currentPrice <= 0) {
+            Debug.Log("Chưa chọn pant nào");
             return;
         }
 
-        if (DataManager.Ins.SpendCoin(int_currentPrice)) {
+        if (DataManager.Ins.SpendCoin(currentPrice)) {
             DataManager.Ins.SetPurchased("pant", int_layerBtn);
-            Debug.Log("Mua thành công! Xu còn lại: " + DataManager.Ins.GetCoin());
-            SetDefaultBtn(int_layerBtn);
-        }
-        else {
-            Debug.Log("Không đủ tiền mua");
-        }
-    }
+            Debug.Log(" Mua thành công! Coin còn: " + DataManager.Ins.GetCoin());
 
-    // ⚙️ Cập nhật trạng thái các nút
-    public void SetDefaultBtn(int ind) {
-        bool isPurchased = DataManager.Ins.IsPurchased("pant", ind);
-        bool isEquipped = DataManager.Ins.GetEquippedPant() == ind;
-
-        if (isPurchased) {
+            // Cập nhật UI sau khi mua
             btnBuy.SetActive(false);
             btnAds.SetActive(false);
             btnSelect.SetActive(true);
 
-            if (isEquipped) {
-                txtSelect.text = "Equipped";
-                btnSelect.GetComponent<Image>().color = Color.white;
-            }
-            else {
-                txtSelect.text = "SELECT";
-                btnSelect.GetComponent<Image>().color = new Color(1f, 221f / 255f, 0f);
-            }
+            // Cập nhật icon khóa
+            UpdateLockIcons();
+
+            // Chuyển sang trạng thái SELECT
+            txtSelect.text = "SELECT";
+            btnSelect.GetComponent<Image>().color = new Color(1f, 221f / 255f, 0f);
+            btnSelect.GetComponent<Button>().interactable = true;
         }
         else {
-            btnSelect.SetActive(false);
-            btnBuy.SetActive(true);
-            btnAds.SetActive(true);
+            Debug.Log("Không đủ tiền mua pant");
         }
     }
 
-    // 👖 Khi nhấn SELECT
+    // ==================== CẬP NHẬT NÚT BUY / SELECT ====================
+    public void SetDefaultBtn(int ind) {
+        bool isPurchased = DataManager.Ins.IsPurchased("pant", ind);
+
+        btnSelect.SetActive(isPurchased);
+        btnBuy.SetActive(!isPurchased);
+        btnAds.SetActive(!isPurchased);
+
+        UpdateButtonState(ind);
+    }
+
+    // ==================== KHI NHẤN SELECT ====================
     public void ButtonSelect() {
         if (txtSelect.text == "SELECT") {
+            // Clear toàn bộ trang bị khác trước khi equip pant
             DataManager.Ins.SetEquippedSetFull(-1);
             DataManager.Ins.SetEquippedHair(-1);
             DataManager.Ins.SetEquippedShield(-1);
@@ -108,25 +114,37 @@ public class PricePant : MonoBehaviour {
             DataManager.Ins.SetEquippedPant(int_layerBtn);
             DataManager.Ins.SetSelectedPantBtn(int_layerBtn);
 
-            txtSelect.text = "Equipped";
-            btnSelect.GetComponent<Image>().color = Color.white;
-        }
-    }
-
-    // 📡 Để ShopPantManager gọi cập nhật UI
-    public void UpdateButtonState(int layerBtn) {
-        int_layerBtn = layerBtn;
-        int equippedPant = DataManager.Ins.GetEquippedPant();
-
-        if (layerBtn == equippedPant && equippedPant >= 0) {
-            txtSelect.text = "Equipped";
+            txtSelect.text = "EQUIPPED";
             btnSelect.GetComponent<Image>().color = Color.white;
             btnSelect.GetComponent<Button>().interactable = false;
         }
-        else if (DataManager.Ins.IsPurchased("pant", layerBtn)) {
+    }
+
+    // ==================== CẬP NHẬT TRẠNG THÁI NÚT ====================
+    public void UpdateButtonState(int index) {
+        int_layerBtn = index;
+        int equippedPant = DataManager.Ins.GetEquippedPant();
+
+        if (index == equippedPant && equippedPant >= 0) {
+            txtSelect.text = "EQUIPPED";
+            btnSelect.GetComponent<Image>().color = Color.white;
+            btnSelect.GetComponent<Button>().interactable = false;
+        }
+        else if (DataManager.Ins.IsPurchased("pant", index)) {
             txtSelect.text = "SELECT";
             btnSelect.GetComponent<Image>().color = new Color(1f, 221f / 255f, 0f);
             btnSelect.GetComponent<Button>().interactable = true;
+        }
+        else {
+            btnSelect.SetActive(false);
+        }
+    }
+
+    // ==================== CẬP NHẬT ICON KHÓA  ====================
+    public void UpdateLockIcons() {
+        for (int i = 0; i < lockIcons.Count; i++) {
+            bool isPurchased = DataManager.Ins.IsPurchased("pant", i);
+            lockIcons[i].gameObject.SetActive(!isPurchased); //  hiện nếu chưa mua, ẩn nếu đã mua
         }
     }
 }

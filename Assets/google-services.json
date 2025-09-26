@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "283427532039",
+    "project_id": "movestopmove-d763c",
+    "storage_bucket": "movestopmove-d763c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:283427532039:android:30d0da8c1715d7cc67e9a2",
+        "android_client_info": {
+          "package_name": "com.upmoon.movestopmove"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBFe_pHLBq-YOQ8buxQP5-Ne9Jz3edyCaQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

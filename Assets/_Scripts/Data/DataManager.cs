@@ -411,4 +411,122 @@ public class DataManager : MonoBehaviour {
             SaveGame();
         }
     }
+
+    // ============ SHIELD SYSTEM METHODS ============
+    // Thêm các methods này vào cuối class DataManager, trước dấu }
+
+    // Lấy số shield hiện tại
+    public int GetShieldCount() {
+        return gameSave.shieldCount;
+    }
+
+    // Thiết lập số shield
+    public void SetShieldCount(int count) {
+        gameSave.shieldCount = Mathf.Max(0, count); // Không cho phép âm
+        SaveGame();
+    }
+
+    // Thêm shield
+    public void AddShield(int amount) {
+        gameSave.shieldCount += amount;
+        SaveGame();
+    }
+
+    // Tiêu thụ shield (trả về true nếu thành công)
+    public bool UseShield() {
+        if (gameSave.shieldCount > 0) {
+            gameSave.shieldCount--;
+            SaveGame();
+            return true;
+        }
+        return false;
+    }
+
+    // Kiểm tra có shield không
+    public bool HasShield() {
+        return gameSave.shieldCount > 0;
+    }
+
+    // ============ SPEED SYSTEM METHODS ============
+    // Thêm vào cuối class DataManager
+
+    // Lấy speed level hiện tại
+    public int GetSpeedLevel() {
+        return gameSave.speedLevel;
+    }
+
+    // Thiết lập speed level
+    public void SetSpeedLevel(int level) {
+        gameSave.speedLevel = Mathf.Max(0, level);
+        SaveGame();
+    }
+
+    // Tăng speed level
+    public void IncreaseSpeedLevel() {
+        gameSave.speedLevel++;
+        SaveGame();
+    }
+
+    // Lấy base speed
+    public float GetBaseSpeed() {
+        return gameSave.baseSpeed;
+    }
+
+    // Thiết lập base speed
+    public void SetBaseSpeed(float speed) {
+        gameSave.baseSpeed = speed;
+        SaveGame();
+    }
+
+    // Tính toán speed hiện tại dựa trên level
+    public float GetCurrentSpeed() {
+        float speedBonus = gameSave.speedLevel * 0.1f; // 10% mỗi level
+        return gameSave.baseSpeed * (1f + speedBonus);
+    }
+
+    // Lấy speed bonus percent
+    public int GetSpeedBonusPercent() {
+        return gameSave.speedLevel * 10; // 10% mỗi level
+    }
+    // ============ RANGE SYSTEM METHODS ============
+    // Thêm vào cuối class DataManager
+
+    // Lấy range level hiện tại
+    public int GetRangeLevel() {
+        return gameSave.rangeLevel;
+    }
+
+    // Thiết lập range level
+    public void SetRangeLevel(int level) {
+        gameSave.rangeLevel = Mathf.Max(0, level);
+        SaveGame();
+    }
+
+    // Tăng range level
+    public void IncreaseRangeLevel() {
+        gameSave.rangeLevel++;
+        SaveGame();
+    }
+
+    // Lấy base range
+    public float GetBaseRange() {
+        return gameSave.baseRange;
+    }
+
+    // Thiết lập base range
+    public void SetBaseRange(float range) {
+        gameSave.baseRange = range;
+        SaveGame();
+    }
+
+    // Tính toán range hiện tại dựa trên level
+    public float GetCurrentRange() {
+        float rangeBonus = gameSave.rangeLevel * 0.1f; // 10% mỗi level
+        return gameSave.baseRange * (1 + rangeBonus);
+    }
+
+    // Lấy range bonus percent
+    public int GetRangeBonusPercent() {
+        return gameSave.rangeLevel * 10; // 10% mỗi level
+    }
 }

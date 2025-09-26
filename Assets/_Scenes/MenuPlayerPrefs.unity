@@ -39392,6 +39392,11 @@ MonoBehaviour:
     weaponMaterials: 
     weaponCustomModes: 
     weaponCustomColors: []
+    shieldCount: 0
+    speedLevel: 0
+    baseSpeed: 5
+    rangeLevel: 0
+    baseRange: 10
   gameSave_BackUp:
     isNew: 0
     playerName: You
@@ -39437,6 +39442,11 @@ MonoBehaviour:
     weaponMaterials: 
     weaponCustomModes: 
     weaponCustomColors: []
+    shieldCount: 0
+    speedLevel: 0
+    baseSpeed: 5
+    rangeLevel: 0
+    baseRange: 5
 --- !u!4 &1588864729
 Transform:
   m_ObjectHideFlags: 0

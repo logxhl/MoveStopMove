@@ -69,6 +69,18 @@ public class GameSave {
     public List<bool> weaponCustomModes = new List<bool>(); // Danh sách chế độ custom
     public List<string> weaponCustomColors = new List<string>(); // Danh sách màu custom
 
+    // Thêm vào class GameSave
+    [Header("------------Shield System------------")]
+    public int shieldCount = 0;                     // Số lượng shield hiện có
+                                                    // Thêm vào class GameSave
+    [Header("------------Speed System------------")]
+    public int speedLevel = 0;                      // Level speed đã mua
+    public float baseSpeed = 5f;                    // Speed cơ bản
+                                                    // Thêm vào class GameSave
+    [Header("------------Range System------------")]
+    public int rangeLevel = 0;                      // Level range đã mua
+    public float baseRange = 5f;                    // Range cơ bản
+
     // ===== Constructor =====
     public GameSave() {
         // Legacy initialization
@@ -113,6 +125,12 @@ public class GameSave {
         isNoAds = false;
         sessionStart = 0;
         daysPlayed = 0;
+
+        shieldCount = 0;                               // Shield mặc định
+        speedLevel = 0;                                 // Speed level mặc định
+        baseSpeed = 5f;                                 // Base speed mặc định
+        rangeLevel = 0;                                 // Range level mặc định
+        baseRange = 5f;                                 // Base range mặc định
 
         // Booster mặc định = 1
         amountBoosterAddSlotTemp = amountBoosterEmptySlotTemp = amountBoosterHammerBreak = amountBoosterMagnet = 1;

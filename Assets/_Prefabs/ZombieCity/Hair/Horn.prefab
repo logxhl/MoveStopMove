@@ -60,6 +60,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -1504981713932161579, guid: 2ee369d216e98bf45893a44990eae264, type: 3}
+      propertyPath: m_Materials.Array.data[0]
+      value: 
+      objectReference: {fileID: 2100000, guid: a927a6f9940b265419c15dd63209ffcc, type: 2}
     - target: {fileID: -927199367670048503, guid: 2ee369d216e98bf45893a44990eae264, type: 3}
       propertyPath: m_Name
       value: Horn

@@ -55,11 +55,53 @@ public class PlayerSceneZombie : MonoBehaviour {
 
     #region Unity Lifecycle
     // Khởi tạo player
+    // ============ THÊM VÀO PLAYERSCENEZOMBIE ============
+
     public void Init() {
         rigid = GetComponent<Rigidbody>();
+
         // Set tên player từ DataManager
         if (textNamePlayer != null && DataManager.Ins != null && DataManager.Ins.isLoaded) {
             textNamePlayer.text = DataManager.Ins.GetPlayerName();
+        }
+
+        // Load shield data từ DataManager
+        InitializeShieldFromSave();
+
+        // Load speed data từ DataManager
+        InitializeSpeedFromSave();
+
+        // Load range data từ DataManager - THÊM MỚI
+        InitializeRangeFromSave();
+    }
+    // 2. THÊM METHOD MỚI - Load range từ DataManager
+    public void InitializeRangeFromSave() {
+        if (DataManager.Ins != null && DataManager.Ins.isLoaded) {
+            float savedRange = DataManager.Ins.GetCurrentRange() - 3;
+            weaponAttack.SetAttackRadius(savedRange);
+
+            // Cập nhật circle around player
+            CircleAroundPlayer circle = GetComponentInChildren<CircleAroundPlayer>();
+            if (circle != null) {
+                circle.radius = savedRange + 3;
+                circle.DrawCircle();
+            }
+
+            Debug.Log($"Initialized range from save: {savedRange}");
+        }
+    }
+    public void InitializeSpeedFromSave() {
+        if (DataManager.Ins != null && DataManager.Ins.isLoaded) {
+            moveSpeed = DataManager.Ins.GetCurrentSpeed();
+            Debug.Log($"Initialized speed from save: {moveSpeed}");
+        }
+    }
+
+    // 2. THÊM METHOD MỚI - Load shield từ DataManager
+    public void InitializeShieldFromSave() {
+        if (DataManager.Ins != null && DataManager.Ins.isLoaded) {
+            shieldCount = DataManager.Ins.GetShieldCount();
+            Debug.Log($"Initialized shield count from save: {shieldCount}");
         }
     }
 
@@ -158,7 +200,16 @@ public class PlayerSceneZombie : MonoBehaviour {
     // Dùng shield
     public void UseShield() {
         if (CanUseShield()) {
-            StartCoroutine(ActivateShield());
+            // Sử dụng DataManager để trừ shield - THAY ĐỔI
+            if (DataManager.Ins != null && DataManager.Ins.UseShield()) {
+                shieldCount = DataManager.Ins.GetShieldCount(); // Sync local count
+                StartCoroutine(ActivateShield());
+            }
+        }
+    }
+    public void SyncShieldWithDataManager() {
+        if (DataManager.Ins != null && DataManager.Ins.isLoaded) {
+            DataManager.Ins.SetShieldCount(shieldCount);
         }
     }
 
@@ -190,9 +241,14 @@ public class PlayerSceneZombie : MonoBehaviour {
         Debug.Log("Shield deactivated!");
     }
 
-    // Thêm số lượng shield
     public void AddShield(int amount) {
         shieldCount += amount;
+
+        // Sync với DataManager - THÊM MỚI
+        if (DataManager.Ins != null) {
+            DataManager.Ins.SetShieldCount(shieldCount);
+        }
+
         Debug.Log("Shield added! Total shields: " + shieldCount);
     }
 
@@ -272,22 +328,67 @@ public class PlayerSceneZombie : MonoBehaviour {
     }
 
     // Tăng tốc độ theo %
+    // 3. CẬP NHẬT METHOD INCREASESPEED (Thay thế method hiện tại)
     public void IncreaseSpeed(float percent) {
-        moveSpeed += moveSpeed * percent;
+        // Không tính toán trực tiếp nữa, lấy từ DataManager
+        if (DataManager.Ins != null) {
+            moveSpeed = DataManager.Ins.GetCurrentSpeed();
+        }
+        else {
+            // Fallback nếu DataManager chưa sẵn sàng
+            moveSpeed += moveSpeed * percent;
+        }
+    }
+    // 4. THÊM METHOD MỚI - Set speed trực tiếp từ DataManager
+    public void SetSpeedFromDataManager() {
+        if (DataManager.Ins != null && DataManager.Ins.isLoaded) {
+            moveSpeed = DataManager.Ins.GetCurrentSpeed();
+            Debug.Log($"Speed set from DataManager: {moveSpeed}");
+        }
     }
 
-    // Tăng range attack theo %
-    public void IncreaseRange(float percent) {
-        float currentRange = weaponAttack.GetAttackRadius();
-        currentRange += currentRange * percent;
-        weaponAttack.SetAttackRadius(currentRange);
-
-        CircleAroundPlayer circle = GetComponentInChildren<CircleAroundPlayer>();
-        if (circle != null) {
-            circle.radius += circle.radius * percent;
-            circle.DrawCircle();
+    // 5. THÊM METHOD MỚI - Sync speed với DataManager
+    public void SyncSpeedWithDataManager() {
+        if (DataManager.Ins != null && DataManager.Ins.isLoaded) {
+            // Lưu base speed hiện tại
+            DataManager.Ins.SetBaseSpeed(moveSpeed);
         }
-        CameraFollow.instance.ShiftUp(3f);
+    }
+
+    // Thay thế method IncreaseRange() trong PlayerSceneZombie
+
+    public void IncreaseRange(float percent) {
+        // KHÔNG tăng range level ở đây nữa, chỉ áp dụng range từ DataManager
+        if (DataManager.Ins != null && DataManager.Ins.isLoaded) {
+            // Lấy range hiện tại từ DataManager (đã được tăng ở RangeShopManager)
+            float newRange = DataManager.Ins.GetCurrentRange() - 3;
+            weaponAttack.SetAttackRadius(newRange);
+
+            CircleAroundPlayer circle = GetComponentInChildren<CircleAroundPlayer>();
+            if (circle != null) {
+                circle.SetRadius(newRange); // Dùng SetRadius thay vì trực tiếp gán
+            }
+
+            // Tăng camera lên
+            if (CameraFollow.instance != null) {
+                CameraFollow.instance.ShiftUp(3f);
+            }
+        }
+        else {
+            // Fallback nếu DataManager chưa sẵn sàng (giữ logic cũ)
+            float currentRange = weaponAttack.GetAttackRadius();
+            currentRange += currentRange * percent;
+            weaponAttack.SetAttackRadius(currentRange);
+
+            CircleAroundPlayer circle = GetComponentInChildren<CircleAroundPlayer>();
+            if (circle != null) {
+                circle.SetRadius(currentRange);
+            }
+
+            if (CameraFollow.instance != null) {
+                CameraFollow.instance.ShiftUp(3f);
+            }
+        }
     }
 
     // Lấy skill đang hoạt động

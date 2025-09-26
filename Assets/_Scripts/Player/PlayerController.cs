@@ -216,7 +216,7 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
 
     #region Scaling Effects
 
-    // Tăng kích thước player và hiệu ứng particle sau mỗi 3 coin
+    // Tăng kích thước player và hiệu ứng particle sau mỗi 5 coin
     public void UpScale() {
         if (countUpCoin % 5 == 0 && countUpCoin != 0) {
             particleUpScale.gameObject.SetActive(true);
@@ -260,7 +260,8 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
         Collider[] hitColliders = Physics.OverlapSphere(transform.position, checkRadius, checkLayer);
 
         foreach (Collider col in hitColliders) {
-            if (col.CompareTag("Obstacle")) {
+            // Nếu collider thuộc layer checkLayer thì đổi material thành trong suốt
+            if (((1 << col.gameObject.layer) & checkLayer.value) != 0) {
                 Renderer rend = col.GetComponent<Renderer>();
                 if (rend != null) {
                     if (!originalMats.ContainsKey(col.gameObject)) {

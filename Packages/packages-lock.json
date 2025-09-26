@@ -187,26 +187,11 @@
       "hash": "38fecf55e4fd94ccfe58a92ed8ad1a529ba1694e"
     },
     "com.google.external-dependency-manager": {
-      "version": "file:../Assets/FireBase/com.google.external-dependency-manager-1.2.183.tgz",
-      "depth": 0,
-      "source": "local-tarball",
-      "dependencies": {}
-    },
-    "com.google.firebase.app": {
-      "version": "file:../Assets/FireBase/com.google.firebase.app-12.5.0.tgz",
-      "depth": 0,
-      "source": "local-tarball",
-      "dependencies": {
-        "com.google.external-dependency-manager": "1.2.183"
-      }
-    },
-    "com.google.firebase.remote-config": {
-      "version": "file:../Assets/FireBase/com.google.firebase.remote-config-12.5.0.tgz",
-      "depth": 0,
-      "source": "local-tarball",
-      "dependencies": {
-        "com.google.firebase.app": "12.5.0"
-      }
+      "version": "1.2.182",
+      "depth": 1,
+      "source": "registry",
+      "dependencies": {},
+      "url": "https://package.openupm.com"
     },
     "com.unity.ai.navigation": {
       "version": "1.1.7",

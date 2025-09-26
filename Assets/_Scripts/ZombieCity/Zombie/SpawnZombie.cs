@@ -248,7 +248,7 @@ public class SpawnZombie : MonoBehaviour {
     // Cập nhật UI hiển thị số enemy còn sống    
     private void UpDateAliveUI() {
         if (aliveCountText != null) {
-            aliveCountText.text = $"Alive: {GetRemainingCount()}";
+            aliveCountText.text = $"{GetRemainingCount()}";
         }
     }
 

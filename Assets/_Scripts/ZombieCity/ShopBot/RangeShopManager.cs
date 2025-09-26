@@ -51,6 +51,7 @@ public class RangeShopManager : MonoBehaviour {
             if (CameraFollow.instance != null) {
                 CameraFollow.instance.ShiftUp(3f);
             }
+            ControllerSceneZombie.instance.UpdateCoinTextFromDataManager();
 
             Debug.Log($"Range upgraded to level {rangeLevel}");
         }

@@ -26,6 +26,7 @@ public class ShieldShopManager : MonoBehaviour {
             if (player != null) {
                 player.shieldCount = DataManager.Ins.GetShieldCount();
             }
+            ControllerSceneZombie.instance.UpdateCoinTextFromDataManager();
 
             // Cập nhật UI nếu có UIManager
             UpdateUI();

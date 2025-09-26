@@ -31,6 +31,8 @@ public class ControllerSceneZombie : MonoBehaviour {
     public PlayerSceneZombie player;           // Player controller
     public SpawnZombie spawnZombie;            // Spawn zombie controller
 
+    public TextMeshProUGUI coinText;          // Text hiển thị coin
+
     private void Awake() {
         if (instance == null) {
             instance = this;
@@ -39,6 +41,7 @@ public class ControllerSceneZombie : MonoBehaviour {
     }
     void Start() {
         InitializeGame();
+        UpdateCoinTextFromDataManager();
     }
     private void InitializeGame() {
         if (AudioManager.Ins != null) {
@@ -53,6 +56,12 @@ public class ControllerSceneZombie : MonoBehaviour {
         }
         if (PanelCountDown.instance != null)
             PanelCountDown.instance.isCount = true;
+    }
+    // Cập nhật coinText từ DataManager
+    public void UpdateCoinTextFromDataManager() {
+        if (coinText != null && DataManager.Ins != null) {
+            coinText.text = DataManager.Ins.GetCoin().ToString();
+        }
     }
 
     void Update() {
@@ -121,6 +130,7 @@ public class ControllerSceneZombie : MonoBehaviour {
 
         // Handle any coin-related logic
         CheckCoinMilestones(newCoinAmount);
+        UpdateCoinTextFromDataManager();
     }
 
     // Kiểm tra các mốc coin quan trọng

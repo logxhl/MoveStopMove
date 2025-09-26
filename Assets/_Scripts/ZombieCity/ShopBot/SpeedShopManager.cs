@@ -44,6 +44,7 @@ public class SpeedShopManager : MonoBehaviour {
             UpdateSpeedText();
             UpdateButtonState();
             UpdateCoinUI();
+            ControllerSceneZombie.instance.UpdateCoinTextFromDataManager();
 
             Debug.Log($"Speed upgraded to level {speedLevel}");
         }

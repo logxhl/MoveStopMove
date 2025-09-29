@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "803220511333",
+    "project_id": "movestopmovegame-6a8b3",
+    "storage_bucket": "movestopmovegame-6a8b3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:803220511333:android:2263163c53ee335994c48c",
+        "android_client_info": {
+          "package_name": "com.pub.um.quick.game100.monsters"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAhovFjUdjT6Z7ahGhBOErDf6Ot9NVhM5g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -232,7 +232,7 @@ public class WeaponProjectile : MonoBehaviour {
 
     // FixedUpdate - di chuyển projectile    
     private void FixedUpdate() {
-        _rigidbody.velocity = direction * weaponData.speed;
+        _rigidbody.linearVelocity = direction * weaponData.speed;
     }
 
     // Bắn projectile với hướng, layer mục tiêu, dữ liệu vũ khí và owner

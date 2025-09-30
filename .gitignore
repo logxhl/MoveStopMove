@@ -73,9 +73,18 @@ crashlytics-build.properties
 /Assets/Script/.idea/
 /ProjectSettings/RiderScriptEditorPersistedState.asset
 
-# ===== Optional: Keep Firebase & EDM if needed =====
-!/Assets/Firebase/
-!/Assets/ExternalDependencyManager/
+# ===== 🚫 Ignore heavy plugin binaries (Firebase, SDK, etc.) =====
+# 👉 Bỏ qua thư mục Plugins để tránh push file > 100 MB
+/Assets/Firebase/
+/Assets/Plugins/
+/Assets/ExternalDependencyManager/
+
+# 👉 Ignore typical binary plugin formats
+*.bundle
+*.aar
+*.jar
+*.a
+*.so
 
 # ===== BattleCore & Models =====
 !/BattleCore/*

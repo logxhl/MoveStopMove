@@ -1,3 +1,5 @@
 # ninja log v5
-1	554	7808651047389102	FramePacing/CMakeFiles/swappywrapper.dir/UnitySwappyWrapper.cpp.o	4f16caea20a0d024
-555	679	7808651048643015	D:/HocUnityLearn/Create with Code/Clone/MoveToStop3/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/2fz5w3n3/obj/arm64-v8a/libswappywrapper.so	3984783bbbdfe06f
+15	512	7809258350411398	FramePacing/CMakeFiles/swappywrapper.dir/UnitySwappyWrapper.cpp.o	9a1b7be5073ebc2c
+512	690	7809258352186420	D:/HocUnityLearn/Create with Code/Clone/MoveToStop3/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/2fz5w3n3/obj/arm64-v8a/libswappywrapper.so	3b019b623f5d9ff8
+28	3162	7809282662654289	FramePacing/CMakeFiles/swappywrapper.dir/UnitySwappyWrapper.cpp.o	9a1b7be5073ebc2c
+3163	3837	7809282669270451	D:/HocUnityLearn/Create with Code/Clone/MoveToStop3/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/2fz5w3n3/obj/arm64-v8a/libswappywrapper.so	3b019b623f5d9ff8

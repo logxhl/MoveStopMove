@@ -2,68 +2,66 @@
 using UnityEngine;
 
 public class CameraFollow : MonoBehaviour {
-    public static CameraFollow instance;
+    public static CameraFollow instance; // Singleton instance để truy cập camera từ script khác
 
     // ============ FOLLOW SETTINGS ============
     [Header("------------Follow Settings------------")]
-    public Transform target;
-    public Vector3 offset = new Vector3(0, 10, -10);
-    private Vector3 targetOffset;
-    public float offsetSmoothSpeed = 5f;
+    public Transform target; // Transform của player để camera follow
+    public Vector3 offset = new Vector3(0, 10, -10); // Vị trí lệch mặc định của camera so với target
+    private Vector3 targetOffset; // Vị trí lệch mục tiêu để smooth khi chuyển offset
+    public float offsetSmoothSpeed = 5f; // Tốc độ chuyển đổi offset mượt mà
 
     // ============ OBSTACLE FADE SETTINGS ============
     [Header("------------Obstacle Fade Settings------------")]
-    public LayerMask obstacleMask;
-    public float sphereRadius = 0.3f;
-    public float checkInterval = 0.1f;
-    [Range(0f, 1f)] public float fadeAlpha = 0.3f;
-    public float fadeSpeed = 5f;
+    public LayerMask obstacleMask; // Layer chứa các vật cản cần làm mờ
+    public float sphereRadius = 3f; // Bán kính SphereCast để kiểm tra vật cản
+    public float checkInterval = 0.1f; // Thời gian giữa mỗi lần check vật cản
+    [Range(0f, 1f)] public float fadeAlpha = 0.3f; // Alpha khi làm mờ vật cản
+    public float fadeSpeed = 5f; // Tốc độ chuyển alpha khi làm mờ
 
     // ============ PRIVATE VARIABLES ============
-    private float _nextCheckTime;
-    private readonly Dictionary<Renderer, float> _currentAlpha = new();
-    private readonly Dictionary<Renderer, float> _targetAlpha = new();
-    private readonly List<Renderer> _hitsThisFrame = new();
+    private float _nextCheckTime; // Thời gian lần tiếp theo kiểm tra vật cản
+    private readonly Dictionary<Renderer, float> _currentAlpha = new(); // Alpha hiện tại của mỗi renderer
+    private readonly Dictionary<Renderer, float> _targetAlpha = new(); // Alpha mục tiêu cho mỗi renderer
+    private readonly List<Renderer> _hitsThisFrame = new(); // Danh sách renderer bị chắn trong frame hiện tại
 
-    private MaterialPropertyBlock _mpb;
-    private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+    private MaterialPropertyBlock _mpb; // MaterialPropertyBlock để thay đổi alpha mà không tạo instance mới
+    private static readonly int BaseColor = Shader.PropertyToID("_BaseColor"); // ID của thuộc tính màu trong shader
 
-    private Vector3 defaultOffset;
-    private float defaultScale = 1f;
+    private Vector3 defaultOffset; // Offset mặc định ban đầu
+    private float defaultScale = 1f; // Scale mặc định của target để tính offset động
 
-    // Thêm flag win
-    private bool isWin = false;
+    private bool isWin = false; // Cờ đánh dấu khi game đã win
 
     private void Awake() {
-        instance = this;
+        instance = this; // Gán singleton
         _mpb = new MaterialPropertyBlock();
 
         if (obstacleMask.value == 0)
-            obstacleMask = LayerMask.GetMask("Obstruction");
+            obstacleMask = LayerMask.GetMask("Obstruction"); // Gán layer mặc định nếu chưa có
     }
 
     private void Start() {
-        defaultOffset = offset;
-        targetOffset = offset;
+        defaultOffset = offset; // Lưu offset mặc định
+        targetOffset = offset; // Gán targetOffset ban đầu
         if (target != null)
-            defaultScale = target.localScale.x;
+            defaultScale = target.localScale.x; // Lưu scale mặc định của target
     }
-
     private void LateUpdate() {
         if (target == null) return;
 
-        // Smooth offset
+        // Smooth offset theo thời gian
         offset = Vector3.Lerp(offset, targetOffset, offsetSmoothSpeed * Time.deltaTime);
 
-        // Camera luôn giữ player ở giữa
+        // Cập nhật vị trí camera theo scale của target
         float scaleFactor = target.localScale.x / defaultScale;
         Vector3 dynamicOffset = offset * scaleFactor;
         transform.position = target.position + dynamicOffset;
 
-        // Rotation cố định
+        // Giữ góc nhìn cố định
         transform.rotation = Quaternion.Euler(45f, 0f, 0f);
 
-        // Obstacle fade
+        // Kiểm tra vật cản và làm mờ
         if (Time.time >= _nextCheckTime) {
             DoOcclusionCheck();
             _nextCheckTime = Time.time + checkInterval;
@@ -71,6 +69,8 @@ public class CameraFollow : MonoBehaviour {
         UpdateAlphas();
     }
 
+    // ======= DoOcclusionCheck =======
+    // Kiểm tra vật cản giữa camera và player và đánh dấu để làm mờ
     private void DoOcclusionCheck() {
         _hitsThisFrame.Clear();
 
@@ -96,6 +96,8 @@ public class CameraFollow : MonoBehaviour {
         }
     }
 
+    // ======= UpdateAlphas =======
+    // Cập nhật alpha của tất cả renderer để làm mờ hoặc phục hồi dần
     private void UpdateAlphas() {
         var keys = new List<Renderer>(_targetAlpha.Keys);
         foreach (var r in keys) {
@@ -111,6 +113,8 @@ public class CameraFollow : MonoBehaviour {
         }
     }
 
+    // ======= ApplyAlpha =======
+    // Áp dụng alpha mới cho renderer bằng MaterialPropertyBlock
     private void ApplyAlpha(Renderer r, float a) {
         if (r == null) return;
         r.GetPropertyBlock(_mpb);
@@ -124,19 +128,24 @@ public class CameraFollow : MonoBehaviour {
         r.SetPropertyBlock(_mpb);
     }
 
-    // ======= CAMERA OFFSET CONTROL =======
+    // ======= ShiftUp =======
+    // Tăng offset camera khi player to ra (nhảy cao, thay đổi trạng thái, v.v.)
     public void ShiftUp(float height) {
-        if (isWin) return; // Nếu win thì không shift nữa
+        if (isWin) return;
         targetOffset += new Vector3(0, height, -height);
     }
 
+    // ======= ResetOffset =======
+    // Đặt lại offset camera về mặc định
     public void ResetOffset() {
-        if (isWin) return; // Nếu win thì không reset
+        if (isWin) return;
         targetOffset = defaultOffset;
     }
 
+    // ======= WinCam =======
+    // Chuyển camera sang vị trí win (góc quay cinematic)
     public void WinCam() {
-        isWin = true; // đánh dấu đã win
+        isWin = true;
         targetOffset = new Vector3(0, 6, -5);
     }
 }

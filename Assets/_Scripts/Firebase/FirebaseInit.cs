@@ -3,20 +3,17 @@ using Firebase.Extensions;
 
 public class FirebaseInit : MonoBehaviour {
     public static Firebase.FirebaseApp app;
-    public void Init() {
+    public void Init(System.Action onFirebaseReady = null) {
         Firebase.FirebaseApp.CheckAndFixDependenciesAsync().ContinueWithOnMainThread(task => {
             var dependencyStatus = task.Result;
             if (dependencyStatus == Firebase.DependencyStatus.Available) {
-                // Create and hold a reference to your FirebaseApp,
-                // where app is a Firebase.FirebaseApp property of your application class.
                 app = Firebase.FirebaseApp.DefaultInstance;
+                Debug.LogWarning("[Firebase] Init thành công");
 
-                // Set a flag here to indicate whether Firebase is ready to use by your app.
+                onFirebaseReady?.Invoke();
             }
             else {
-                UnityEngine.Debug.LogError(System.String.Format(
-                  "Could not resolve all Firebase dependencies: {0}", dependencyStatus));
-                // Firebase Unity SDK is not safe to use here.
+                Debug.LogError($"Could not resolve Firebase dependencies: {dependencyStatus}");
             }
         });
     }

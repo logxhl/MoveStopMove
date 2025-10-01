@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using Firebase.Analytics;
-// using AppsFlyerSDK;
+using AppsFlyerSDK;
 
 public static class AnalyticsEventManager {
     public static void LogStartGame(int level) {
@@ -22,7 +22,7 @@ public static class AnalyticsEventManager {
         {
             { "level", level.ToString() }
         };
-        // AppsFlyer.sendEvent("start_game", eventValues);
+        AppsFlyer.sendEvent("start_game", eventValues);
         Debug.Log($"[AppsFlyer] Sent event: start_game, level={level}");
     }
 }

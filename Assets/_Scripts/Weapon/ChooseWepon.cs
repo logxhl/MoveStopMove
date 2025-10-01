@@ -749,10 +749,24 @@ public class ChooseWepon : MonoBehaviour {
             DataManager.Ins.SetWeaponCustomMode(count, false);
         }
 
-        var txt = btnBuyCoin.GetComponentInChildren<TextMeshProUGUI>();
-        if (txt != null)
-            txt.text = "    SELECT";
+        // ✅ FIX: Kiểm tra xem skin này có đang được trang bị không
+        if (DataManager.Ins.GetEquippedWeapon() == count &&
+            DataManager.Ins.GetWeaponMaterial(count) == spriteIndex &&
+            !isCustomMode) {
+            btnBuyCoinImg.color = equipColor;
+            textBuyCoin.text = "    EQUIPPED";
+            if (imgCoin != null) imgCoin.gameObject.SetActive(false);
+            isBought = true;
+        }
+        else {
+            // Không phải skin đang trang bị
+            btnBuyCoinImg.color = ownedColor;
+            textBuyCoin.text = "    SELECT";
+            if (imgCoin != null) imgCoin.gameObject.SetActive(false);
+            isBought = true;
+        }
     }
+
 
     // Áp dụng skin cho weapon
     private void ApplySkinToWeapon(GameObject weaponObj, int skinIndex) {
@@ -877,15 +891,13 @@ public class ChooseWepon : MonoBehaviour {
         int price = weaponData.GetWeapon(count).coin;
         if (DataManager.Ins.SpendCoin(price)) {
             DataManager.Ins.AddOwnedWeapon(count);
-            DataManager.Ins.SetEquippedWeapon(count);
 
-            if (isCustomMode) {
-                DataManager.Ins.SetWeaponCustomMode(count, true);
-            }
-            else {
-                DataManager.Ins.SetWeaponMaterial(count, tempSelectedSkin);
-                DataManager.Ins.SetWeaponCustomMode(count, false);
-            }
+            tempSelectedSkin = 0;
+            isCustomMode = false;
+
+            DataManager.Ins.SetWeaponMaterial(count, 0); // Mặc định skin đầu tiên
+            DataManager.Ins.SetEquippedWeapon(count);
+            DataManager.Ins.SetWeaponCustomMode(count, false);
 
             EquipWeapon(count);
             SetMaterial();
@@ -896,18 +908,11 @@ public class ChooseWepon : MonoBehaviour {
             SetupSkinButtons(currentWp);
             SetupCustomColorSystem(currentWp);
 
-            if (isCustomMode) {
-                customColorPanel.SetActive(true);
-                btnSelectCustom.gameObject.SetActive(true);
-                btnBuyCoin.gameObject.SetActive(false);
-            }
-            else {
-                customColorPanel.SetActive(false);
-                btnSelectCustom.gameObject.SetActive(false);
-                btnBuyCoin.gameObject.SetActive(true);
-            }
+            customColorPanel.SetActive(false);
+            btnSelectCustom.gameObject.SetActive(false);
+            btnBuyCoin.gameObject.SetActive(true);
 
-            UpdateBuyBtnUI();
+            OnSelectSkin(0, currentWp);
         }
     }
 

@@ -21,7 +21,7 @@ public class AdsController : MonoBehaviour {
     private void Awake() {
         if (Instance == null) {
             Instance = this;
-            DontDestroyOnLoad(gameObject);
+            // DontDestroyOnLoad(gameObject);
         }
         else {
             Destroy(gameObject);

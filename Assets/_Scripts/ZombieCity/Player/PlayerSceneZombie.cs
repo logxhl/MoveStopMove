@@ -165,6 +165,12 @@ public class PlayerSceneZombie : MonoBehaviour {
 
         isDeadPlayer = true;
         playerState = PlayerState.Die;
+
+        // TẮT HẾT COMBAT TRƯỚC KHI CHẾT
+        weaponAttack.SetDead(true);           // Tắt attack
+        weaponAttack.SetCanAttack(false);     // Tắt canAttack
+        weaponAttack.SetCanHighlight(false);  // Tắt highlight
+
         animationController.SetDeadAnimation();
 
         Invoke(nameof(SetDeactiveGameObj), 2);

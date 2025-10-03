@@ -46,12 +46,12 @@ public class ChooseWepon : MonoBehaviour {
     public GameObject colorButtonPrefab; // Prefab button màu
     public Button btnSelectCustom;       // Button xác nhận custom
     public Color[] availableColors = new Color[] {
-        Color.red * 0.7f, Color.green, Color.blue, Color.yellow * 0.8f, Color.cyan,
-        Color.magenta, new Color(0.5f, 0f, 1f), new Color(0.5f, 0.5f, 0f), Color.black,
-        Color.red, Color.green * 1.2f, new Color(0.3f, 0.3f, 1f), Color.yellow,
-        new Color(0f, 1f, 1f), new Color(1f, 0.7f, 0.8f), new Color(0.7f, 0f, 1f),
-        new Color(0.7f, 1f, 0.3f), Color.white
-    };
+            Color.red * 0.7f, Color.green, Color.blue, Color.yellow * 0.8f, Color.cyan,
+            Color.magenta, new Color(0.5f, 0f, 1f), new Color(0.5f, 0.5f, 0f), Color.black,
+            Color.red, Color.green * 1.2f, new Color(0.3f, 0.3f, 1f), Color.yellow,
+            new Color(0f, 1f, 1f), new Color(1f, 0.7f, 0.8f), new Color(0.7f, 0f, 1f),
+            new Color(0.7f, 1f, 0.3f), Color.white
+        };
 
     [Header("------------Material Selection------------")]
     public Transform materialSelectionContainer;     // Container button material
@@ -333,10 +333,17 @@ public class ChooseWepon : MonoBehaviour {
         }
         wps[count].SetActive(true);
 
-        // Nếu weapon KHÔNG phải là weapon đang equipped thì set material về mặc định
-        if (DataManager.Ins.GetEquippedWeapon() != count) {
+        // Kiểm tra nếu weapon này là weapon đang equipped
+        if (DataManager.Ins.GetEquippedWeapon() == count) {
+            // Weapon đang equipped - giữ nguyên material và hiện outline
+            UpdateWeapon(count);
+            SpawnEquippedSkinOutline();
+        }
+        else {
+            // Weapon KHÔNG phải đang equipped - reset về material mặc định và xóa outline
             MeshRenderer meshRenderer = wps[count].GetComponent<MeshRenderer>();
-            if (meshRenderer != null && weaponData.listMaterials.Length > count && weaponData.listMaterials[count].materialOfHammer.Length > 0) {
+            if (meshRenderer != null && weaponData.listMaterials.Length > count &&
+                weaponData.listMaterials[count].materialOfHammer.Length > 0) {
                 Material[] defaultMats = weaponData.listMaterials[count].materialOfHammer[0].materials;
                 Material[] currentMats = meshRenderer.materials;
                 int max = Mathf.Min(currentMats.Length, defaultMats.Length);
@@ -345,9 +352,17 @@ public class ChooseWepon : MonoBehaviour {
                 }
                 meshRenderer.materials = currentMats;
             }
+
+            // Xóa hết outline
+            foreach (var btn in btnSelect) {
+                Transform oldOutline = btn.transform.Find("OutlineSelectSkin(Clone)");
+                if (oldOutline != null) Destroy(oldOutline.gameObject);
+            }
+
+            UpdateWeapon(count);
         }
-        UpdateWeapon(count);
     }
+
     // Nút back weapon
     public void BackButton() {
         wps[count].SetActive(false);
@@ -357,10 +372,17 @@ public class ChooseWepon : MonoBehaviour {
         }
         wps[count].SetActive(true);
 
-        // Nếu weapon KHÔNG phải là weapon đang equipped thì set material về mặc định
-        if (DataManager.Ins.GetEquippedWeapon() != count) {
+        // Kiểm tra nếu weapon này là weapon đang equipped
+        if (DataManager.Ins.GetEquippedWeapon() == count) {
+            // Weapon đang equipped - giữ nguyên material và hiện outline
+            UpdateWeapon(count);
+            SpawnEquippedSkinOutline();
+        }
+        else {
+            // Weapon KHÔNG phải đang equipped - reset về material mặc định và xóa outline
             MeshRenderer meshRenderer = wps[count].GetComponent<MeshRenderer>();
-            if (meshRenderer != null && weaponData.listMaterials.Length > count && weaponData.listMaterials[count].materialOfHammer.Length > 0) {
+            if (meshRenderer != null && weaponData.listMaterials.Length > count &&
+                weaponData.listMaterials[count].materialOfHammer.Length > 0) {
                 Material[] defaultMats = weaponData.listMaterials[count].materialOfHammer[0].materials;
                 Material[] currentMats = meshRenderer.materials;
                 int max = Mathf.Min(currentMats.Length, defaultMats.Length);
@@ -369,8 +391,15 @@ public class ChooseWepon : MonoBehaviour {
                 }
                 meshRenderer.materials = currentMats;
             }
+
+            // Xóa hết outline
+            foreach (var btn in btnSelect) {
+                Transform oldOutline = btn.transform.Find("OutlineSelectSkin(Clone)");
+                if (oldOutline != null) Destroy(oldOutline.gameObject);
+            }
+
+            UpdateWeapon(count);
         }
-        UpdateWeapon(count);
     }
 
     // Cập nhật thông tin weapon UI
@@ -1014,6 +1043,30 @@ public class ChooseWepon : MonoBehaviour {
             GameObject outline = Instantiate(outlinePrefabMaterial, clickedBtn.transform);
             outline.name = "OutlineSelectMaterial";
             outline.transform.SetAsLastSibling();
+        }
+    }
+
+    // Spawn outline cho skin đang được trang bị khi mở shop
+    public void SpawnEquippedSkinOutline() {
+        int equippedWeapon = DataManager.Ins.GetEquippedWeapon();
+        int equippedMaterial = DataManager.Ins.GetWeaponMaterial(equippedWeapon);
+        // Nếu đang ở custom mode thì không spawn outline cho skin thường
+        if (DataManager.Ins.GetWeaponCustomMode(equippedWeapon)) return;
+
+        // Tìm đúng button skin đang được trang bị
+        int btnIndex = equippedMaterial + 1; // btnSelect[0] là custom, các skin thường bắt đầu từ index 1
+        if (btnIndex >= 0 && btnIndex < btnSelect.Length) {
+            // Xóa outline cũ
+            foreach (var tmp in btnSelect) {
+                Transform oldOutline = tmp.transform.Find("OutlineSelectSkin(Clone)");
+                if (oldOutline != null) Destroy(oldOutline.gameObject);
+            }
+            // Spawn outline mới
+            Button btn = btnSelect[btnIndex].GetComponent<Button>();
+            if (btn != null && outlinePrefabSkin != null) {
+                GameObject outline = Instantiate(outlinePrefabSkin, btn.transform);
+                outline.transform.SetAsLastSibling();
+            }
         }
     }
 }

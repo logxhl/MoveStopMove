@@ -188,7 +188,7 @@ public class AIOfZombie : MonoBehaviour {
         ControllerSceneZombie.instance.spawnZombie?.NotifyCharacterDied(false);
 
         // Thưởng coin cho player
-        ControllerSceneZombie.instance.player.AddCoin(5);
+        ControllerSceneZombie.instance.player.AddCoin(1);
 
         // Kiểm tra level up
         int coin = ControllerSceneZombie.instance.player.GetCoin();

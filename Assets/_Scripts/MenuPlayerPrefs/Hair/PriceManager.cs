@@ -49,8 +49,6 @@ public class PriceManager : MonoBehaviour {
         int_layerBtn = index;
         SetDefaultBtn(int_layerBtn);
     }
-
-    // ==================== NÚT MUA ITEM ====================
     public void OnBuyBtnClick() {
         if (currentPrice <= 0) {
             Debug.Log("Chưa chọn item nào");
@@ -61,23 +59,44 @@ public class PriceManager : MonoBehaviour {
             DataManager.Ins.SetPurchased("hair", int_layerBtn);
             Debug.Log("Mua thành công! Xu còn lại: " + DataManager.Ins.GetCoin());
 
-            // Cập nhật trạng thái sau khi mua
+            // TRANG BỊ LUÔN SAU KHI MUA
+            DataManager.Ins.SetEquippedSetFull(-1);   // Clear set full nếu có
+            DataManager.Ins.SetEquippedPant(-1);
+            DataManager.Ins.SetEquippedShield(-1);
+            DataManager.Ins.SetEquippedHair(int_layerBtn);       // Trang bị hair
+            DataManager.Ins.SetSelectedHairBtn(int_layerBtn);    // Lưu nút đang chọn
+
+            // Cập nhật UI
             btnBuy.SetActive(false);
             btnAds.SetActive(false);
             btnSelect.SetActive(true);
 
-            // Cập nhật icon khóa sau khi mua
-            UpdateLockIcons();
+            txtSelect.text = "Equipped"; // đổi trạng thái sang Equipped luôn
+            btnSelect.GetComponent<Image>().color = Color.white;
+            btnSelect.GetComponent<Button>().interactable = false;
 
-            // Chuyển luôn sang trạng thái SELECT
-            txtSelect.text = "SELECT";
-            btnSelect.GetComponent<Image>().color = new Color(1f, 221f / 255f, 0f);
-            btnSelect.GetComponent<Button>().interactable = true;
+            // Cập nhật icon khóa
+            UpdateLockIcons();
         }
         else {
             Debug.Log("Không đủ tiền mua");
         }
+        UpdateEquippedUI();
     }
+
+    // Cập nhật hiển thị UI Equipped
+    private void UpdateEquippedUI() {
+        int equippedHair = DataManager.Ins.GetEquippedHair();
+        for (int i = 0; i < list_shopButtons.Count; i++) {
+            GameObject equippedObj = list_shopButtons[i].transform.Find("Equipped")?.gameObject;
+            if (equippedObj != null) {
+                // Chỉ hiện equipped khi hair được trang bị và không có setfull nào được trang bị
+                bool isEquipped = (i == equippedHair && DataManager.Ins.GetEquippedSetFull() < 0);
+                equippedObj.SetActive(isEquipped);
+            }
+        }
+    }
+
 
     // ==================== CẬP NHẬT TRẠNG THÁI NÚT ====================
     public void SetDefaultBtn(int ind) {

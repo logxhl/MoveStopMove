@@ -61,23 +61,48 @@ public class PriceSetFull : MonoBehaviour {
             DataManager.Ins.SetPurchased("setfull", int_layerBtn);
             Debug.Log("Mua thành công! Coin còn lại: " + DataManager.Ins.GetCoin());
 
-            // Cập nhật UI sau khi mua
+            // ✅ TRANG BỊ LUÔN SAU KHI MUA
+            DataManager.Ins.SetEquippedSetFull(int_layerBtn);
+            DataManager.Ins.SetSelectedSetFullBtn(int_layerBtn);
+
+            // ✅ Clear các trang bị đơn lẻ nếu có
+            DataManager.Ins.SetEquippedHair(-1);
+            DataManager.Ins.SetEquippedPant(-1);
+            DataManager.Ins.SetEquippedShield(-1);
+
+            // ✅ Cập nhật UI nút sau khi mua
             btnBuy.SetActive(false);
             btnAds.SetActive(false);
             btnSelect.SetActive(true);
 
-            // Cập nhật icon khóa
-            UpdateLockIcons();
+            txtSelect.text = "Equipped";
+            btnSelect.GetComponent<Image>().color = Color.white;
+            btnSelect.GetComponent<Button>().interactable = false;
 
-            // Hiển thị SELECT ngay sau khi mua
-            txtSelect.text = "SELECT";
-            btnSelect.GetComponent<Image>().color = new Color(1f, 221f / 255f, 0f);
-            btnSelect.GetComponent<Button>().interactable = true;
+            // ✅ Cập nhật icon khóa và UI Equipped
+            UpdateLockIcons();
+            UpdateEquippedUI();
+
+            // ✅ Báo cho ShopSetFullManager biết để đồng bộ UI
+            shopManager?.OnItemEquippedFromPriceManager(int_layerBtn);
         }
         else {
             Debug.Log("Không đủ tiền để mua SetFull");
         }
     }
+    // ==================== Cập nhật hiển thị UI Equipped ====================
+    private void UpdateEquippedUI() {
+        int equippedSetFull = DataManager.Ins.GetEquippedSetFull();
+        for (int i = 0; i < list_shopButtons.Count; i++) {
+            GameObject equippedObj = list_shopButtons[i].transform.Find("Equipped")?.gameObject;
+            if (equippedObj != null) {
+                // ✅ Chỉ hiện Equipped khi SetFull đang được trang bị
+                bool isEquipped = (i == equippedSetFull && equippedSetFull >= 0);
+                equippedObj.SetActive(isEquipped);
+            }
+        }
+    }
+
 
     // ==================== Cập nhật trạng thái nút ====================
     private void SetDefaultBtn(int ind) {
@@ -96,7 +121,7 @@ public class PriceSetFull : MonoBehaviour {
             DataManager.Ins.SetEquippedSetFull(int_layerBtn);
             DataManager.Ins.SetSelectedSetFullBtn(int_layerBtn);
 
-            txtSelect.text = "EQUIPPED";
+            txtSelect.text = "Equipped";
             btnSelect.GetComponent<Image>().color = Color.white;
             btnSelect.GetComponent<Button>().interactable = false;
 
@@ -107,10 +132,10 @@ public class PriceSetFull : MonoBehaviour {
     // ==================== Gọi từ ShopSetFullManager để đồng bộ UI ====================
     public void UpdateButtonState(int index) {
         int_layerBtn = index;
-        int equipped = DataManager.Ins.GetEquippedSetFull();
+        int Equipped = DataManager.Ins.GetEquippedSetFull();
 
-        if (index == equipped && equipped >= 0) {
-            txtSelect.text = "EQUIPPED";
+        if (index == Equipped && Equipped >= 0) {
+            txtSelect.text = "Equipped";
             btnSelect.GetComponent<Image>().color = Color.white;
             btnSelect.GetComponent<Button>().interactable = false;
         }

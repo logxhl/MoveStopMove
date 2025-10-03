@@ -15,7 +15,7 @@ public class PriceShield : MonoBehaviour {
     public TextMeshProUGUI textBuy;           // Text hiển thị giá mua
 
     [Header("------------Button References------------")]
-    public GameObject btnSelect;              // Nút SELECT / EQUIPPED
+    public GameObject btnSelect;              // Nút SELECT / Equipped
     public GameObject btnBuy;                 // Nút BUY
     public GameObject btnAds;                 // Nút ADS
 
@@ -49,7 +49,7 @@ public class PriceShield : MonoBehaviour {
 
         int equippedShield = DataManager.Ins.GetEquippedShield();
         if (int_layerBtn == equippedShield && equippedShield >= 0) {
-            txtSelect.text = "EQUIPPED";
+            txtSelect.text = "Equipped";
             btnSelect.GetComponent<Image>().color = Color.white;
         }
         else if (DataManager.Ins.IsPurchased("shield", int_layerBtn)) {
@@ -79,22 +79,32 @@ public class PriceShield : MonoBehaviour {
             DataManager.Ins.SetPurchased("shield", int_layerBtn);
             Debug.Log("Mua thành công! Coin còn: " + DataManager.Ins.GetCoin());
 
-            // Cập nhật UI ngay sau khi mua
+            // 👉 TRANG BỊ NGAY SAU KHI MUA
+            DataManager.Ins.SetEquippedSetFull(-1);
+            DataManager.Ins.SetEquippedHair(-1);
+            DataManager.Ins.SetEquippedPant(-1);
+
+            DataManager.Ins.SetEquippedShield(int_layerBtn);
+            DataManager.Ins.SetSelectedShieldBtn(int_layerBtn);
+
+            // 👉 Cập nhật UI
             btnBuy.SetActive(false);
             btnAds.SetActive(false);
             btnSelect.SetActive(true);
 
-            // Cập nhật icon khóa
-            UpdateLockIcons();
+            txtSelect.text = "Equipped";
+            btnSelect.GetComponent<Image>().color = Color.white;
+            btnSelect.GetComponent<Button>().interactable = false;
 
-            // Chuyển nút sang trạng thái SELECT
-            txtSelect.text = "SELECT";
-            btnSelect.GetComponent<Image>().color = new Color(1f, 221f / 255f, 0f);
-            btnSelect.GetComponent<Button>().interactable = true;
+            // 👉 Cập nhật icon khóa
+            UpdateLockIcons();
         }
         else {
             Debug.Log("Không đủ tiền mua shield");
         }
+
+        // 👉 Cập nhật trạng thái Equipped trên UI
+        UpdateEquippedUI();
     }
 
     // ==================== CẬP NHẬT NÚT BUY / SELECT ====================
@@ -119,10 +129,12 @@ public class PriceShield : MonoBehaviour {
             DataManager.Ins.SetEquippedShield(int_layerBtn);
             DataManager.Ins.SetSelectedShieldBtn(int_layerBtn);
 
-            txtSelect.text = "EQUIPPED";
+            txtSelect.text = "Equipped";
             btnSelect.GetComponent<Image>().color = Color.white;
             btnSelect.GetComponent<Button>().interactable = false;
         }
+
+        UpdateEquippedUI();
     }
 
     // ==================== CẬP NHẬT TRẠNG THÁI NÚT ====================
@@ -131,7 +143,7 @@ public class PriceShield : MonoBehaviour {
         int equippedShield = DataManager.Ins.GetEquippedShield();
 
         if (index == equippedShield && equippedShield >= 0) {
-            txtSelect.text = "EQUIPPED";
+            txtSelect.text = "Equipped";
             btnSelect.GetComponent<Image>().color = Color.white;
             btnSelect.GetComponent<Button>().interactable = false;
         }
@@ -150,6 +162,19 @@ public class PriceShield : MonoBehaviour {
         for (int i = 0; i < lockIcons.Count; i++) {
             bool isPurchased = DataManager.Ins.IsPurchased("shield", i);
             lockIcons[i].gameObject.SetActive(!isPurchased); // hiện nếu chưa mua, ẩn nếu đã mua
+        }
+    }
+
+    // ==================== CẬP NHẬT UI Equipped ====================
+    private void UpdateEquippedUI() {
+        int equippedShield = DataManager.Ins.GetEquippedShield();
+        for (int i = 0; i < list_shopButtons.Count; i++) {
+            GameObject equippedObj = list_shopButtons[i].transform.Find("Equipped")?.gameObject;
+            if (equippedObj != null) {
+                // Chỉ hiện Equipped nếu shield này đang được trang bị và không có setfull nào được trang bị
+                bool isEquipped = (i == equippedShield && DataManager.Ins.GetEquippedSetFull() < 0);
+                equippedObj.SetActive(isEquipped);
+            }
         }
     }
 }

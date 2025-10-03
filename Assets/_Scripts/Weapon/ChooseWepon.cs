@@ -35,7 +35,7 @@ public class ChooseWepon : MonoBehaviour {
 
     [Header("------------UI Item Select------------")]
     public GameObject panelItemSelect;   // Panel chọn skin
-    public GameObject[] btnSelect;       // Nút chọn skin
+    public Button[] btnSelect;       // Nút chọn skin
     private bool isBought = false;       // Đã mua weapon chưa
     public int indexWp;                  // Index weapon
     private int tempSelectedSkin = 0;    // Skin tạm thời chọn
@@ -69,6 +69,42 @@ public class ChooseWepon : MonoBehaviour {
     [Header("------------Exit Button------------")]
     public Button btnExit;
 
+    [Header("------------Outline Prefabs------------")]
+    public GameObject outlinePrefabSkin;
+    public GameObject outlinePrefabMaterial;
+
+    // Hàm spawn outline cho button group (Array)
+    private void SpawnOutlineForButton(Button clickedBtn, Button[] buttonGroup) {
+        // Xóa outline cũ của tất cả button trong nhóm
+        foreach (var btn in buttonGroup) {
+            Transform oldOutline = btn.transform.Find("OutlineSelectSkin(Clone)");
+            if (oldOutline != null) Destroy(oldOutline.gameObject);
+        }
+
+        // Spawn outline mới vào button vừa click
+        if (outlinePrefabSkin != null) {
+            GameObject outline = Instantiate(outlinePrefabSkin, clickedBtn.transform);
+            outline.transform.SetAsLastSibling();
+        }
+    }
+
+    // Hàm spawn outline cho danh sách button (List<Button>)
+    private void SpawnOutlineForButton(Button clickedBtn, List<Button> buttonGroup) {
+        foreach (var btn in buttonGroup) {
+            for (int i = btn.transform.childCount - 1; i >= 0; i--) {
+                Transform child = btn.transform.GetChild(i);
+                if (child.name.Contains("OutlineSelectMaterial")) {
+                    Destroy(child.gameObject);
+                }
+            }
+        }
+
+        if (outlinePrefabMaterial != null) {
+            GameObject outline = Instantiate(outlinePrefabMaterial, clickedBtn.transform);
+            outline.name = "OutlineSelectMaterial";
+            outline.transform.SetAsLastSibling();
+        }
+    }
 
     #region Unity Methods
     private void Awake() {
@@ -382,19 +418,21 @@ public class ChooseWepon : MonoBehaviour {
         UpdateBuyBtnUI();
         OnWeaponButtonClicked();
     }
-
-    // Thiết lập nút chọn skin
+    // Trang bị weapon vào tay phải
     private void SetupSkinButtons(Weapon currentWp) {
         for (int i = 0; i < btnSelect.Length; i++) {
+            int index = i;
+            btnSelect[i].gameObject.SetActive(true);
+
             if (i == 0) {
                 // Item đầu tiên là custom
                 btnSelect[i].gameObject.SetActive(true);
                 var childRawImg = btnSelect[i].transform.Find("RawImage").GetComponent<RawImage>();
                 childRawImg.texture = currentWp.renderTextures[4];
-
                 btnSelect[i].GetComponent<Button>().onClick.RemoveAllListeners();
                 btnSelect[i].GetComponent<Button>().onClick.AddListener(() => {
-                    OnSelectCustomMode(); // Mở chế độ CustomMode
+                    OnSelectCustomMode();
+                    SpawnOutlineForButton(btnSelect[index].GetComponent<Button>(), btnSelect); // ✅ Highlight
                 });
             }
             else if (i - 1 < currentWp.renderTextures.Length) {
@@ -402,19 +440,18 @@ public class ChooseWepon : MonoBehaviour {
                 btnSelect[i].gameObject.SetActive(true);
                 RawImage childRawImg = btnSelect[i].transform.Find("RawImage").GetComponent<RawImage>();
                 childRawImg.texture = currentWp.renderTextures[i - 1];
-
                 int skinIndex = i - 1;
                 btnSelect[i].GetComponent<Button>().onClick.RemoveAllListeners();
                 btnSelect[i].GetComponent<Button>().onClick.AddListener(() => {
                     OnSelectSkin(skinIndex, currentWp);
-                    isCustomMode = false;
-                    customColorPanel.SetActive(false);
+                    SpawnOutlineForButton(btnSelect[index].GetComponent<Button>(), btnSelect); // ✅ Highlight
                 });
             }
             else {
                 btnSelect[i].gameObject.SetActive(false);
             }
         }
+
     }
 
     // Thiết lập hệ thống custom màu
@@ -461,11 +498,19 @@ public class ChooseWepon : MonoBehaviour {
 
             int matIndex = i;
             // Khi click chỉ chọn index, chưa đổi màu
+            // btn.onClick.AddListener(() => {
+            //     selectedMaterialIndex = matIndex;
+            //     UpdateMaterialButtonSelection();
+            //     // Không đổi màu ở đây, chỉ xác nhận chọn material
+            // });
             btn.onClick.AddListener(() => {
                 selectedMaterialIndex = matIndex;
                 UpdateMaterialButtonSelection();
-                // Không đổi màu ở đây, chỉ xác nhận chọn material
+
+                // ✅ Gọi highlight
+                SpawnOutlineForButton(btn, materialButtons);
             });
+
             materialButtons.Add(btn);
         }
 

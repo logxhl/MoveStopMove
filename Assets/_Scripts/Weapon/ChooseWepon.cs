@@ -73,39 +73,6 @@ public class ChooseWepon : MonoBehaviour {
     public GameObject outlinePrefabSkin;
     public GameObject outlinePrefabMaterial;
 
-    // Hàm spawn outline cho button group (Array)
-    private void SpawnOutlineForButton(Button clickedBtn, Button[] buttonGroup) {
-        // Xóa outline cũ của tất cả button trong nhóm
-        foreach (var btn in buttonGroup) {
-            Transform oldOutline = btn.transform.Find("OutlineSelectSkin(Clone)");
-            if (oldOutline != null) Destroy(oldOutline.gameObject);
-        }
-
-        // Spawn outline mới vào button vừa click
-        if (outlinePrefabSkin != null) {
-            GameObject outline = Instantiate(outlinePrefabSkin, clickedBtn.transform);
-            outline.transform.SetAsLastSibling();
-        }
-    }
-
-    // Hàm spawn outline cho danh sách button (List<Button>)
-    private void SpawnOutlineForButton(Button clickedBtn, List<Button> buttonGroup) {
-        foreach (var btn in buttonGroup) {
-            for (int i = btn.transform.childCount - 1; i >= 0; i--) {
-                Transform child = btn.transform.GetChild(i);
-                if (child.name.Contains("OutlineSelectMaterial")) {
-                    Destroy(child.gameObject);
-                }
-            }
-        }
-
-        if (outlinePrefabMaterial != null) {
-            GameObject outline = Instantiate(outlinePrefabMaterial, clickedBtn.transform);
-            outline.name = "OutlineSelectMaterial";
-            outline.transform.SetAsLastSibling();
-        }
-    }
-
     #region Unity Methods
     private void Awake() {
         if (instance != null && instance != this) {
@@ -357,7 +324,7 @@ public class ChooseWepon : MonoBehaviour {
             wp.SetActive(active);
     }
 
-    // Chuyển đến weapon tiếp theo
+    // Nút next weapon
     public void NextButton() {
         wps[count].SetActive(false);
         count++;
@@ -365,10 +332,23 @@ public class ChooseWepon : MonoBehaviour {
             count = 0;
         }
         wps[count].SetActive(true);
+
+        // Nếu weapon KHÔNG phải là weapon đang equipped thì set material về mặc định
+        if (DataManager.Ins.GetEquippedWeapon() != count) {
+            MeshRenderer meshRenderer = wps[count].GetComponent<MeshRenderer>();
+            if (meshRenderer != null && weaponData.listMaterials.Length > count && weaponData.listMaterials[count].materialOfHammer.Length > 0) {
+                Material[] defaultMats = weaponData.listMaterials[count].materialOfHammer[0].materials;
+                Material[] currentMats = meshRenderer.materials;
+                int max = Mathf.Min(currentMats.Length, defaultMats.Length);
+                for (int i = 0; i < max; i++) {
+                    currentMats[i] = defaultMats[i];
+                }
+                meshRenderer.materials = currentMats;
+            }
+        }
         UpdateWeapon(count);
     }
-
-    // Quay lại weapon trước đó
+    // Nút back weapon
     public void BackButton() {
         wps[count].SetActive(false);
         count--;
@@ -376,6 +356,20 @@ public class ChooseWepon : MonoBehaviour {
             count = weaponData.GetCountWeapon() - 1;
         }
         wps[count].SetActive(true);
+
+        // Nếu weapon KHÔNG phải là weapon đang equipped thì set material về mặc định
+        if (DataManager.Ins.GetEquippedWeapon() != count) {
+            MeshRenderer meshRenderer = wps[count].GetComponent<MeshRenderer>();
+            if (meshRenderer != null && weaponData.listMaterials.Length > count && weaponData.listMaterials[count].materialOfHammer.Length > 0) {
+                Material[] defaultMats = weaponData.listMaterials[count].materialOfHammer[0].materials;
+                Material[] currentMats = meshRenderer.materials;
+                int max = Mathf.Min(currentMats.Length, defaultMats.Length);
+                for (int i = 0; i < max; i++) {
+                    currentMats[i] = defaultMats[i];
+                }
+                meshRenderer.materials = currentMats;
+            }
+        }
         UpdateWeapon(count);
     }
 
@@ -986,6 +980,40 @@ public class ChooseWepon : MonoBehaviour {
             textBuyCoin.text = weaponData.GetWeapon(count).coin.ToString();
             if (imgCoin != null) imgCoin.gameObject.SetActive(true);
             isBought = false;
+        }
+    }
+
+    //================= Outline ===================
+    // Hàm spawn outline cho button group (Array)
+    private void SpawnOutlineForButton(Button clickedBtn, Button[] buttonGroup) {
+        // Xóa outline cũ của tất cả button trong nhóm
+        foreach (var btn in buttonGroup) {
+            Transform oldOutline = btn.transform.Find("OutlineSelectSkin(Clone)");
+            if (oldOutline != null) Destroy(oldOutline.gameObject);
+        }
+
+        // Spawn outline mới vào button vừa click
+        if (outlinePrefabSkin != null) {
+            GameObject outline = Instantiate(outlinePrefabSkin, clickedBtn.transform);
+            outline.transform.SetAsLastSibling();
+        }
+    }
+
+    // Hàm spawn outline cho danh sách button (List<Button>)
+    private void SpawnOutlineForButton(Button clickedBtn, List<Button> buttonGroup) {
+        foreach (var btn in buttonGroup) {
+            for (int i = btn.transform.childCount - 1; i >= 0; i--) {
+                Transform child = btn.transform.GetChild(i);
+                if (child.name.Contains("OutlineSelectMaterial")) {
+                    Destroy(child.gameObject);
+                }
+            }
+        }
+
+        if (outlinePrefabMaterial != null) {
+            GameObject outline = Instantiate(outlinePrefabMaterial, clickedBtn.transform);
+            outline.name = "OutlineSelectMaterial";
+            outline.transform.SetAsLastSibling();
         }
     }
 }

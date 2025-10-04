@@ -3,20 +3,21 @@ using System.Collections.Generic;
 using UnityEngine;
 
 public class WeaponFollow : MonoBehaviour {
-    public MeshFilter mesh;
-    public Transform HandPlayer;
-    public float x, y, z;
+
+    [Header("Offset Settings (for Plane)")]
+    public Vector3 planeLocalPosition = new Vector3(-0.185f, -0.067f, -0.03f);
+    public Vector3 planeLocalScale = new Vector3(7, 7, 7);
     private void Start() {
-        mesh = GetComponent<MeshFilter>();
-    }
-    private void Update() {
-        if (mesh.mesh.name == "Plane Instance") {
-            transform.localPosition = new Vector3(-0.283f, -0.041f, -0.155f);
-            transform.localScale = new Vector3(10, 10, 10);
-        }
-        else {
-            transform.localPosition = new Vector3(39, 39, 39);
-            transform.localPosition = new Vector3(0, 0, 0);
+        if (DataManager.Ins != null) {
+            int wpIndex = DataManager.Ins.GetEquippedWeapon();
+            if (wpIndex == 4) {
+                transform.localPosition = planeLocalPosition;
+                transform.localScale = planeLocalScale;
+            }
+            else {
+                transform.localScale = new Vector3(39, 39, 39);
+                transform.localPosition = new Vector3(0, 0, 0);
+            }
         }
     }
 }

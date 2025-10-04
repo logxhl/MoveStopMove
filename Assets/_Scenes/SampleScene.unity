@@ -11132,7 +11132,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2152978042789054121}
-  m_Mesh: {fileID: 4300000, guid: 90389cac50942cb4ca38583e6531094a, type: 3}
+  m_Mesh: {fileID: 4300000, guid: cb6e597070ed41f4eb5cb9583c725959, type: 3}
 --- !u!1 &2152978042789054121
 GameObject:
   m_ObjectHideFlags: 0
@@ -11179,11 +11179,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 04da12fe4a6d8a04b8ae104f52698401, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  mesh: {fileID: 2152978042788223657}
-  HandPlayer: {fileID: 4976300705884348594}
-  x: 0
-  y: 0
-  z: 0
+  planeMesh: {fileID: -462981019419857548, guid: 30b61c6c12ffad141bdac4dbe7770a70, type: 3}
+  hammerMesh: {fileID: 4300000, guid: 74d83ded90257fa418d8a0a1b022829c, type: 3}
+  planeLocalPosition: {x: -0.185, y: -0.067, z: -0.03}
+  planeLocalScale: {x: 7, y: 7, z: 7}
 --- !u!1 &2247888978753027687
 GameObject:
   m_ObjectHideFlags: 0

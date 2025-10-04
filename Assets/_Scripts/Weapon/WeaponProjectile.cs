@@ -25,7 +25,7 @@ public class WeaponProjectile : MonoBehaviour {
     // ============ COLLISION SETTINGS ============
     private Collider shooterCollider;                   // Collider của người bắn
     private Collider projectileCollider;                // Collider của projectile
-    public float ignoreCollisionTime = 0.5f;            // Thời gian ignore collision với shooter
+    public float ignoreCollisionTime = 4f;            // Thời gian ignore collision với shooter
 
     // ============ GIFT SCALING SETTINGS ============
     [Header("------------Gift Scaling Settings------------")]
@@ -47,6 +47,22 @@ public class WeaponProjectile : MonoBehaviour {
         mesh = GetComponent<MeshFilter>();
         _rigidbody = GetComponent<Rigidbody>();
         projectileCollider = GetComponent<Collider>();
+    }
+    private void Start() {
+        // Chỉ áp dụng scaling theo weapon index nếu owner là Player
+        if (owner != null && owner.CompareTag(Params.PlayerTag)) {
+            if (DataManager.Ins != null) {
+                int wpIndex = DataManager.Ins.GetEquippedWeapon();
+                if (wpIndex == 4) {
+                    // Debug.LogError("Plane weapon equipped");
+                    transform.localScale = new Vector3(6, 6, 6);
+                }
+                else {
+                    // Debug.LogError("Not plane weapon");
+                    transform.localScale = new Vector3(20, 20, 20);
+                }
+            }
+        }
     }
 
     // Thiết lập ignore collision tạm thời với shooter    
@@ -95,12 +111,12 @@ public class WeaponProjectile : MonoBehaviour {
             // Nếu chủ bắn là Player
             if (playerShooter != null) {
                 playerShooter.AddCoin(1);
-                Debug.Log($"Player coin: {playerShooter.GetCoin()}");
+                // Debug.Log($"Player coin: {playerShooter.GetCoin()}");
             }
             // Nếu chủ bắn là Enemy
             else if (enemyShooter != null) {
                 enemyShooter.AddCoin(1);
-                Debug.Log($"Enemy coin: {enemyShooter.GetCoin()}");
+                // Debug.Log($"Enemy coin: {enemyShooter.GetCoin()}");
             }
 
             //Play SFX Die
@@ -151,7 +167,20 @@ public class WeaponProjectile : MonoBehaviour {
 
         if (giftReceiver != null && giftReceiver.HasGift()) {
             // Scale từ bình thường lên Gift size
-            StartSmoothScaling(normalScale, giftScale);
+            if (owner != null && owner.CompareTag(Params.PlayerTag)) {
+                if (DataManager.Ins != null) {
+                    int wpIndex = DataManager.Ins.GetEquippedWeapon();
+                    if (wpIndex == 4) {
+                        StartSmoothScaling(new Vector3(6, 6, 6), new Vector3(15, 15, 15));
+                    }
+                    else {
+                        StartSmoothScaling(normalScale, giftScale);
+                    }
+                }
+            }
+            else {
+                StartSmoothScaling(normalScale, giftScale);
+            }
             Debug.Log($"{owner.name} has Gift! Projectile scaling up!");
         }
         else {
@@ -195,9 +224,10 @@ public class WeaponProjectile : MonoBehaviour {
 
     // Update - xử lý thời gian tồn tại và rotation    
     void Update() {
-        if (mesh.mesh.name == "Plane Instance") {
-            transform.localScale = new Vector3(10, 10, 10);
-        }
+        // if (mesh.mesh.name == "Plane Instance") {
+        //     // Debug.LogError("Plane6");
+        //     transform.localScale = new Vector3(6, 6, 6);
+        // }
         timer += Time.deltaTime;
         if (timer >= maxLifeTime) {
             Deactivate();

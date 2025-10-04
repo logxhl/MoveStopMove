@@ -180,7 +180,7 @@ MonoBehaviour:
   rotateSpeed: 1000
   checkRotate: 1
   checkBoome: 0
-  ignoreCollisionTime: 0.5
+  ignoreCollisionTime: 4
   scaleUpDuration: 0.3
   mesh: {fileID: 6468330766292935140}
   maxBoomerangDistance: 5

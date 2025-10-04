@@ -190,12 +190,120 @@ public class AIOfZombie : MonoBehaviour {
         // Thưởng coin cho player
         ControllerSceneZombie.instance.player.AddCoin(1);
 
-        // Kiểm tra level up
-        int coin = ControllerSceneZombie.instance.player.GetCoin();
-        if (coin == 50) {
-            ControllerSceneZombie.instance.player.levelUp.gameObject.SetActive(true);
-            ControllerSceneZombie.instance.player.ShowLevelUp();
+        if (DataManager.Ins != null) {
+            int maxWp = DataManager.Ins.GetWeaponCount();
+            switch (maxWp) {
+                case 2:
+                    // Kiểm tra level up
+                    int coin = ControllerSceneZombie.instance.player.GetCoin();
+                    if (coin == 10) {
+                        ControllerSceneZombie.instance.player.levelUp.gameObject.SetActive(true);
+                        ControllerSceneZombie.instance.player.ShowLevelUp();
+
+                        // Lấy hướng bắn từ player tới zombie (this.transform)
+                        Vector3 dir = ControllerSceneZombie.instance.player.weaponAttack.GetShootDirection(this.transform);
+                        // Bắn 5 viên đạn cùng lúc (ví dụ)
+                        ControllerSceneZombie.instance.player.weaponAttack.EnableSpecialMultiShoot2(true);
+                    }
+                    break;
+                case 3:
+                    // Kiểm tra level up
+                    int coin1 = ControllerSceneZombie.instance.player.GetCoin();
+                    if (coin1 == 10) {
+                        ControllerSceneZombie.instance.player.levelUp.gameObject.SetActive(true);
+                        ControllerSceneZombie.instance.player.ShowLevelUp();
+
+                        // Lấy hướng bắn từ player tới zombie (this.transform)
+                        Vector3 dir = ControllerSceneZombie.instance.player.weaponAttack.GetShootDirection(this.transform);
+                        // Bắn 5 viên đạn cùng lúc (ví dụ)
+                        ControllerSceneZombie.instance.player.weaponAttack.EnableSpecialMultiShoot2(true);
+                    }
+                    if (coin1 == 20) {
+                        ControllerSceneZombie.instance.player.levelUp.gameObject.SetActive(true);
+                        ControllerSceneZombie.instance.player.ShowLevelUp();
+
+                        // Lấy hướng bắn từ player tới zombie (this.transform)
+                        Vector3 dir = ControllerSceneZombie.instance.player.weaponAttack.GetShootDirection(this.transform);
+                        // Bắn 5 viên đạn cùng lúc (ví dụ)
+                        ControllerSceneZombie.instance.player.weaponAttack.EnableSpecialMultiShoot3(true);
+                    }
+                    break;
+                case 4:
+                    // Kiểm tra level up
+                    int coin2 = ControllerSceneZombie.instance.player.GetCoin();
+                    if (coin2 == 7) {
+                        ControllerSceneZombie.instance.player.levelUp.gameObject.SetActive(true);
+                        ControllerSceneZombie.instance.player.ShowLevelUp();
+
+                        // Lấy hướng bắn từ player tới zombie (this.transform)
+                        Vector3 dir = ControllerSceneZombie.instance.player.weaponAttack.GetShootDirection(this.transform);
+                        // Bắn 5 viên đạn cùng lúc (ví dụ)
+                        ControllerSceneZombie.instance.player.weaponAttack.EnableSpecialMultiShoot2(true);
+                    }
+                    if (coin2 == 15) {
+                        ControllerSceneZombie.instance.player.levelUp.gameObject.SetActive(true);
+                        ControllerSceneZombie.instance.player.ShowLevelUp();
+
+                        // Lấy hướng bắn từ player tới zombie (this.transform)
+                        Vector3 dir = ControllerSceneZombie.instance.player.weaponAttack.GetShootDirection(this.transform);
+                        // Bắn 5 viên đạn cùng lúc (ví dụ)
+                        ControllerSceneZombie.instance.player.weaponAttack.EnableSpecialMultiShoot3(true);
+                    }
+                    if (coin2 == 22) {
+                        ControllerSceneZombie.instance.player.levelUp.gameObject.SetActive(true);
+                        ControllerSceneZombie.instance.player.ShowLevelUp();
+
+                        // Lấy hướng bắn từ player tới zombie (this.transform)
+                        Vector3 dir = ControllerSceneZombie.instance.player.weaponAttack.GetShootDirection(this.transform);
+                        // Bắn 5 viên đạn cùng lúc (ví dụ)
+                        ControllerSceneZombie.instance.player.weaponAttack.EnableSpecialMultiShoot4(true);
+                    }
+                    break;
+                case 5:
+                    // Kiểm tra level up
+                    int coin3 = ControllerSceneZombie.instance.player.GetCoin();
+                    if (coin3 == 7) {
+                        ControllerSceneZombie.instance.player.levelUp.gameObject.SetActive(true);
+                        ControllerSceneZombie.instance.player.ShowLevelUp();
+
+                        // Lấy hướng bắn từ player tới zombie (this.transform)
+                        Vector3 dir = ControllerSceneZombie.instance.player.weaponAttack.GetShootDirection(this.transform);
+                        // Bắn 5 viên đạn cùng lúc (ví dụ)
+                        ControllerSceneZombie.instance.player.weaponAttack.EnableSpecialMultiShoot2(true);
+                    }
+                    if (coin3 == 14) {
+                        ControllerSceneZombie.instance.player.levelUp.gameObject.SetActive(true);
+                        ControllerSceneZombie.instance.player.ShowLevelUp();
+
+                        // Lấy hướng bắn từ player tới zombie (this.transform)
+                        Vector3 dir = ControllerSceneZombie.instance.player.weaponAttack.GetShootDirection(this.transform);
+                        // Bắn 5 viên đạn cùng lúc (ví dụ)
+                        ControllerSceneZombie.instance.player.weaponAttack.EnableSpecialMultiShoot3(true);
+                    }
+                    if (coin3 == 20) {
+                        ControllerSceneZombie.instance.player.levelUp.gameObject.SetActive(true);
+                        ControllerSceneZombie.instance.player.ShowLevelUp();
+
+                        // Lấy hướng bắn từ player tới zombie (this.transform)
+                        Vector3 dir = ControllerSceneZombie.instance.player.weaponAttack.GetShootDirection(this.transform);
+                        // Bắn 5 viên đạn cùng lúc (ví dụ)
+                        ControllerSceneZombie.instance.player.weaponAttack.EnableSpecialMultiShoot4(true);
+                    }
+                    if (coin3 == 25) {
+                        ControllerSceneZombie.instance.player.levelUp.gameObject.SetActive(true);
+                        ControllerSceneZombie.instance.player.ShowLevelUp();
+
+                        // Lấy hướng bắn từ player tới zombie (this.transform)
+                        Vector3 dir = ControllerSceneZombie.instance.player.weaponAttack.GetShootDirection(this.transform);
+                        // Bắn 5 viên đạn cùng lúc (ví dụ)
+                        ControllerSceneZombie.instance.player.weaponAttack.EnableSpecialMultiShoot5(true);
+                    }
+                    break;
+                default:
+                    break;
+            }
         }
+
 
         // Thưởng thêm coin nếu giết hết zombie
         if (ControllerSceneZombie.instance.spawnZombie.GetRemainingCount() == 0) {

@@ -529,4 +529,18 @@ public class DataManager : MonoBehaviour {
     public int GetRangeBonusPercent() {
         return gameSave.rangeLevel * 10; // 10% mỗi level
     }
+
+    public void AddWeapon(int amount) {
+        gameSave.weaponCount += amount;
+        SaveGame();
+    }
+
+    public int GetWeaponCount() {
+        return gameSave.weaponCount;
+    }
+
+    public void SetWeaponCount(int count) {
+        gameSave.weaponCount = count;
+        SaveGame();
+    }
 }

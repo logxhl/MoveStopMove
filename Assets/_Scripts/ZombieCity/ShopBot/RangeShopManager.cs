@@ -91,11 +91,6 @@ public class RangeShopManager : MonoBehaviour {
     private void UpdateButtonState() {
         bool canBuy = CanBuyRange();
         btnBuyRange.interactable = canBuy;
-
-        // Có thể thay đổi màu button hoặc text
-        if (!canBuy) {
-            // btnBuyRange.GetComponent<Image>().color = Color.gray;
-        }
     }
 
     // Kiểm tra có thể mua range không

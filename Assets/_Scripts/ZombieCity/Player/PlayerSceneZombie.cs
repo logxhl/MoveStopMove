@@ -53,6 +53,8 @@ public class PlayerSceneZombie : MonoBehaviour {
     public GameObject floatingTextPrefab;   // Kéo prefab canvas +1 vào đây
     public Vector3 offset = new Vector3(0, 2f, 0); // Vị trí trên đầu player
 
+    public int maxWeapon = 2;
+
     #region Unity Lifecycle
     // Khởi tạo player
     // ============ THÊM VÀO PLAYERSCENEZOMBIE ============
@@ -74,7 +76,7 @@ public class PlayerSceneZombie : MonoBehaviour {
         // Load range data từ DataManager - THÊM MỚI
         InitializeRangeFromSave();
     }
-    // 2. THÊM METHOD MỚI - Load range từ DataManager
+    // Load range từ DataManager
     public void InitializeRangeFromSave() {
         if (DataManager.Ins != null && DataManager.Ins.isLoaded) {
             float savedRange = DataManager.Ins.GetCurrentRange() - 3;
@@ -97,7 +99,7 @@ public class PlayerSceneZombie : MonoBehaviour {
         }
     }
 
-    // 2. THÊM METHOD MỚI - Load shield từ DataManager
+    // Load shield từ DataManager
     public void InitializeShieldFromSave() {
         if (DataManager.Ins != null && DataManager.Ins.isLoaded) {
             shieldCount = DataManager.Ins.GetShieldCount();
@@ -334,7 +336,6 @@ public class PlayerSceneZombie : MonoBehaviour {
     }
 
     // Tăng tốc độ theo %
-    // 3. CẬP NHẬT METHOD INCREASESPEED (Thay thế method hiện tại)
     public void IncreaseSpeed(float percent) {
         // Không tính toán trực tiếp nữa, lấy từ DataManager
         if (DataManager.Ins != null) {
@@ -345,7 +346,7 @@ public class PlayerSceneZombie : MonoBehaviour {
             moveSpeed += moveSpeed * percent;
         }
     }
-    // 4. THÊM METHOD MỚI - Set speed trực tiếp từ DataManager
+    // Set speed trực tiếp từ DataManager
     public void SetSpeedFromDataManager() {
         if (DataManager.Ins != null && DataManager.Ins.isLoaded) {
             moveSpeed = DataManager.Ins.GetCurrentSpeed();
@@ -353,7 +354,7 @@ public class PlayerSceneZombie : MonoBehaviour {
         }
     }
 
-    // 5. THÊM METHOD MỚI - Sync speed với DataManager
+    // Sync speed với DataManager
     public void SyncSpeedWithDataManager() {
         if (DataManager.Ins != null && DataManager.Ins.isLoaded) {
             // Lưu base speed hiện tại
@@ -417,7 +418,7 @@ public class PlayerSceneZombie : MonoBehaviour {
             });
 
         levelUp.gameObject.SetActive(true);
-        weaponAttack.EnableTwinShot(true);
+        // weaponAttack.EnableTwinShot(true);
     }
     #endregion
 
@@ -587,4 +588,5 @@ public class PlayerSceneZombie : MonoBehaviour {
     private void ShowWeaponInHand() {
         if (currentWeapon != null) currentWeapon.SetActive(true);
     }
+
 }

@@ -4,6 +4,43 @@ using TMPro;
 using UnityEngine;
 
 public class WeaponAttack : MonoBehaviour {
+    // Lấy hướng bắn từ vị trí người bắn tới mục tiêu
+    public Vector3 GetShootDirection(Transform target) {
+        if (target == null || throwOrigin == null) return Vector3.forward;
+        Vector3 direction = new Vector3(target.position.x, 0, target.position.z)
+                        - new Vector3(throwOrigin.position.x, 0, throwOrigin.position.z);
+        return direction.normalized;
+    }
+
+    // Bắn nhiều viên đạn song song nhau
+    public void FireMultiShot(Vector3 dir, int bulletCount, float spacing = 0.8f) {
+        if (bulletCount <= 0) return;
+
+        // Nếu chỉ 1 viên thì bắn thẳng
+        if (bulletCount == 1) {
+            ThrowOneProjectile(dir, Vector3.zero);
+            return;
+        }
+
+        // Tính vector vuông góc với hướng bắn (để tạo khoảng cách ngang)
+        Vector3 perpendicular = Vector3.Cross(Vector3.up, dir).normalized;
+
+        // Tính tổng chiều rộng và điểm bắt đầu
+        float totalWidth = spacing * (bulletCount - 1);
+        float startOffset = -totalWidth / 2f;
+
+        // Bắn từng viên với offset ngang
+        for (int i = 0; i < bulletCount; i++) {
+            float offset = startOffset + spacing * i;
+            Vector3 spawnOffset = perpendicular * offset;
+            ThrowOneProjectile(dir, spawnOffset); // Cùng hướng dir, khác vị trí xuất phát
+        }
+
+        // Play SFX nem vu khi
+        if (AudioManager.Ins != null) {
+            AudioManager.Ins.PlaySound(SoundData.SoundName.NemVuKhi);
+        }
+    }
     // ============ WEAPON REFERENCES ============
     public WeaponData currentWeapon;                   // Dữ liệu vũ khí hiện tại
     public GameObject weaponHandVisual;                // Visual vũ khí trên tay
@@ -44,6 +81,10 @@ public class WeaponAttack : MonoBehaviour {
     private bool specialTripleSpread = false;          // Skill ném ba
     private bool specialBoomerang = false;
     private bool specialTwinShot = false;      // Ném 2 viên cùng lúc
+    private bool specialMultiShot2 = false;    // Bắn nhiều viên cùng lúc
+    private bool specialMultiShot3 = false;    // Bắn nhiều viên cùng lúc
+    private bool specialMultiShot4 = false;    // Bắn nhiều viên cùng lúc
+    private bool specialMultiShot5 = false;    // Bắn nhiều viên cùng lúc
 
     // Khởi tạo - reset trạng thái và lấy references
     private void Awake() {
@@ -251,6 +292,18 @@ public class WeaponAttack : MonoBehaviour {
     public void EnableTwinShot(bool active) {
         specialTwinShot = active;
     }
+    public void EnableSpecialMultiShoot5(bool active) {
+        specialMultiShot5 = active;
+    }
+    public void EnableSpecialMultiShoot4(bool active) {
+        specialMultiShot4 = active;
+    }
+    public void EnableSpecialMultiShoot3(bool active) {
+        specialMultiShot3 = active;
+    }
+    public void EnableSpecialMultiShoot2(bool active) {
+        specialMultiShot2 = active;
+    }
 
     // Thiết lập trạng thái chết
     public void SetDead(bool dead) {
@@ -309,11 +362,23 @@ public class WeaponAttack : MonoBehaviour {
             weaponHandVisual.SetActive(false);
 
         Vector3 direction = new Vector3(collider.transform.position.x, 0, collider.transform.position.z)
-                          - new Vector3(throwOrigin.position.x, 0, throwOrigin.position.z);
+                        - new Vector3(throwOrigin.position.x, 0, throwOrigin.position.z);
         Vector3 dir = direction.normalized;
 
         if (specialTripleSpread) {
             FireTripleSpread(dir);
+        }
+        if (specialMultiShot5) {
+            FireMultiShot(dir, 5);
+        }
+        else if (specialMultiShot4) {
+            FireMultiShot(dir, 4);
+        }
+        else if (specialMultiShot3) {
+            FireMultiShot(dir, 3);
+        }
+        else if (specialMultiShot2) {
+            FireMultiShot(dir, 2);
         }
         else if (specialTwinShot) {
             FireTwinShot(dir);

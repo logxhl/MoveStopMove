@@ -81,6 +81,8 @@ public class GameSave {
     public int rangeLevel = 0;                      // Level range đã mua
     public float baseRange = 5f;                    // Range cơ bản
 
+    public int weaponCount;
+
     // ===== Constructor =====
     public GameSave() {
         // Legacy initialization
@@ -131,6 +133,7 @@ public class GameSave {
         baseSpeed = 5f;                                 // Base speed mặc định
         rangeLevel = 0;                                 // Range level mặc định
         baseRange = 5f;                                 // Base range mặc định
+        weaponCount = 2;
 
         // Booster mặc định = 1
         amountBoosterAddSlotTemp = amountBoosterEmptySlotTemp = amountBoosterHammerBreak = amountBoosterMagnet = 1;

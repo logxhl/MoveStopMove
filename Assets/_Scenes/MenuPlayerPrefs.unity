@@ -39951,6 +39951,7 @@ MonoBehaviour:
     baseSpeed: 5
     rangeLevel: 0
     baseRange: 10
+    weaponCount: 2
   gameSave_BackUp:
     isNew: 0
     playerName: You
@@ -40001,6 +40002,7 @@ MonoBehaviour:
     baseSpeed: 5
     rangeLevel: 0
     baseRange: 5
+    weaponCount: 2
 --- !u!4 &1588864729
 Transform:
   m_ObjectHideFlags: 0

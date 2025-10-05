@@ -981,6 +981,15 @@ public class ChooseWepon : MonoBehaviour {
             btnBuyCoin.gameObject.SetActive(true);
 
             OnSelectSkin(0, currentWp);
+
+            // Spawn outlinePrefabSkin ở btnSelect[1] (vũ khí đầu tiên, không tính custom)
+            if (btnSelect.Length > 1 && outlinePrefabSkin != null) {
+                // Xóa outline cũ nếu có
+                Transform oldOutline = btnSelect[1].transform.Find("OutlineSelectSkin(Clone)");
+                if (oldOutline != null) Destroy(oldOutline.gameObject);
+                GameObject outline = Instantiate(outlinePrefabSkin, btnSelect[1].transform);
+                outline.transform.SetAsLastSibling();
+            }
         }
     }
 

@@ -11332,7 +11332,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: -4.61, y: 318.34998}
+  m_AnchoredPosition: {x: -4.61, y: 318.6}
   m_SizeDelta: {x: 0.5, y: 0.5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &824355008
@@ -50523,11 +50523,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 04da12fe4a6d8a04b8ae104f52698401, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  mesh: {fileID: 2152978042788223657}
-  HandPlayer: {fileID: 4976300705884348594}
-  x: 0
-  y: 0
-  z: 0
+  planeLocalPosition: {x: -0.185, y: -0.067, z: -0.03}
+  planeLocalScale: {x: 7, y: 7, z: 7}
 --- !u!1 &2247888978753027687
 GameObject:
   m_ObjectHideFlags: 0

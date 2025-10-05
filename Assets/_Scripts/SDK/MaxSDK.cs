@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class MaxSDK : MonoBehaviour {
     // Start is called before the first frame update
-    void Start() {
+    void Awake() {
         MaxSdkCallbacks.OnSdkInitializedEvent += (MaxSdk.SdkConfiguration sdkConfiguration) => {
             // AppLovin SDK is initialized, start loading ads
             AdsController.Instance.InitializeAds();

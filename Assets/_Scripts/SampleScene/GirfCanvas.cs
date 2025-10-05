@@ -11,13 +11,22 @@ public class GirfCanvas : MonoBehaviour
     public Image iconSprite;
     public TextMeshProUGUI itemDes;
     public Button pressKey;
+    public Button btnAds;
     private void Awake() {
         RandomItemGift();
         if(pressKey != null) {
             pressKey.onClick.AddListener(LoadScence);
         }
+        if (btnAds != null) {
+            btnAds.onClick.AddListener(OnAdsButtonClicked);
+        }
     }
 
+    private void OnAdsButtonClicked() {
+        // Show interstitial ad
+        AdsController.Instance.ShowInterstitial();
+    }
+    
     private void LoadScence() {
         SampleController.instance.LoadSceneMenu();
     }

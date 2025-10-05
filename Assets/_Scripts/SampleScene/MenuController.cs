@@ -37,21 +37,21 @@ public class MenuController : MonoBehaviour {
 
     public void LoadScene() {
         Time.timeScale = 1f;
-        SceneManager.LoadScene(1);
+        SceneManager.LoadScene(2);
         if (AudioManager.Ins != null) {
             AudioManager.Ins.PlaySound_ButtonClick();
         }
     }
     public void LoadSceneMenu() {
         Time.timeScale = 1f;
-        SceneManager.LoadScene(0);
+        SceneManager.LoadScene(1);
         if (AudioManager.Ins != null) {
             AudioManager.Ins.PlaySound_ButtonClick();
         }
     }
     public void LoadSceneZombieCity() {
         Time.timeScale = 1f;
-        SceneManager.LoadScene(2);
+        SceneManager.LoadScene(3);
         if (AudioManager.Ins != null) {
             AudioManager.Ins.PlaySound_ButtonClick();
         }

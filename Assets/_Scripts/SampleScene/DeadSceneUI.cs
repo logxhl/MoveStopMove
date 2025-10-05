@@ -11,10 +11,19 @@ public class DeadSceneUI : MonoBehaviour {
     [Header("Popup Prefab")]
     public GameObject retryPopupPrefab; // prefab popup
     //public Transform canvasParent;      // Canvas trong scene (gán ở Inspector)
+    public Button btnAds;
 
-    private void Awake() {
+    private void Start() {
         if (btnRetry != null) {
             btnRetry.onClick.AddListener(OnRetryClicked);
+        }
+        if(btnAds != null) {
+            btnAds.onClick.AddListener(() => {
+                // Debug.Log("Show inter ad");
+                if (AdsController.Instance != null) {
+                    AdsController.Instance.ShowInterstitial();
+                }
+            });
         }
     }
 

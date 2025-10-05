@@ -258,7 +258,7 @@ public class SampleController : MonoBehaviour {
     // Load scene game
     public void LoadScene() {
         Time.timeScale = 1f;
-        SceneManager.LoadScene(1);
+        SceneManager.LoadScene(2);
         if (AudioManager.Ins != null) {
             AudioManager.Ins.PlaySound_ButtonClick();
         }
@@ -267,7 +267,7 @@ public class SampleController : MonoBehaviour {
     // Load scene menu
     public void LoadSceneMenu() {
         Time.timeScale = 1f;
-        SceneManager.LoadScene(0);
+        SceneManager.LoadScene(1);
         if (AudioManager.Ins != null) {
             AudioManager.Ins.PlaySound_StopMusic(SoundData.SoundName.Button_Click);
         }
@@ -276,7 +276,7 @@ public class SampleController : MonoBehaviour {
     // Load scene zombie city
     public void LoadSceneZombieCity() {
         Time.timeScale = 1f;
-        SceneManager.LoadScene(2);
+        SceneManager.LoadScene(3);
         if (AudioManager.Ins != null) {
             AudioManager.Ins.PlaySound_ButtonClick();
         }

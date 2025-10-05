@@ -39,7 +39,7 @@ public class LevelManager : MonoBehaviour {
 
     private void Start() {
         LoadCurrentLevel();
-        Debug.Log("level: " + currentLevel);
+        // Debug.Log("level: " + currentLevel);
         ShowLevel(currentLevel);
     }
 
@@ -115,7 +115,7 @@ public class LevelManager : MonoBehaviour {
         int ind = (level - 1) % levels.Length;
         if (levels[ind] != null) {
             levels[ind].SetActive(true);
-            Debug.Log($"Hiển thị level {level} (index {ind})");
+            // Debug.Log($"Hiển thị level {level} (index {ind})");
         }
         else {
             Debug.LogError($"Level GameObject tại index {ind} bị null!");

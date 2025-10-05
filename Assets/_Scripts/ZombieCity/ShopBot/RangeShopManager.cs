@@ -25,7 +25,7 @@ public class RangeShopManager : MonoBehaviour {
     private void LoadRangeData() {
         if (DataManager.Ins != null && DataManager.Ins.isLoaded) {
             rangeLevel = DataManager.Ins.GetRangeLevel();
-            Debug.Log($"Loaded range level: {rangeLevel}");
+            // Debug.Log($"Loaded range level: {rangeLevel}");
             int shiftUp = DataManager.Ins.GetRangeLevel() * 3;
             if (CameraFollow.instance != null) {
                 CameraFollow.instance.ShiftUp(shiftUp);

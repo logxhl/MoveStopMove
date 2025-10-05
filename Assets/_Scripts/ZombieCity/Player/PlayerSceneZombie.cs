@@ -89,13 +89,13 @@ public class PlayerSceneZombie : MonoBehaviour {
                 circle.DrawCircle();
             }
 
-            Debug.Log($"Initialized range from save: {savedRange}");
+            // Debug.Log($"Initialized range from save: {savedRange}");
         }
     }
     public void InitializeSpeedFromSave() {
         if (DataManager.Ins != null && DataManager.Ins.isLoaded) {
             moveSpeed = DataManager.Ins.GetCurrentSpeed();
-            Debug.Log($"Initialized speed from save: {moveSpeed}");
+            // Debug.Log($"Initialized speed from save: {moveSpeed}");
         }
     }
 
@@ -103,7 +103,7 @@ public class PlayerSceneZombie : MonoBehaviour {
     public void InitializeShieldFromSave() {
         if (DataManager.Ins != null && DataManager.Ins.isLoaded) {
             shieldCount = DataManager.Ins.GetShieldCount();
-            Debug.Log($"Initialized shield count from save: {shieldCount}");
+            // Debug.Log($"Initialized shield count from save: {shieldCount}");
         }
     }
 

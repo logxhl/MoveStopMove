@@ -334,7 +334,7 @@ public class EnemyAI : MonoBehaviour, IGiftReceiver {
             // Cập nhật indicator
             UpdateIndicatorColor();
 
-            Debug.Log($"Enemy {gameObject.name} color updated from material: {currentColor}");
+            // Debug.Log($"Enemy {gameObject.name} color updated from material: {currentColor}");
         }
         else {
             Debug.LogWarning($"Enemy {gameObject.name} không có SkinnedMeshRenderer hoặc Material");

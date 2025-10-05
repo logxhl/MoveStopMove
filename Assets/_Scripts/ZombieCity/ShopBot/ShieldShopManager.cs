@@ -53,7 +53,7 @@ public class ShieldShopManager : MonoBehaviour {
             // Cập nhật UI nếu có UIManager
             UpdateUI();
 
-            Debug.Log($"Loaded shield count: {savedShieldCount}");
+            // Debug.Log($"Loaded shield count: {savedShieldCount}");
         }
     }
 

@@ -27,7 +27,7 @@ public class MaxWeapon : MonoBehaviour {
             // Cập nhật UI
             UpdateUI();
 
-            Debug.Log($"Loaded weapon count: {savedWeaponCount}");
+            // Debug.Log($"Loaded weapon count: {savedWeaponCount}");
         }
     }
 

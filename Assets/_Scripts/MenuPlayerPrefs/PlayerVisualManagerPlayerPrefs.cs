@@ -53,7 +53,7 @@ public class PlayerVisualManagerPlayerPrefs : MonoBehaviour {
         int equippedPant = DataManager.Ins.GetEquippedPant();
         int equippedSetFull = DataManager.Ins.GetEquippedSetFull();
 
-        Debug.Log($"ApplyEquippedItems => hair:{equippedHair}, pant:{equippedPant}, shield:{equippedShield}, set:{equippedSetFull}");
+        // Debug.Log($"ApplyEquippedItems => hair:{equippedHair}, pant:{equippedPant}, shield:{equippedShield}, set:{equippedSetFull}");
 
         // Ưu tiên hiển thị set full nếu được trang bị
         if (equippedSetFull >= 0 && equippedSetFull < list_fullSets.Count) {

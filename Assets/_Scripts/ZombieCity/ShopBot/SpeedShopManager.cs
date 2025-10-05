@@ -25,7 +25,7 @@ public class SpeedShopManager : MonoBehaviour {
     private void LoadSpeedData() {
         if (DataManager.Ins != null && DataManager.Ins.isLoaded) {
             speedLevel = DataManager.Ins.GetSpeedLevel();
-            Debug.Log($"Loaded speed level: {speedLevel}");
+            // Debug.Log($"Loaded speed level: {speedLevel}");
         }
     }
 

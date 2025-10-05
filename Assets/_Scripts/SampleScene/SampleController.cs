@@ -137,7 +137,7 @@ public class SampleController : MonoBehaviour {
             int_currentLevel = 1;
         }
 
-        Debug.Log($"Current level synced: {int_currentLevel}");
+        // Debug.Log($"Current level synced: {int_currentLevel}");
     }
     #endregion
 
@@ -328,13 +328,13 @@ public class SampleController : MonoBehaviour {
         int oldCoin = DataManager.Ins.GetCoin();
         DataManager.Ins.UpdateCoin(coinEarned);
         int totalCoin = DataManager.Ins.GetCoin();
-        Debug.Log($"Saved {coinEarned} coins. Old: {oldCoin}, Total: {totalCoin}");
+        // Debug.Log($"Saved {coinEarned} coins. Old: {oldCoin}, Total: {totalCoin}");
     }
     #endregion
 
     // Khi enemy chết
     public void OnEnemyDie(EnemyAI enemy) {
-        Debug.Log($"Enemy {enemy.name} died");
+        // Debug.Log($"Enemy {enemy.name} died");
 
         if (spawnEnemy != null) {
             spawnEnemy.NotifyCharacterDied(false);

@@ -157,7 +157,7 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
         UpScale();
 
         // Thông báo cho controller về việc coin thay đổi
-        Debug.Log($"Coin changed to: {coin}");
+        // Debug.Log($"Coin changed to: {coin}");
     }
 
     public int GetCoin() => coin;

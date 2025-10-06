@@ -58,7 +58,7 @@ public class SpawnZombie : MonoBehaviour {
     private bool hasSpawned = false;                   // Đã spawn xong chưa
 
     private void Start() {
-        totalZombiesToSpawn = fixedSpawnCount + randomSpawnCount + 2;
+        totalZombiesToSpawn = fixedSpawnCount + randomSpawnCount + 1 + 5;
         zombiesAlive = totalZombiesToSpawn;
 
         UpDateAliveUI();

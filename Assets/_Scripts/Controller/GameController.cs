@@ -10,7 +10,6 @@ using AppsFlyerSDK;
 public class GameController : MonoBehaviour {
     public static GameController instance;
     public DataManager dataManager;
-    private static bool hasSentStartEvent = false;
     public FirebaseInit firebaseInit;
 
     private void Awake() {
@@ -20,13 +19,8 @@ public class GameController : MonoBehaviour {
         }
         dataManager.Init();
         AppsFlyer.startSDK();
-        firebaseInit.Init(() => {
-            if (!hasSentStartEvent) {
-                int currentLevel = DataManager.Ins.GetLevel();
-                AnalyticsEventManager.LogStartGame(currentLevel);
-                hasSentStartEvent = true;
-            }
-        });
+        firebaseInit.Init();
     }
 }
+
 

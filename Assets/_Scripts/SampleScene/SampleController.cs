@@ -51,6 +51,8 @@ public class SampleController : MonoBehaviour {
     private void Awake() {
         instance = this;
         player.Init();
+        int currentLevel = DataManager.Ins.GetLevel();
+        AnalyticsEventManager.LogStartGame(currentLevel);
     }
 
     // Khởi tạo game

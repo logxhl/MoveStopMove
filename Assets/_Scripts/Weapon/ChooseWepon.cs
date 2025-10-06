@@ -997,11 +997,12 @@ public class ChooseWepon : MonoBehaviour {
     private void UpdateBuyBtnUI() {
         if (DataManager.Ins == null || !DataManager.Ins.isLoaded) return;
         int equippedWeapon = DataManager.Ins.GetEquippedWeapon();
-        // Disable btnBuyCoin for weapon index 1 and 3 (second and fourth weapon)
+        // Chỉ cho phép mua nếu vũ khí trước đã được mua
         if (btnBuyCoin != null) {
-            if (count == 1 || count == 3) {
+            if (count > 0 && !DataManager.Ins.IsWeaponOwned(count - 1)) {
                 btnBuyCoin.interactable = false;
-            } else {
+            }
+            else {
                 btnBuyCoin.interactable = true;
             }
         }

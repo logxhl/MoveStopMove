@@ -53,7 +53,7 @@ public class WeaponProjectile : MonoBehaviour {
         if (owner != null && owner.CompareTag(Params.PlayerTag)) {
             if (DataManager.Ins != null) {
                 int wpIndex = DataManager.Ins.GetEquippedWeapon();
-                if (wpIndex == 4) {
+                if (wpIndex == 2) {
                     // Debug.LogError("Plane weapon equipped");
                     transform.localScale = new Vector3(6, 6, 6);
                 }
@@ -170,7 +170,7 @@ public class WeaponProjectile : MonoBehaviour {
             if (owner != null && owner.CompareTag(Params.PlayerTag)) {
                 if (DataManager.Ins != null) {
                     int wpIndex = DataManager.Ins.GetEquippedWeapon();
-                    if (wpIndex == 4) {
+                    if (wpIndex == 2) {
                         StartSmoothScaling(new Vector3(6, 6, 6), new Vector3(15, 15, 15));
                     }
                     else {

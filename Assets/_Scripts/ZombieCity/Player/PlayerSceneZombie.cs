@@ -298,7 +298,7 @@ public class PlayerSceneZombie : MonoBehaviour {
             switch (skill.skillType) {
                 case SkillType.DoubleThrow:
                     Debug.Log("Double Throw actived: " + skill.skillName);
-                    weaponAttack.EnableDoubleThrow(true);
+                    weaponAttack.EnableTwinShot(true);
                     break;
                 case SkillType.Triple:
                     Debug.Log("Triple Spread actived: " + skill.skillName);

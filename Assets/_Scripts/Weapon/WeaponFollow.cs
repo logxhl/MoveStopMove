@@ -10,7 +10,7 @@ public class WeaponFollow : MonoBehaviour {
     private void Start() {
         if (DataManager.Ins != null) {
             int wpIndex = DataManager.Ins.GetEquippedWeapon();
-            if (wpIndex == 4) {
+            if (wpIndex == 2) {
                 transform.localPosition = planeLocalPosition;
                 transform.localScale = planeLocalScale;
             }

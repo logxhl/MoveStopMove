@@ -79,19 +79,19 @@ PrefabInstance:
     - target: {fileID: 2300000, guid: 90389cac50942cb4ca38583e6531094a, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 42b54538fecf3464a9faabfdf5926a1f, type: 2}
+      objectReference: {fileID: 2100000, guid: d99366c07f6836248af79a665c3be21d, type: 2}
     - target: {fileID: 2300000, guid: 90389cac50942cb4ca38583e6531094a, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: 4109e6e1f1c1b1a4ba9752793dee8e98, type: 2}
+      objectReference: {fileID: 2100000, guid: d99366c07f6836248af79a665c3be21d, type: 2}
     - target: {fileID: 2300000, guid: 90389cac50942cb4ca38583e6531094a, type: 3}
       propertyPath: 'm_Materials.Array.data[2]'
       value: 
-      objectReference: {fileID: 2100000, guid: 4109e6e1f1c1b1a4ba9752793dee8e98, type: 2}
+      objectReference: {fileID: 2100000, guid: d99366c07f6836248af79a665c3be21d, type: 2}
     - target: {fileID: 3300000, guid: 90389cac50942cb4ca38583e6531094a, type: 3}
       propertyPath: m_Mesh
       value: 
-      objectReference: {fileID: 3174812724623785705, guid: 39f7e8032bddadd4bbb8b0af7ea8c20e, type: 3}
+      objectReference: {fileID: -462981019419857548, guid: 382a2b184a873874f928a0ce29b9579b, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -178,8 +178,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxLifeTime: 1
   rotateSpeed: 1000
-  checkRotate: 0
-  checkBoome: 0
+  checkRotate: 1
+  checkBoome: 1
   ignoreCollisionTime: 4
   scaleUpDuration: 0.3
   mesh: {fileID: 6468330766292935140}

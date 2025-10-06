@@ -11,13 +11,15 @@ public class MaxWeapon : MonoBehaviour {
     [Header("References")]
     public PlayerSceneZombie player;         // Tham chiếu đến player (nếu cần cập nhật lên player)
 
-    public Button btnMaxWp;                  // Nút UI để thêm weapon
+    public Button[] btnMaxWp;                  // Nút UI để thêm weapon
     public TextMeshProUGUI txtMaxWpPrice; // Text hiển thị giá tiền
 
     private void Start() {
         // Load số weapon từ DataManager khi game start
         LoadWeaponData();
-        btnMaxWp.onClick.AddListener(AddWeapon);
+        foreach (var button in btnMaxWp) {
+            button.onClick.AddListener(AddWeapon);
+        }
     }
     // Load dữ liệu weapon khi bắt đầu game
     public void LoadWeaponData() {
@@ -56,7 +58,9 @@ public class MaxWeapon : MonoBehaviour {
 
     private void UpdateButtonState() {
         bool canBuy = CanBuyRange();
-        btnMaxWp.interactable = canBuy;
+        foreach (var button in btnMaxWp) {
+            button.interactable = canBuy;
+        }
     }
     // Kiểm tra có thể mua range không
     private bool CanBuyRange() {

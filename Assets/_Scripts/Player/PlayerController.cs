@@ -255,44 +255,54 @@ public class PlayerController : MonoBehaviour, IGiftReceiver {
 
     #region Weapon Management - Updated with DataManager
 
-    // Kiểm tra vật cản xung quanh và làm trong suốt vật cản gần player    
+    // Kiểm tra vật cản xung quanh và làm mờ vật cản gần player (không đổi material)
     private void CheckObstacle() {
         Collider[] hitColliders = Physics.OverlapSphere(transform.position, checkRadius, checkLayer);
 
         foreach (Collider col in hitColliders) {
-            // Nếu collider thuộc layer checkLayer thì đổi material thành trong suốt
-            if (((1 << col.gameObject.layer) & checkLayer.value) != 0) {
-                Renderer rend = col.GetComponent<Renderer>();
-                if (rend != null) {
-                    if (!originalMats.ContainsKey(col.gameObject)) {
-                        originalMats[col.gameObject] = rend.material;
-                        rend.material = transparentMat;
+            // Nếu collider thuộc layer checkLayer thì chỉ làm mờ vật cản
+            Renderer rend = col.GetComponent<Renderer>();
+            if (rend != null) {
+                // Thay đổi alpha của tất cả materials trên renderer
+                foreach (var mat in rend.materials) {
+                    if (mat.HasProperty("_Color")) {
+                        Color c = mat.color;
+                        c.a = 0.3f; // Làm mờ vật cản (alpha thấp)
+                        mat.color = c;
                     }
                 }
             }
         }
 
-        List<GameObject> toRestore = new List<GameObject>();
-        foreach (var kvp in originalMats) {
+        // Khôi phục alpha cho các vật cản không còn gần player
+        foreach (GameObject obj in new List<GameObject>(originalMats.Keys)) {
             bool stillInside = false;
             foreach (Collider col in hitColliders) {
-                if (col.gameObject == kvp.Key) {
+                if (col.gameObject == obj) {
                     stillInside = true;
                     break;
                 }
             }
-
             if (!stillInside) {
-                Renderer rend = kvp.Key.GetComponent<Renderer>();
+                Renderer rend = obj.GetComponent<Renderer>();
                 if (rend != null) {
-                    rend.material = kvp.Value;
+                    foreach (var mat in rend.materials) {
+                        if (mat.HasProperty("_Color")) {
+                            Color c = mat.color;
+                            c.a = 1f; // Khôi phục alpha về bình thường
+                            mat.color = c;
+                        }
+                    }
                 }
-                toRestore.Add(kvp.Key);
+                originalMats.Remove(obj);
             }
         }
 
-        foreach (var obj in toRestore) {
-            originalMats.Remove(obj);
+        // Cập nhật danh sách vật cản đang bị làm mờ
+        foreach (Collider col in hitColliders) {
+            if (!originalMats.ContainsKey(col.gameObject)) {
+                originalMats[col.gameObject] = null; // Không cần lưu material gốc nữa
+            }
         }
     }
 

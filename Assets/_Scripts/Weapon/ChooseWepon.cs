@@ -72,6 +72,7 @@ public class ChooseWepon : MonoBehaviour {
     [Header("------------Outline Prefabs------------")]
     public GameObject outlinePrefabSkin;
     public GameObject outlinePrefabMaterial;
+    private bool isCustom = false;
 
     #region Unity Methods
     private void Awake() {
@@ -596,6 +597,8 @@ public class ChooseWepon : MonoBehaviour {
         isCustomMode = false;
 
         UpdateBuyBtnUI();
+        isCustom = true;
+        Debug.Log("IsCustom: " + isCustom);
     }
 
     // Chọn chế độ custom
@@ -812,29 +815,38 @@ public class ChooseWepon : MonoBehaviour {
             customColorPanel.SetActive(true);
             btnSelectCustom.gameObject.SetActive(true);
             DataManager.Ins.SetWeaponCustomMode(count, true);
+            // isCustom = true;
         }
         else {
             isCustomMode = false;
             customColorPanel.SetActive(false);
             btnSelectCustom.gameObject.SetActive(false);
             DataManager.Ins.SetWeaponCustomMode(count, false);
+            // isCustom = false;
         }
 
-        // ✅ FIX: Kiểm tra xem skin này có đang được trang bị không
-        if (DataManager.Ins.GetEquippedWeapon() == count &&
-            DataManager.Ins.GetWeaponMaterial(count) == spriteIndex &&
-            !isCustomMode) {
-            btnBuyCoinImg.color = equipColor;
-            textBuyCoin.text = "    EQUIPPED";
-            if (imgCoin != null) imgCoin.gameObject.SetActive(false);
-            isBought = true;
-        }
-        else {
-            // Không phải skin đang trang bị
+        // Cập nhật trạng thái nút mua
+        if (isCustom) {
             btnBuyCoinImg.color = ownedColor;
             textBuyCoin.text = "    SELECT";
             if (imgCoin != null) imgCoin.gameObject.SetActive(false);
             isBought = true;
+            Debug.Log("Đang ở chế độ custom, không thay đổi nút mua");
+        }
+        else {
+            Debug.Log("Không ở chế độ custom, cập nhật nút mua");
+            if (DataManager.Ins.GetEquippedWeapon() == count && DataManager.Ins.GetWeaponMaterial(count) == spriteIndex && !isCustomMode) {
+                btnBuyCoinImg.color = equipColor;
+                textBuyCoin.text = "    EQUIPPED";
+                if (imgCoin != null) imgCoin.gameObject.SetActive(false);
+                isBought = true;
+            }
+            else {
+                btnBuyCoinImg.color = ownedColor;
+                textBuyCoin.text = "    SELECT";
+                if (imgCoin != null) imgCoin.gameObject.SetActive(false);
+                isBought = true;
+            }
         }
     }
 
@@ -941,6 +953,7 @@ public class ChooseWepon : MonoBehaviour {
 
         if (DataManager.Ins.IsWeaponOwned(count)) // Đã mua
         {
+            isCustom = false;
             DataManager.Ins.SetEquippedWeapon(count);
 
             if (isCustomMode) {
@@ -961,6 +974,7 @@ public class ChooseWepon : MonoBehaviour {
         // Chưa mua => trừ xu
         int price = weaponData.GetWeapon(count).coin;
         if (DataManager.Ins.SpendCoin(price)) {
+            isCustom = false;
             DataManager.Ins.AddOwnedWeapon(count);
 
             tempSelectedSkin = 0;

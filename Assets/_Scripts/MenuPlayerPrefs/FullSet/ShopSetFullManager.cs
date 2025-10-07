@@ -35,8 +35,14 @@ public class ShopSetFullManager : MonoBehaviour {
         previewInd = -1;
         UpdateEquippedUI();
 
-        if (list_setFullBtns.Count > 0) {
-            PreviewSetFull(0);
+        int equippedSetFull = DataManager.Ins.GetEquippedSetFull();
+        if (equippedSetFull >= 0 && equippedSetFull < list_setFullBtns.Count) {
+            PreviewSetFull(equippedSetFull); // Preview set full đang equipped
+        }
+        else {
+            if (list_setFullBtns.Count > 0) {
+                PreviewSetFull(0); // Preview item đầu tiên
+            }
         }
     }
 

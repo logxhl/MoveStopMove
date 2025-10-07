@@ -35,8 +35,14 @@ public class ShopHairManagerPlayerPrefs : MonoBehaviour {
         // Cập nhật UI equipped
         UpdateEquippedUI();
 
-        if (list_hairBtns.Count > 0) {
-            PreviewHair(0); // Preview item đầu tiên
+        int equippedHair = DataManager.Ins.GetEquippedHair();
+        if (equippedHair >= 0 && equippedHair < list_hairBtns.Count) {
+            PreviewHair(equippedHair); // Preview hair đang equipped
+        }
+        else {
+            if (list_hairBtns.Count > 0) {
+                PreviewHair(0); // Preview item đầu tiên
+            }
         }
     }
 

@@ -29,8 +29,14 @@ public class ShopShieldManagerPlayerPrefs : MonoBehaviour {
 
         UpdateEquippedUI();
 
-        if (list_shieldBtns.Count > 0) {
-            PreviewShield(0);
+        int equippedShield = DataManager.Ins.GetEquippedShield();
+        if (equippedShield >= 0 && equippedShield < list_shieldBtns.Count) {
+            PreviewShield(equippedShield); // Preview shield đang equipped
+        }
+        else {
+            if (list_shieldBtns.Count > 0) {
+                PreviewShield(0); // Preview item đầu tiên
+            }
         }
     }
 

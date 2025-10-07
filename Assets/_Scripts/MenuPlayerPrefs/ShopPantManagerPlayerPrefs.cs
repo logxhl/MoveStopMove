@@ -26,8 +26,14 @@ public class ShopPantManagerPlayerPrefs : MonoBehaviour {
 
         UpdateEquippedUI();
 
-        if (list_pantBtns.Count > 0) {
-            PreviewPant(0);
+        int equippedPant = DataManager.Ins.GetEquippedPant();
+        if (equippedPant >= 0 && equippedPant < list_pantBtns.Count) {
+            PreviewPant(equippedPant);
+        }
+        else {
+            if (list_pantBtns.Count > 0) {
+                PreviewPant(0); // Preview item đầu tiên
+            }
         }
     }
 

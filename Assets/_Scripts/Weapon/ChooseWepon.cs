@@ -187,6 +187,7 @@ public class ChooseWepon : MonoBehaviour {
 
         // Lấy weapon hiện tại đang trang bị
         count = DataManager.Ins.GetEquippedWeapon();
+        ApplySavedCustomColorsToWeapon(customWeaponObjects[count], count);
 
         // Hiển thị weapon hiện tại
         wps[count].SetActive(true);
@@ -332,6 +333,7 @@ public class ChooseWepon : MonoBehaviour {
             count = 0;
         }
         wps[count].SetActive(true);
+        ApplySavedCustomColorsToWeapon(customWeaponObjects[count], count);
 
         // Kiểm tra nếu weapon này là weapon đang equipped
         if (DataManager.Ins.GetEquippedWeapon() == count) {
@@ -371,6 +373,7 @@ public class ChooseWepon : MonoBehaviour {
             count = weaponData.GetCountWeapon() - 1;
         }
         wps[count].SetActive(true);
+        ApplySavedCustomColorsToWeapon(customWeaponObjects[count], count);
 
         // Kiểm tra nếu weapon này là weapon đang equipped
         if (DataManager.Ins.GetEquippedWeapon() == count) {

@@ -257,6 +257,7 @@ public class DataManager : MonoBehaviour {
         color = Color.white;
         return false;
     }
+
     // ============ EQUIPMENT SYSTEM METHODS ============
 
     // Lấy hair đang trang bị

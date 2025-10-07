@@ -100,6 +100,37 @@ public class ChooseWepon : MonoBehaviour {
         if (btnExit != null) {
             btnExit.onClick.AddListener(LoadEquippedWeapon);
         }
+        // Spawn outlinePrefabSkin cho skin đang được trang bị
+        int equippedWeapon = DataManager.Ins.GetEquippedWeapon();
+        int equippedMaterial = DataManager.Ins.GetWeaponMaterial(equippedWeapon);
+        bool isCustomEquipped = DataManager.Ins.GetWeaponCustomMode(equippedWeapon);
+        if (isCustom) {
+            // Nếu đang ở custom mode, chỉ spawn outline ở btnSelect[0] và xóa hết outline các nút khác
+            for (int i = 0; i < btnSelect.Length; i++) {
+                Transform oldOutline = btnSelect[i].transform.Find("OutlineSelectSkin(Clone)");
+                if (oldOutline != null) Destroy(oldOutline.gameObject);
+            }
+            if (btnSelect.Length > 0 && outlinePrefabSkin != null) {
+                GameObject outline = Instantiate(outlinePrefabSkin, btnSelect[0].transform);
+                outline.transform.SetAsLastSibling();
+            }
+        }
+        else {
+            int btnIndex = isCustomEquipped ? 0 : (equippedMaterial + 1); // btnSelect[0] là custom
+            if (btnIndex >= 0 && btnIndex < btnSelect.Length) {
+                // Xóa outline cũ nếu có
+                for (int i = 0; i < btnSelect.Length; i++) {
+                    Transform oldOutline = btnSelect[i].transform.Find("OutlineSelectSkin(Clone)");
+                    if (oldOutline != null) Destroy(oldOutline.gameObject);
+                }
+                // Spawn outline mới
+                Button btn = btnSelect[btnIndex].GetComponent<Button>();
+                if (btn != null && outlinePrefabSkin != null) {
+                    GameObject outline = Instantiate(outlinePrefabSkin, btn.transform);
+                    outline.transform.SetAsLastSibling();
+                }
+            }
+        }
     }
     #endregion
 
@@ -204,6 +235,18 @@ public class ChooseWepon : MonoBehaviour {
         bool isCustomMode = DataManager.Ins.GetWeaponCustomMode(count);
 
         if (isCustomMode) {
+            // Áp dụng lại material gốc trước khi chèn màu custom
+            MeshRenderer meshRenderer = wps[count].GetComponent<MeshRenderer>();
+            if (meshRenderer != null && weaponData.listMaterials.Length > count && weaponData.listMaterials[count].materialOfHammer.Length > 0) {
+                Material[] baseMats = weaponData.listMaterials[count].materialOfHammer[0].materials;
+                Material[] mats = meshRenderer.materials;
+                int max = Mathf.Min(mats.Length, baseMats.Length);
+                for (int i = 0; i < max; i++) {
+                    mats[i] = new Material(baseMats[i]);
+                }
+                meshRenderer.materials = mats;
+            }
+            // Sau đó mới chèn màu custom lên material gốc
             ApplySavedCustomColorsToWeapon(wps[count], count);
             this.isCustomMode = true;
 
@@ -223,6 +266,37 @@ public class ChooseWepon : MonoBehaviour {
                             }
                         }
                         customRenderer.materials = customMaterials;
+                    }
+                }
+            }
+            // Spawn outlinePrefabSkin cho skin đang được trang bị
+            int equippedWeapon = DataManager.Ins.GetEquippedWeapon();
+            int equippedMaterial = DataManager.Ins.GetWeaponMaterial(equippedWeapon);
+            bool isCustomEquipped = DataManager.Ins.GetWeaponCustomMode(equippedWeapon);
+            if (isCustom) {
+                // Nếu đang ở custom mode, chỉ spawn outline ở btnSelect[0] và xóa hết outline các nút khác
+                for (int i = 0; i < btnSelect.Length; i++) {
+                    Transform oldOutline = btnSelect[i].transform.Find("OutlineSelectSkin(Clone)");
+                    if (oldOutline != null) Destroy(oldOutline.gameObject);
+                }
+                if (btnSelect.Length > 0 && outlinePrefabSkin != null) {
+                    GameObject outline = Instantiate(outlinePrefabSkin, btnSelect[0].transform);
+                    outline.transform.SetAsLastSibling();
+                }
+            }
+            else {
+                int btnIndex = isCustomEquipped ? 0 : (equippedMaterial + 1); // btnSelect[0] là custom
+                if (btnIndex >= 0 && btnIndex < btnSelect.Length) {
+                    // Xóa outline cũ nếu có
+                    for (int i = 0; i < btnSelect.Length; i++) {
+                        Transform oldOutline = btnSelect[i].transform.Find("OutlineSelectSkin(Clone)");
+                        if (oldOutline != null) Destroy(oldOutline.gameObject);
+                    }
+                    // Spawn outline mới
+                    Button btn = btnSelect[btnIndex].GetComponent<Button>();
+                    if (btn != null && outlinePrefabSkin != null) {
+                        GameObject outline = Instantiate(outlinePrefabSkin, btn.transform);
+                        outline.transform.SetAsLastSibling();
                     }
                 }
             }
@@ -459,7 +533,7 @@ public class ChooseWepon : MonoBehaviour {
                 btnSelect[i].GetComponent<Button>().onClick.RemoveAllListeners();
                 btnSelect[i].GetComponent<Button>().onClick.AddListener(() => {
                     OnSelectCustomMode();
-                    SpawnOutlineForButton(btnSelect[index].GetComponent<Button>(), btnSelect); // ✅ Highlight
+                    SpawnOutlineForButton(btnSelect[index].GetComponent<Button>(), btnSelect); // Highlight
                 });
             }
             else if (i - 1 < currentWp.renderTextures.Length) {
@@ -471,7 +545,7 @@ public class ChooseWepon : MonoBehaviour {
                 btnSelect[i].GetComponent<Button>().onClick.RemoveAllListeners();
                 btnSelect[i].GetComponent<Button>().onClick.AddListener(() => {
                     OnSelectSkin(skinIndex, currentWp);
-                    SpawnOutlineForButton(btnSelect[index].GetComponent<Button>(), btnSelect); // ✅ Highlight
+                    SpawnOutlineForButton(btnSelect[index].GetComponent<Button>(), btnSelect); // Highlight
                 });
             }
             else {
@@ -814,15 +888,17 @@ public class ChooseWepon : MonoBehaviour {
             isCustomMode = true;
             customColorPanel.SetActive(true);
             btnSelectCustom.gameObject.SetActive(true);
-            DataManager.Ins.SetWeaponCustomMode(count, true);
+            // DataManager.Ins.SetWeaponCustomMode(count, true);
             // isCustom = true;
+            // Debug.Log("Vo day");
         }
         else {
             isCustomMode = false;
             customColorPanel.SetActive(false);
             btnSelectCustom.gameObject.SetActive(false);
-            DataManager.Ins.SetWeaponCustomMode(count, false);
+            // DataManager.Ins.SetWeaponCustomMode(count, false);
             // isCustom = false;
+            // Debug.Log("Ko vo day");
         }
 
         // Cập nhật trạng thái nút mua
@@ -831,10 +907,10 @@ public class ChooseWepon : MonoBehaviour {
             textBuyCoin.text = "    SELECT";
             if (imgCoin != null) imgCoin.gameObject.SetActive(false);
             isBought = true;
-            Debug.Log("Đang ở chế độ custom, không thay đổi nút mua");
+            // Debug.Log("Đang ở chế độ custom, không thay đổi nút mua");
         }
         else {
-            Debug.Log("Không ở chế độ custom, cập nhật nút mua");
+            // Debug.Log("Không ở chế độ custom, cập nhật nút mua");
             if (DataManager.Ins.GetEquippedWeapon() == count && DataManager.Ins.GetWeaponMaterial(count) == spriteIndex && !isCustomMode) {
                 btnBuyCoinImg.color = equipColor;
                 textBuyCoin.text = "    EQUIPPED";

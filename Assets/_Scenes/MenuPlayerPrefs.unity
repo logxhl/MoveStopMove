@@ -33880,6 +33880,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   textCoin: {fileID: 1592499694}
+  btnPlay: {fileID: 1165791827}
 --- !u!1 &1327977624
 GameObject:
   m_ObjectHideFlags: 0

@@ -5,6 +5,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using Unity.Android.Gradle.Manifest;
 
 public class MenuController : MonoBehaviour {
     public static MenuController instance;
@@ -14,6 +15,7 @@ public class MenuController : MonoBehaviour {
     public TextMeshProUGUI textCoin;
     private int int_coin = 0;
     private int currentLevel;
+    public Button btnPlay;
 
     private void Awake() {
         if (instance == null) {
@@ -25,6 +27,9 @@ public class MenuController : MonoBehaviour {
         instance = this;
         PlayerVisualManagerPlayerPrefs.instance.ApplyEquippedItems();
         //textint_coin.text = coin.ToString();
+        if (btnPlay != null) {
+            btnPlay.onClick.AddListener(SendEventStartGame);
+        }
     }
 
     // Update is called once per frame
@@ -32,6 +37,13 @@ public class MenuController : MonoBehaviour {
         if (textCoin != null) {
             int_coin = DataManager.Ins.GetCoin();
             textCoin.text = int_coin.ToString();
+        }
+    }
+
+    public void SendEventStartGame() {
+        if (DataManager.Ins != null) {
+            int currentLevel = DataManager.Ins.GetLevel();
+            AnalyticsEventManager.LogStartGame(currentLevel);
         }
     }
 

@@ -44,6 +44,8 @@ public class SampleController : MonoBehaviour {
     [Header("---------UI Prefabs---------")]
     public GameObject deadScenePrefab;                      // Prefab dead scene
     private GameObject deadSceneInstance;                   // Instance dead scene
+    [Header("---------Scene Settings---------")]
+    public bool isTutorialScene = false;  // Gán = true nếu là tutorial scene
 
     #region Unity Lifecycle
 
@@ -51,8 +53,8 @@ public class SampleController : MonoBehaviour {
     private void Awake() {
         instance = this;
         player.Init();
-        int currentLevel = DataManager.Ins.GetLevel();
-        AnalyticsEventManager.LogStartGame(currentLevel);
+        // int currentLevel = DataManager.Ins.GetLevel();
+        // AnalyticsEventManager.LogStartGame(currentLevel);
     }
 
     // Khởi tạo game
@@ -176,7 +178,8 @@ public class SampleController : MonoBehaviour {
             }
         }
 
-        if (autoAdvanceLevel) {
+        // CHỈ tăng level nếu không phải tutorial scene
+        if (autoAdvanceLevel && !isTutorialScene) {
             StartCoroutine(HandleLevelAdvancement());
         }
     }

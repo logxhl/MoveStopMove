@@ -118,7 +118,7 @@ public class LevelManager : MonoBehaviour {
             // Debug.Log($"Hiển thị level {level} (index {ind})");
         }
         else {
-            Debug.LogError($"Level GameObject tại index {ind} bị null!");
+            // Debug.LogError($"Level GameObject tại index {ind} bị null!");
         }
     }
 

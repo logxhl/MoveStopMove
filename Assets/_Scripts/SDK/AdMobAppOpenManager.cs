@@ -29,7 +29,7 @@ public class AdMobAppOpenManager : MonoBehaviour {
     public bool showOnResume = true;  // show khi quay lại từ nền
     public float resumeDelaySeconds = 0.15f; // tránh đè UI/splash
 
-    public void Init() {
+    private void Awake() {
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
         DontDestroyOnLoad(gameObject);
@@ -66,12 +66,20 @@ public class AdMobAppOpenManager : MonoBehaviour {
         }
     }
 
-    // private void OnApplicationPause(bool pause) {
-    //     if (!pause && showOnResume) {
-    //         // Resume → thử show
-    //         Invoke(nameof(TryShowAd), resumeDelaySeconds);
-    //     }
-    // }
+    private void OnApplicationPause(bool pause) {
+        Debug.LogError("Pause");
+        if (!pause && showOnResume) {
+            // Resume → thử show
+            Invoke(nameof(TryShowAd), resumeDelaySeconds);
+        }
+    }
+
+    private void OnApplicationFocus(bool hasFocus) {
+        if (hasFocus && showOnResume) {
+            Debug.Log("[AdMob AOA] OnApplicationFocus resume detected");
+            Invoke(nameof(TryShowAd), resumeDelaySeconds);
+        }
+    }
 
     private void OnAppStateChanged(AppState state) {
         Debug.LogError("[AdMob AOA] AppStateChanged: " + state);

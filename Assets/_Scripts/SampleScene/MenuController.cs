@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
-using Unity.Android.Gradle.Manifest;
+// using Unity.Android.Gradle.Manifest;
 
 public class MenuController : MonoBehaviour {
     public static MenuController instance;

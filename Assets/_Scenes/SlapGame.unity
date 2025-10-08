@@ -500,7 +500,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   dataManager: {fileID: 1123269285}
   firebaseInit: {fileID: 879038183}
-  adMobAppOpenManager: {fileID: 1575021934}
 --- !u!4 &422217527
 Transform:
   m_ObjectHideFlags: 0
@@ -1711,7 +1710,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1349353076}
-  - component: {fileID: 1349353077}
   - component: {fileID: 1349353078}
   m_Layer: 0
   m_Name: LoadGame
@@ -1735,27 +1733,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1349353077
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1349353074}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7a3222a9d5867674d8f18359ddedd9ca, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  winScene: {fileID: 0}
-  joyStick: {fileID: 0}
-  panelLoad: {fileID: 172436760}
-  panelCountDown: {fileID: 3349492077109571224, guid: c954aae0e47d78741a0e91fcf229642c, type: 3}
-  parentCanvas: {fileID: 1866039928}
-  anim: {fileID: 0}
-  player: {fileID: 0}
-  spawnZombie: {fileID: 0}
-  coinText: {fileID: 0}
 --- !u!114 &1349353078
 MonoBehaviour:
   m_ObjectHideFlags: 0

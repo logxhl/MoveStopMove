@@ -14,6 +14,21 @@ public class LoadGameController : MonoBehaviour {
         if (instance == null) {
             instance = this;
         }
+    }
+    private void Start() {
+        bool isFirstLaunch = DataManager.Ins.IsFirstLaunch;
+        if (isFirstLaunch) {
+            Invoke(nameof(LoadTutGame), 2f);
+        }
+        else {
+            Invoke(nameof(LoadSceneMenu), 2f);
+        }
 
+    }
+    public void LoadTutGame() {
+        SceneManager.LoadScene(1);
+    }
+    public void LoadSceneMenu() {
+        SceneManager.LoadScene(2);
     }
 }

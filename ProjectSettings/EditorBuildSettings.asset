@@ -9,6 +9,9 @@ EditorBuildSettings:
     path: Assets/_Scenes/MenuScene.unity
     guid: 360ca3f338d1d8c4a907a01efed86e01
   - enabled: 1
+    path: Assets/_Scenes/SlapGame.unity
+    guid: a58878bc99851974b892a560beb90524
+  - enabled: 1
     path: Assets/_Scenes/StartGame.unity
     guid: c10a3d1cc1f6ee54b8a185c61c53174e
   - enabled: 1
@@ -19,7 +22,7 @@ EditorBuildSettings:
     guid: 1ffd3bcf6b094684588fe5a7948ad504
   - enabled: 1
     path: Assets/_Scenes/ZombieCity.unity
-    guid: a58878bc99851974b892a560beb90524
+    guid: c2339648d523f644b851a9a6910ab371
   m_configObjects:
     Unity.XR.Oculus.Settings: {fileID: 11400000, guid: 290a6e6411d135049940bec2237b8938, type: 2}
     com.unity.input.settings: {fileID: 11400000, guid: 9e7be553448fa2546aea5752021cbcf7, type: 2}

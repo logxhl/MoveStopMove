@@ -176,7 +176,7 @@ public class ControllerSceneZombie : MonoBehaviour {
     // Load scene game chính
     public void LoadScene() {
         Time.timeScale = 1f;
-        SceneManager.LoadScene(2);
+        SceneManager.LoadScene(3);
         if (AudioManager.Ins != null) {
             AudioManager.Ins.PlaySound_ButtonClick();
         }
@@ -195,7 +195,7 @@ public class ControllerSceneZombie : MonoBehaviour {
     // Coroutine delay load scene
     private IEnumerator DelayLoadScene() {
         yield return new WaitForSeconds(2f);
-        SceneManager.LoadScene(1);
+        SceneManager.LoadScene(2);
     }
 
     // Load scene zombie city
@@ -205,7 +205,7 @@ public class ControllerSceneZombie : MonoBehaviour {
         }
         winScene.SetActive(false);
         Time.timeScale = 1f;
-        SceneManager.LoadScene(3);
+        SceneManager.LoadScene(4);
         if (AudioManager.Ins != null) {
             AudioManager.Ins.PlaySound_ButtonClick();
         }

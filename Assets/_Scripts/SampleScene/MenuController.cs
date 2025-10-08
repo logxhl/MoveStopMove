@@ -30,6 +30,7 @@ public class MenuController : MonoBehaviour {
         if (btnPlay != null) {
             btnPlay.onClick.AddListener(SendEventStartGame);
         }
+        AdMobAppOpenManager.Instance.TryShowAd();
     }
 
     // Update is called once per frame

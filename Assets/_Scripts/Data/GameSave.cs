@@ -8,6 +8,7 @@ public class GameSave {
     // ============ BASIC GAME DATA ============
     [Header("------------Basic Game Data------------")]
     public bool isNew;                          // Đánh dấu save mới
+    public bool IsFirstLaunch = true;           // Đánh dấu lần đầu launch game
     public string playerName = "You";           // Tên người chơi
     public int coin;                            // Số xu của người chơi
     public int heart;                           // Số mạng/HP của người chơi

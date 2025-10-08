@@ -14,6 +14,12 @@ public class DataManager : MonoBehaviour {
     }
 
 
+    public bool IsFirstLaunch => gameSave?.IsFirstLaunch ?? true;
+    public void SetFirstLaunch(bool isFirst) {
+        gameSave.IsFirstLaunch = isFirst;
+        SaveGame();
+    }
+
     // Lưu game khi ứng dụng pause
     void OnApplicationPause(bool pause) {
         if (pause == true)

@@ -11,6 +11,7 @@ public class GameController : MonoBehaviour {
     public static GameController instance;
     public DataManager dataManager;
     public FirebaseInit firebaseInit;
+    public AdMobAppOpenManager adMobAppOpenManager;
 
     private void Awake() {
         if (instance == null) {
@@ -20,6 +21,7 @@ public class GameController : MonoBehaviour {
         dataManager.Init();
         AppsFlyer.startSDK();
         firebaseInit.Init();
+        adMobAppOpenManager.Init();
     }
 }
 

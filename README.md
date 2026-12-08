@@ -13,7 +13,7 @@
 Unity 6, C#, URP, Joystick Pack, DOTween, Firebase, AppsFlyer, Google Mobile Ads
 
 ## About this repository
-This project was originally developed in the `MoveStopMove2` repo. That repo had project errors, so I rebuilt it and continued development here. The full commit history (192 commits) is preserved from my original GitLab repository, so you can follow how the project evolved: <https://gitlab.com/logxhl/movestopmove3>.
+The full development history (192 commits) is preserved in this repository, so you can follow how the project evolved.
 
 ## Run
 1. Open the project with Unity 6000.0.58f1
